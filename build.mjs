@@ -197,11 +197,25 @@ const featured = projects.filter(p => p.featured);
 const pages = [];
 const add = (rel, html) => pages.push([rel, html]);
 
+/* Work */
+const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
+const workGrid = () => `<div class="filt" data-filter="#grid" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${featured.length} featured · ${N - featured.length} more">${featured.length} featured · ${N - featured.length} more</span></div>
+<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>
+<div class="bp" id="grid" data-cols>${projects.map(p => tile(p, { feat: p.featured })).join('\n')}</div>`;
+add('work/index.html', layout({
+  page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
+  desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
+  body: `<div class="page">
+${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`)}
+${workGrid()}
+</div>`
+}));
+
 /* Home */
 add('index.html', layout({
   page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
   desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, mobility, health and SaaS.',
-  head: '', scripts: `<script src="${BASE}assets/portrait.js" defer></script>\n`,
+  head: '', scripts: `<script src="${BASE}assets/portrait.js" defer></script>\n<script src="${BASE}assets/process.js" defer></script>\n`,
   body: `<canvas id="field" aria-hidden="true"></canvas>
 <section class="hero" id="top">
   <div id="slot" role="img" aria-label="Portrait of Faad Shahrukh drawn in binary digits"></div>
@@ -212,32 +226,25 @@ add('index.html', layout({
   <p class="big">7+ years designing complex SaaS and mobility products, across fintech, mobility, health and SaaS.</p>
   <p class="big">Four design systems, built to keep products consistent as they grow.</p>
 </div></section>
-<div id="work">${featured.map((p, i) => `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
-  <div class="txt"><p class="mono">Featured ${i + 1} / ${featured.length}</p>
-    <ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>
-    <p class="d">${esc(p.desc)}</p>
-    <div class="facts">${facts(p)}</div>
-    <a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div>
-  <a class="shot" href="${p.url}" data-view="View" tabindex="-1" aria-hidden="true"><img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt=""></a>
-</div></section>`).join('')}</div>
+<section class="page hwork" id="work" aria-label="Work">
+${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`).replace('<h1>', '<h2 class="h1">').replace('</h1>', '</h2>')}
+${workGrid()}
+</section>
+<section class="proc" id="how" aria-label="How I work">
+  <div class="stick">
+    <p class="mono">How I work · Draft timeline<span class="eg" id="eg"> · Example data</span></p>
+    <ol class="tl" id="tl"></ol>
+    <div class="heads" id="heads"></div>
+    <div class="viz" id="viz" data-step="0">
+      <div class="msg-card"><p class="to mono">To · Faad Shahrukh</p><p class="tx"><span class="ghost" aria-hidden="true"></span><span class="typed"></span></p><div class="row"><span class="mono">Example message</span><a class="btn" href="mailto:${cfg.email}?subject=Project%20enquiry">Email Faad →</a></div></div>
+      <div class="app" id="app" role="group" aria-label="Example ERP mobile app drawn in code, with made-up data"></div>
+    </div>
+  </div>
+</section>
 <section class="more">
-  <a href="${url('work')}" data-cmd="/work" class="reveal"><span class="mono">All work · ${N} projects</span><h3>Mobile apps, SaaS dashboards, brand systems and websites.</h3><span class="go">/ls projects →</span></a>
   ${posts[0] ? `<a href="${posts[0].url}" class="reveal"><span class="mono">Latest post · ${esc(posts[0].date)}</span><h3>${esc(posts[0].title)}</h3><p>${esc(posts[0].summary || '')}</p><span class="go">Read →</span></a>`
       : `<a href="${url('blog')}" data-cmd="/blog" class="reveal"><span class="mono">Blog</span><h3>Notes on design, systems and shipping.</h3><p class="prompt-line">$ ls posts → 0 posts · first one coming soon</p><span class="go">/blog →</span></a>`}
 </section>`
-}));
-
-/* Work */
-const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
-add('work/index.html', layout({
-  page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
-  desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
-  body: `<div class="page">
-${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`)}
-<div class="filt" data-filter="#grid" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${featured.length} featured · ${N - featured.length} more">${featured.length} featured · ${N - featured.length} more</span></div>
-<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>
-<div class="bp" id="grid" data-cols>${projects.map(p => tile(p, { feat: p.featured })).join('\n')}</div>
-</div>`
 }));
 
 /* Case studies */

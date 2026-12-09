@@ -61,7 +61,7 @@ function build(cols){
   sparks.length=0;
 }
 let W=0,H=0,dpr=1,states=[],anchors=[];
-const imgs=FEAT.map(p=>{const im=new Image();im.src=SITE.img+p.img;im.onload=()=>layout();return im});
+const imgs=FEAT.slice(0,feats.length).map(p=>{const im=new Image();im.src=SITE.img+p.img;im.onload=()=>layout();return im});
 photo.onload=()=>layout();photo.src=SITE.img+'portrait.jpg';
 
 function portraitState(){
@@ -132,7 +132,7 @@ function layout(){
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  states=[portraitState(),scatterState(),...FEAT.map((_,i)=>imageState(i))];layer=null;
+  states=[portraitState(),scatterState(),...feats.map((_,i)=>imageState(i))];layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
   anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];

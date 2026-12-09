@@ -63,7 +63,7 @@ img{max-width:100%}
 /* page frame */
 main{position:relative;z-index:1}
 .page{max-width:1180px;margin:0 auto;padding:118px var(--pad) 150px}
-.page>h1,.ph h1{font:400 clamp(38px,6vw,76px)/1.06 var(--serif);letter-spacing:-.025em;max-width:14em;text-wrap:balance}
+.page>h1,.ph h1,.ph h2.h1{font:400 clamp(38px,6vw,76px)/1.06 var(--serif);letter-spacing:-.025em;max-width:14em;text-wrap:balance}
 .ph{display:flex;flex-direction:column;gap:18px;margin-bottom:56px}
 .ph .lead,.lead{font-size:clamp(17px,1.8vw,21px);line-height:1.55;color:var(--muted);max-width:36em}
 .prompt-line{font:400 13px/20px var(--mono);color:var(--muted)}
