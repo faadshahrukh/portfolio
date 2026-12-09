@@ -1,0 +1,421 @@
+#!/usr/bin/env node
+/* Version E page generator. No dependencies.
+   Usage: node build.mjs [--base=/] [--img=/img/] [--site=https://example.com]
+   Reads _src/*, writes real HTML pages next to this file (index.html, work/<slug>/, blog/<slug>/ …),
+   plus assets/data.js, sitemap.xml, rss.xml and robots.txt. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIR = path.dirname(fileURLToPath(import.meta.url));
+const arg = (k, d) => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').split('=').slice(1).join('=') || d;
+const BASE = arg('base', '/'), IMG = arg('img', '/img/'), SITEURL = arg('site', '').replace(/\/$/, '');
+const SRC = path.join(DIR, '_src');
+const read = f => fs.readFileSync(path.join(SRC, f), 'utf8');
+const projects = JSON.parse(read('projects.json'));
+const play = JSON.parse(read('playground.json'));
+const cfg = JSON.parse(read('config.json'));
+const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const img = p => IMG + String(p).replace(/^img\//, '');
+const url = id => id ? `${BASE}${id}/` : BASE;
+const pad2 = n => String(n).padStart(2, '0');
+const N = projects.length;
+projects.forEach(p => { p.url = `${BASE}work/${p.slug}/`; });
+
+/* ---------- tiny Markdown (headings, paragraphs, lists, quotes, code, links, images, emphasis) ---------- */
+function inline(s) {
+  return esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+}
+function md(src) {
+  const lines = src.replace(/\r/g, '').split('\n'); let out = [], i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    if (l.startsWith('```')) { const buf = []; i++; while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]); i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue; }
+    const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { const n = Math.min(4, h[1].length + 1); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
+    if (/^>\s?/.test(l)) { const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, '')); out.push(`<blockquote><p>${inline(buf.join(' '))}</p></blockquote>`); continue; }
+    if (/^\s*[-*]\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) buf.push(`<li>${inline(lines[i++].replace(/^\s*[-*]\s+/, ''))}</li>`); out.push(`<ul>${buf.join('')}</ul>`); continue; }
+    if (/^\s*\d+\.\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) buf.push(`<li>${inline(lines[i++].replace(/^\s*\d+\.\s+/, ''))}</li>`); out.push(`<ol>${buf.join('')}</ol>`); continue; }
+    const buf = []; while (i < lines.length && lines[i].trim() && !/^(#|>|```|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) buf.push(lines[i++]);
+    out.push(`<p>${inline(buf.join(' '))}</p>`);
+  }
+  return out.join('\n');
+}
+function frontMatter(src) {
+  const m = src.match(/^---\n([\s\S]*?)\n---\n?/); const meta = {};
+  if (m) for (const line of m[1].split('\n')) { const k = line.match(/^(\w+):\s*(.*)$/); if (k) meta[k[1]] = k[2].replace(/^["']|["']$/g, ''); }
+  return { meta, body: m ? src.slice(m[0].length) : src };
+}
+const postsDir = path.join(SRC, 'posts');
+const posts = (fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [])
+  .filter(f => f.endsWith('.md') && !f.startsWith('_'))
+  .map(f => { const { meta, body } = frontMatter(fs.readFileSync(path.join(postsDir, f), 'utf8')); const slug = f.replace(/\.md$/, ''); return { slug, ...meta, html: md(body), url: `${BASE}blog/${slug}/` }; })
+  .filter(p => p.title && p.draft !== 'true')
+  .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+/* ---------- shared layout ---------- */
+const PAGES = [
+  ['home', 'Home', ''], ['work', 'Work', 'work'], ['process', 'Process', 'process'], ['playground', 'Playground', 'playground'],
+  ['blog', 'Blog', 'blog'], ['about', 'About', 'about'], ['contact', 'Contact', 'contact'],
+];
+const EXTRA = [['resume', 'Resume', 'resume'], ['now', 'Now', 'now']];
+const ICON = {
+  ask: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  play: '<svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>',
+};
+const SOCIAL = [
+  ['LinkedIn', 'https://www.linkedin.com/in/faadshahrukh/'], ['Behance', 'http://behance.net/faadshahrukh'],
+  ['Dribbble', 'https://dribbble.com/faadshahrukh'], ['Instagram', 'https://www.instagram.com/theluciifer/'],
+];
+const RESUME_PDF = BASE + 'assets/Faad_Shahrukh_Resume.pdf';
+
+function layout({ page, title, desc, path: p, body, og, head = '', scripts = '', bodyClass = '' }) {
+  const current = page === 'case' ? 'work' : page === 'post' ? 'blog' : page;
+  const curLabel = ([...PAGES, ...EXTRA].find(x => x[0] === current) || ['', 'Menu'])[1];
+  const full = SITEURL ? SITEURL + p : p;
+  const ogImg = og ? (SITEURL ? SITEURL + og : og) : (SITEURL ? SITEURL + IMG + 'portrait.jpg' : IMG + 'portrait.jpg');
+  const dock = PAGES.map(([id, label, u]) => `<a href="${url(u)}"${id === 'contact' ? ' class="cta' + (current === id ? ' on' : '') + '"' : current === id ? ' class="on" aria-current="page"' : ''} data-cmd="/${id}">${label}</a>`).join('');
+  const sheet = [...PAGES, ...EXTRA].map(([id, label, u]) => `<a href="${url(u)}"${current === id ? ' class="on" aria-current="page"' : ''} data-cmd="/${id}"><span>${label}</span></a>`).join('');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${esc(full)}">
+<meta property="og:type" content="${page === 'case' || page === 'post' ? 'article' : 'website'}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${esc(full)}">
+<meta property="og:image" content="${esc(ogImg)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07090c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="${BASE}assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Faad Shahrukh · Blog" href="${BASE}rss.xml">
+<script>
+(()=>{const r=document.documentElement;let m='system';try{m=localStorage.getItem('theme')||'system'}catch(e){}
+r.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(location.search);if(still)r.classList.add('still');
+let seen=false;try{seen=sessionStorage.getItem('booted')==='1'}catch(e){}
+window.__bootPending=!seen&&!still&&!/[?&]noboot/.test(location.search);if(!window.__bootPending)r.classList.add('noboot')})();
+for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]&&v[k].catch(()=>{})});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="${BASE}assets/site.css">
+<link rel="stylesheet" href="${BASE}assets/pages.css">
+${head}</head>
+<body data-page="${page}"${bodyClass ? ` class="${bodyClass}"` : ''}>
+<a class="skip" href="#main">Skip to content</a>
+<div id="boot" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
+<header class="top">
+  <a class="mono" href="${BASE}" data-cmd="/home">Faad Shahrukh</a>
+  <span class="mono">${cfg.status ? `<span class="st"><i></i>${esc(cfg.status)}</span> · ` : ''}Dhaka <span data-clock></span></span>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="foot">
+  <p class="mono">Contact</p>
+  <a class="mail" href="mailto:${cfg.email}">${cfg.email}</a>
+  <nav aria-label="Elsewhere">
+    <a href="${url('resume')}" data-cmd="/resume">Resume</a><a href="${url('now')}" data-cmd="/now">Now</a>
+    ${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}
+    <a href="${BASE}rss.xml">RSS</a>
+  </nav>
+</footer>
+
+<div class="bar">
+<nav class="dock" aria-label="Sections">
+  ${dock}
+  <button type="button" class="tool" data-theme-toggle aria-label="Switch theme">${ICON.sun}</button>
+  <button type="button" class="menu" id="menuBtn" aria-expanded="false" aria-controls="sheet"><span>${esc(curLabel)}</span>${ICON.menu}</button>
+  <button type="button" class="burger" id="navBtn" aria-label="Close and show navigation">${ICON.menu}</button>
+</nav>
+<div class="composer glass">
+  <button type="button" id="askBtn" aria-controls="ask" aria-expanded="false">${ICON.ask}<span>Ask Faad</span><span class="k">⌘K</span></button>
+  <form id="form" inert><span class="ps" aria-hidden="true">&gt;</span><input id="q" aria-label="Ask Faad a question, or type a command starting with /" placeholder="Ask anything, or type /help" autocomplete="off" spellcheck="false"><button aria-label="Send">↑</button></form>
+</div>
+</div>
+<nav id="sheet" aria-label="All pages">
+  ${sheet}
+  <div class="row"><span class="mono">Dhaka <span data-clock></span>${cfg.status ? ' · ' + esc(cfg.status) : ''}</span><button type="button" data-theme-toggle>Theme</button></div>
+</nav>
+<aside id="ask" aria-label="Ask Faad and terminal" inert>
+  <header><span>Ask Faad</span><span><button type="button" id="reset" aria-label="Reset">↺</button><button type="button" id="close" aria-label="Close">✕</button></span></header>
+  <div class="thread" id="thread" aria-live="polite"><div class="inner" id="inner">
+    <p class="hello">Hey, ask away.</p>
+    <p class="hint">Plain text asks Faad. Start with / for commands: /help, /ls projects, /open trademind.</p>
+    <div class="sugs" id="sugs">
+      <button type="button">What does your design process look like?</button>
+      <button type="button">Tell me about TradeMind</button>
+      <button type="button" class="c" data-cmd="/ls projects">/ls projects</button>
+      <button type="button" class="c" data-cmd="/help">/help</button>
+    </div>
+  </div></div>
+</aside>
+<div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
+<div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
+<div id="cur" aria-hidden="true"><i></i></div>
+<script src="${BASE}assets/data.js"></script>
+${scripts}<script src="${BASE}assets/site.js"></script>
+</body>
+</html>
+`;
+}
+
+/* ---------- pieces ---------- */
+const head = (cmd, h1, lead) => `<div class="ph"><p class="prompt-line"><b>$</b> ${esc(cmd)}</p><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>`;
+const tile = (p, { feat = false } = {}) => {
+  const t = p.thumb || {}, crop = p.crop;
+  const style = [t.bg ? `background:${t.bg}` : ''].filter(Boolean).join(';');
+  const imStyle = crop ? ` style="object-fit:cover;object-position:${crop.op};transform-origin:${crop.op};scale:${crop.oz}"` : '';
+  return `<a class="tile" href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-tags="${p.tags.join(' ')}"${feat ? ' data-feat hidden' : ''}>
+  <span class="lb"><span>${esc(p.name)}</span><span>${esc(p.cat)}</span></span>
+  <span class="im${t.fill ? ' fill' : ''}"${style ? ` style="${style}"` : ''}><img src="${img(t.src || p.imgs[0])}" alt="${esc(t.alt || p.name)}" loading="lazy"${imStyle}></span>
+  <span class="rl"><span>${pad2(p.n)} · ${esc(p.role || p.scope)}</span>${p.result ? `<b>${esc(p.result)}</b>` : ''}</span>
+</a>`;
+};
+const facts = p => [['Year', p.year], ['Context', p.ctx], ['Scope', p.scope]].filter(x => x[1] && x[1] !== '—').map(([k, v]) => `<span class="mono">${k}<b>${esc(v)}</b></span>`).join('');
+const HOME_IMG = { TradeMind: 'img/p/trademind-2.jpg', WeAreSMS: 'img/p/wearesms-1.jpg', WANDERIDE: 'img/wanderide.jpg' };
+const featured = projects.filter(p => p.featured);
+
+/* ---------- pages ---------- */
+const pages = [];
+const add = (rel, html) => pages.push([rel, html]);
+
+/* Home */
+add('index.html', layout({
+  page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
+  desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, mobility, health and SaaS.',
+  head: '', scripts: `<script src="${BASE}assets/portrait.js" defer></script>\n`,
+  body: `<canvas id="field" aria-hidden="true"></canvas>
+<section class="hero" id="top">
+  <div id="slot" role="img" aria-label="Portrait of Faad Shahrukh drawn in binary digits"></div>
+  <h1>Faad Shahrukh designs products that <em>cut friction and scale.</em></h1>
+  <p class="mono">Senior Product Designer @ IRINFOSYS · Scroll</p>
+</section>
+<section class="say" id="say"><div class="stick">
+  <p class="big">7+ years designing complex SaaS and mobility products, across fintech, mobility, health and SaaS.</p>
+  <p class="big">Four design systems, built to keep products consistent as they grow.</p>
+</div></section>
+<div id="work">${featured.map((p, i) => `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
+  <div class="txt"><p class="mono">Featured ${i + 1} / ${featured.length}</p>
+    <ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>
+    <p class="d">${esc(p.desc)}</p>
+    <div class="facts">${facts(p)}</div>
+    <a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div>
+  <a class="shot" href="${p.url}" data-view="View" tabindex="-1" aria-hidden="true"><img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt=""></a>
+</div></section>`).join('')}</div>
+<section class="more">
+  <a href="${url('work')}" data-cmd="/work" class="reveal"><span class="mono">All work · ${N} projects</span><h3>Mobile apps, SaaS dashboards, brand systems and websites.</h3><span class="go">/ls projects →</span></a>
+  ${posts[0] ? `<a href="${posts[0].url}" class="reveal"><span class="mono">Latest post · ${esc(posts[0].date)}</span><h3>${esc(posts[0].title)}</h3><p>${esc(posts[0].summary || '')}</p><span class="go">Read →</span></a>`
+      : `<a href="${url('blog')}" data-cmd="/blog" class="reveal"><span class="mono">Blog</span><h3>Notes on design, systems and shipping.</h3><p class="prompt-line">$ ls posts → 0 posts · first one coming soon</p><span class="go">/blog →</span></a>`}
+</section>`
+}));
+
+/* Work */
+const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
+add('work/index.html', layout({
+  page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
+  desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
+  body: `<div class="page">
+${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`)}
+<div class="filt" data-filter="#grid" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${featured.length} featured · ${N - featured.length} more">${featured.length} featured · ${N - featured.length} more</span></div>
+<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>
+<div class="bp" id="grid" data-cols>${projects.map(p => tile(p, { feat: p.featured })).join('\n')}</div>
+</div>`
+}));
+
+/* Case studies */
+projects.forEach((p, i) => {
+  const c = p.caseStudy || {}, next = projects[(i + 1) % N];
+  let n = 0; const sec = (label, body) => `<section class="blk"><p class="mono lab"><b>${pad2(++n)}</b>${label}</p><div class="body">${body}</div></section>`;
+  const items = arr => `<ul class="items">${arr.map((x, j) => `<li><i>${pad2(j + 1)}</i><div><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></li>`).join('')}</ul>`;
+  const fig = (src, j) => `<figure class="fig" data-fig="${img(src)}" data-title="${esc(p.name)} · Fig. ${pad2(j + 1)}" data-view="Enlarge" tabindex="0" role="button" aria-label="Enlarge image ${j + 1}"><img src="${img(src)}" alt="${esc(p.name)}, image ${j + 1}" loading="${j ? 'lazy' : 'eager'}"><figcaption><span>Fig. ${pad2(j + 1)}</span><span>${esc(p.name)}</span></figcaption></figure>`;
+  const meta = [['Client', c.client || p.ctx.replace(/^Client:\s*/, '')], ['Year', p.year], ['Platform', c.platform || p.cat], ['Scope', p.scope], c.role ? ['Role', c.role] : null].filter(x => x && x[1] && x[1] !== '—');
+  let body = `<article class="page case">
+<div class="cbar mono"><a href="${url('work')}" data-cmd="/work">← All work</a><span><b>${pad2(p.n)}</b> / ${pad2(N)} · ${esc(p.cat)}</span></div>
+<p class="prompt-line"><b>$</b> open /work/${esc(p.slug)}</p>
+<h1>${esc(p.name)}</h1>
+<p class="lead">${esc(c.lead || p.desc)}</p>
+<div class="meta">${meta.map(([k, v]) => `<div><p class="mono">${k}</p><p>${esc(v)}</p></div>`).join('')}</div>
+${p.imgs[0] ? fig(p.imgs[0], 0) : ''}`;
+  body += sec('Overview', (c.overview || [p.desc]).map(x => `<p>${esc(x)}</p>`).join(''));
+  if (c.role) body += sec('My role', `<p>${esc(c.role)}</p>`);
+  if (c.challenge) body += sec('The challenge', items(c.challenge));
+  if (c.built) body += sec('What I designed', items(c.built));
+  if (c.approach) body += sec('Approach', c.approach.length === 1 ? `<p class="quote">${esc(c.approach[0])}</p>` : items(c.approach.map(t => ({ t }))));
+  if (p.imgs.length > 1) {
+    const rest = p.imgs.slice(1); let html = '', j = 0, full = false;
+    while (j < rest.length) { if (full || j === rest.length - 1) { html += fig(rest[j], j + 1); j++; } else { html += `<div class="pair">${fig(rest[j], j + 1)}${fig(rest[j + 1], j + 2)}</div>`; j += 2; } full = !full; }
+    body += `<section class="figs"><p class="mono">${pad2(++n)} · Design · ${rest.length} image${rest.length > 1 ? 's' : ''}</p><div style="margin-top:18px">${html}</div></section>`;
+  }
+  if (c.outcome) body += sec('Outcome', items(c.outcome.map(o => ({ t: o.n, d: o.l }))));
+  if (c.learnings) body += sec('What I learned', c.learnings.map(x => `<p>${esc(x)}</p>`).join(''));
+  if (c.links) body += `<div class="links">${c.links.map(l => `<a href="${esc(l.h)}" target="_blank" rel="noopener">${esc(l.l)} ↗</a>`).join('')}</div>`;
+  body += `<a class="next" href="${next.url}" data-cmd="/work/${next.slug}"><span><small>Next project · ${pad2(next.n)}</small><strong>${esc(next.name)} →</strong></span><span class="tn"><img src="${img(next.imgs[0] || next.thumb?.src)}" alt="" loading="lazy"></span></a>
+</article>`;
+  add(`work/${p.slug}/index.html`, layout({ page: 'case', path: p.url, title: `${p.name} · Faad Shahrukh`, desc: c.lead || p.desc, og: img(p.imgs[0] || p.thumb?.src), body }));
+});
+
+/* Playground */
+const isMotion = it => it.k !== 'img';
+add('playground/index.html', layout({
+  page: 'playground', path: url('playground'), title: 'Playground · Faad Shahrukh',
+  desc: 'UI studies, visual details and micro-interactions by Faad Shahrukh.',
+  body: `<div class="page">
+${head('ls ./playground', 'Playground', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
+<div class="filt" data-filter="#pgal" role="group" aria-label="Filter playground">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
+<div class="pgal bp" id="pgal">${play.map((it, j) => {
+    const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
+    const media = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
+    return `<div class="tile" role="button" tabindex="0" data-view="${isMotion(it) ? 'Play' : 'View'}" data-size="${it.s}" data-tags="${isMotion(it) ? 'motion' : 'still'}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
+  <span class="lb"><span>${esc(it.t)}</span><span>${isMotion(it) ? 'Motion' : 'Still'} · ${pad2(j + 1)}</span></span>
+  <span class="im">${media}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
+</div>`;
+  }).join('\n')}</div>
+<p class="note">Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these.</p>
+</div>`
+}));
+
+/* Process (Faad's own steps, from his resume) */
+add('process/index.html', layout({
+  page: 'process', path: url('process'), title: 'Process · Faad Shahrukh',
+  desc: "Faad Shahrukh's design process: explore, research, analyse, ideate, design and test.",
+  body: `<div class="page">
+${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
+<ol class="pipe">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
+<p class="note">Steps and wording from Faad's resume. Project-by-project process detail lives in each case study.</p>
+</div>`
+}));
+
+/* Blog */
+add('blog/index.html', layout({
+  page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Notes on product design, design systems and shipping, by Faad Shahrukh.',
+  body: `<div class="page">
+${head('ls posts', 'Blog', 'Notes on product design, design systems and shipping.')}
+${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(p.date)}</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div></a></li>`).join('')}</ul>`
+      : `<div class="empty term"><div class="tx"><span class="p">$</span> ls posts\n<span class="dim">0 posts · first one coming soon</span></div></div>`}
+</div>`
+}));
+posts.forEach(p => add(`blog/${p.slug}/index.html`, layout({
+  page: 'post', path: p.url, title: `${p.title} · Faad Shahrukh`, desc: p.summary || p.title,
+  body: `<article class="page post"><div class="cbar mono"><a href="${url('blog')}" data-cmd="/blog">← All posts</a><time datetime="${esc(p.date)}">${esc(p.date)}</time></div><p class="prompt-line"><b>$</b> cat ${esc(p.slug)}.md</p><h1 class="case" style="font:400 clamp(34px,5vw,60px)/1.12 var(--serif);letter-spacing:-.02em">${esc(p.title)}</h1>${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}<div class="body" style="margin-top:40px">${p.html}</div></article>`
+})));
+
+/* About */
+add('about/index.html', layout({
+  page: 'about', path: url('about'), title: 'About · Faad Shahrukh', desc: 'About Faad Shahrukh: product designer in Dhaka, 7+ years, 4 design systems, English and Arabic interfaces.',
+  body: `<div class="page">
+${head('whoami', 'Clean, user-first design, built to scale.', '')}
+<div class="ab">
+  <div class="s2 photo"><img src="${img('portrait.jpg')}" alt="Faad Shahrukh, black-and-white portrait"><div class="cap"><span>Product Designer · Dhaka</span><span>7+ years</span></div></div>
+  <div class="s2 loc"><div class="hd"><span>Based in</span><span>23.81° N · 90.41° E</span></div><p class="clk" data-clock>--:--</p><div class="hd" style="margin:0"><span>Dhaka, Bangladesh</span><span>GMT+6</span></div></div>
+  <div class="s2"><p class="big">Since 2018 I've designed digital products for SaaS, mobility, fintech and healthcare. My approach is <em>clean, user-first design</em> backed by thoughtful research, precise interaction and scalable systems, so products feel intuitive from day one, whether it's a mobile app, an enterprise dashboard or an inclusive platform.</p></div>
+  <div class="s2"><div class="hd"><span>Experience</span><span>Company &amp; title</span></div>
+    ${cfg.experience.map(x => `<div class="row"><span class="yr">${esc(x.when)}</span><span>${esc(x.co)}<b>${esc(x.title)}${x.tag ? `<em class="tg">${esc(x.tag)}</em>` : ''}</b></span></div>`).join('')}</div>
+  <div class="s4 now"><i></i>Now: Senior Product Designer at IRINFOSYS, shaping mobility, ERP and AI products from first sketch to shipped UI. <a href="${url('now')}" data-cmd="/now" style="color:var(--accent-text);margin-left:auto">/now →</a></div>
+  ${cfg.stats.map(s => `<div class="stat"><b>${esc(s.n)}</b><span>${esc(s.l)}</span></div>`).join('')}
+  <div class="s2"><div class="hd"><span>What I do</span><span>${pad2(cfg.skills.length)}</span></div><div class="chips">${cfg.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
+  <div class="s2"><div class="hd"><span>Tools</span><span>${pad2(cfg.tools.length)}</span></div><div class="chips">${cfg.tools.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
+  <div class="s4"><div class="hd"><span>Education</span><span>Institution &amp; program</span></div>${cfg.education.map(e => `<div class="row"><span class="yr">${esc(e.when)}</span><span>${esc(e.where)}<b>${esc(e.what)}</b></span></div>`).join('')}</div>
+  <div class="s4 soc">${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${l}</span><span>↗</span></a>`).join('')}<a href="${url('resume')}" data-cmd="/resume"><span>Resume</span><span>→</span></a></div>
+</div>
+</div>`
+}));
+
+/* Contact */
+add('contact/index.html', layout({
+  page: 'contact', path: url('contact'), title: 'Contact · Faad Shahrukh', desc: 'Write to Faad Shahrukh about a project, a role or a collaboration.',
+  body: `<div class="page">
+${head('mail faadshahrukh@gmail.com', 'Say hello.', 'Projects, roles or a quick question. This opens an email in your own mail app, so nothing is stored here.')}
+<form class="compose term" id="compose"><div class="tb"><i></i><i></i><i></i><span>new message</span></div><div class="tx">
+  <label><span>to:</span><input value="${cfg.email}" readonly aria-label="To"></label>
+  <label><span>name:</span><input name="name" autocomplete="name" required aria-label="Your name"></label>
+  <label><span>email:</span><input name="email" type="email" autocomplete="email" aria-label="Your email (optional)" placeholder="optional"></label>
+  <label><span>subject:</span><input name="subject" aria-label="Subject" placeholder="Hello from your portfolio"></label>
+  <label class="ta"><span>message:</span><textarea name="message" required aria-label="Message"></textarea></label>
+  <div class="act"><button class="btn" type="submit">Send ↵</button><span class="mono">Opens your email app</span></div>
+</div></form>
+<div class="direct"><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${SOCIAL.slice(0, 1).map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}<a class="btn ghost" href="${url('resume')}" data-cmd="/resume">Resume</a></div>
+</div>`
+}));
+
+/* Resume */
+const R = cfg.resume;
+add('resume/index.html', layout({
+  page: 'resume', path: url('resume'), title: 'Resume · Faad Shahrukh', desc: 'Resume of Faad Shahrukh, Senior Product Designer.',
+  body: `<div class="page cv">
+${head('cat resume.md', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
+<div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a></div>
+<section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
+<section><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
+${R.strengths ? `<section><h2>Core strengths</h2><ul class="kp">${R.strengths.map(x => `<li><b>${esc(x.k)}</b>: ${esc(x.v)}</li>`).join('')}</ul></section>` : ''}
+<section><h2>Key projects</h2><ul class="kp">${R.projects.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.d)}${x.links ? ' ' + x.links.map(l => `<a href="${esc(l.h)}" target="_blank" rel="noopener">${esc(l.l)} ↗</a>`).join(' · ') : ''}</li>`).join('')}</ul></section>
+<section><h2>Process</h2><p>${cfg.process.map(s => s.t).join(' → ')}. <a href="${url('process')}" data-cmd="/process" style="color:var(--accent-text)">/process →</a></p></section>
+<section><h2>Skills</h2><p><b>Design:</b> ${esc(R.skills.join(', '))}</p><p style="margin-top:8px"><b>Tools:</b> ${esc(R.tools.join(', '))}</p><p style="margin-top:8px"><b>Languages:</b> ${esc(R.languages.join(', '))}</p></section>
+<section><h2>Education</h2>${cfg.education.map(e => `<p>${esc(e.where)}: ${esc(e.what)} (${esc(e.when)})</p>`).join('')}</section>
+<section><h2>Achievements</h2>${R.achievements.map(a => `<p>${esc(a)}</p>`).join('')}</section>
+</div>`
+}));
+
+/* Now */
+const nowSrc = fs.existsSync(path.join(SRC, 'now.md')) ? frontMatter(read('now.md')) : null;
+add('now/index.html', layout({
+  page: 'now', path: url('now'), title: 'Now · Faad Shahrukh', desc: 'What Faad Shahrukh is working on and learning right now.',
+  body: `<div class="page post">
+${head('cat now.md', 'Now', nowSrc?.meta.updated ? `Updated ${esc(nowSrc.meta.updated)} · Dhaka` : 'What I’m working on and learning this month.')}
+${nowSrc && nowSrc.body.trim() ? `<div class="body">${md(nowSrc.body)}</div>` : `<div class="empty term"><div class="tx"><span class="p">$</span> cat now.md\n<span class="dim">not written yet · Faad updates this page by hand each month</span></div></div>`}
+</div>`
+}));
+
+/* 404 */
+add('404.html', layout({
+  page: '404', path: BASE + '404.html', title: 'Not found · Faad Shahrukh', desc: 'That page does not exist.',
+  body: `<div class="page nf" id="nf">
+<div class="ph"><h1>Not found.</h1></div>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"><span class="p">$</span> open /<span class="asked"></span>
+<span class="dim">zsh: command not found: /<span class="asked"></span></span>
+<span class="sug"></span></div></div>
+<div class="direct"><a class="btn" href="${BASE}" data-cmd="/home">Go home</a><a class="btn ghost" href="${url('work')}" data-cmd="/work">See the work</a></div>
+</div>`
+}));
+
+/* ---------- write ---------- */
+for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); }
+/* the 404 page shows the asked path in both "asked" spans */
+
+/* client data */
+const client = {
+  base: BASE, img: IMG,
+  pages: [...PAGES, ...EXTRA].map(([id, label, u]) => ({ id, label, url: url(u) })),
+  projects: projects.map(p => ({ key: p.key, name: p.name, slug: p.slug, n: p.n, cat: p.cat, url: p.url, featured: p.featured, thumb: img(p.thumb?.src || p.imgs[0]) })),
+  featured: featured.map(p => ({ n: p.name, slug: p.slug, img: String(HOME_IMG[p.key] || p.imgs[0]).replace(/^img\//, '') })),
+  posts: posts.map(p => ({ slug: p.slug, title: p.title, date: p.date, url: p.url })),
+  whoami: cfg.whoami, profile: cfg.profile,
+};
+fs.writeFileSync(path.join(DIR, 'assets/data.js'), `/* generated by build.mjs: do not edit */
+window.SITE=${JSON.stringify(client)};
+SITE.url=id=>id?SITE.base+id+'/':SITE.base;
+SITE.fallback=t=>{const F=${JSON.stringify(cfg.fallback)};return /process|approach|how do you/i.test(t)?F.process:/trade/i.test(t)?F.trade:/work|open|hire|irinfosys|job/i.test(t)?F.work:F.def};
+`);
+
+/* sitemap, rss, robots */
+const abs = p => (SITEURL || '') + p;
+const allUrls = [BASE, ...[...PAGES.slice(1), ...EXTRA].map(([, , u]) => url(u)), ...projects.map(p => p.url), ...posts.map(p => p.url)];
+fs.writeFileSync(path.join(DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${esc(abs(u))}</loc></url>`).join('\n')}\n</urlset>\n`);
+fs.writeFileSync(path.join(DIR, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Faad Shahrukh · Blog</title><link>${esc(abs(url('blog')))}</link><description>Notes on product design, design systems and shipping.</description>\n${posts.map(p => `<item><title>${esc(p.title)}</title><link>${esc(abs(p.url))}</link><guid>${esc(abs(p.url))}</guid>${p.date ? `<pubDate>${new Date(p.date).toUTCString()}</pubDate>` : ''}<description>${esc(p.summary || '')}</description></item>`).join('\n')}\n</channel></rss>\n`);
+fs.writeFileSync(path.join(DIR, 'robots.txt'), `User-agent: *\nAllow: /\n${SITEURL ? `Sitemap: ${SITEURL}${BASE}sitemap.xml\n` : ''}`);
+console.log(`built ${pages.length} pages · ${projects.length} case studies · ${posts.length} posts · base ${BASE}`);

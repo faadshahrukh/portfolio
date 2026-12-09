@@ -1,0 +1,239 @@
+/* Version E home: version B's binary pixelated portrait (digit field), ported with light/dark themes
+   and an intro where the terminal's digits settle into the portrait. Needs SITE (data.js). */
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>v*v*(3-2*v);
+const still=document.documentElement.classList.contains('still');
+const FEAT=SITE.featured;
+let LIGHT=true,INK='#32404f',ACC='#0044ff',INKRGB=[50,64,79],ACCRGB=[0,68,255];
+const hex=h=>{h=h.trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+function readTheme(){const cs=getComputedStyle(document.documentElement);const was=LIGHT;
+  LIGHT=document.documentElement.dataset.theme!=='dark';INK=cs.getPropertyValue('--fg').trim()||INK;ACC=cs.getPropertyValue('--accent-text').trim()||ACC;
+  INKRGB=hex(INK);ACCRGB=hex(ACC);if(was!==LIGHT||!CELLS.length){built=0;for(const k in atlas)delete atlas[k]}}
+let intro=window.__bootPending?0:1;
+addEventListener('boot:handoff',()=>{intro=0;energy=120});
+addEventListener('boot:skip',()=>{intro=1;dirty=true});
+addEventListener('themechange',()=>{for(const k in atlas)delete atlas[k];built=0;layout()});
+/* statement words */
+$$('.say .big').forEach(p=>p.innerHTML=p.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' '));
+const words=$$('.say .w');
+
+/* ---------- digit field: portrait → scatter → projects ---------- */
+const cv=$('#field'),x=cv.getContext('2d'),say=$('#say'),feats=$$('.feat'),slot=$('#slot');
+/* HD portrait: sampled from the original photo at a grid that suits the screen.
+   The sunglass lenses get cells half the size, so the skyline reflected in them stays readable. */
+const CROP={x:60,y:20,w:1020,h:1382},CHIN=.65;
+const LENSES=[{x:721,y:468,rx:76,ry:81},{x:910,y:497,rx:67,ry:80}];
+const photo=new Image();
+let CELLS=[],P=[],N=0,built=0;
+function build(cols){
+  built=cols;
+  const rows=Math.round(cols*CROP.h/CROP.w/1.3),FW=cols*2,FH=rows*2;
+  /* halve in steps before the final resize, so fine detail doesn't alias */
+  let src=photo,sx=CROP.x,sy=CROP.y,sw=CROP.w,sh=CROP.h;
+  while(sw/2>FW){const o=document.createElement('canvas');o.width=Math.round(sw/2);o.height=Math.round(sh/2);const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,0,0,o.width,o.height);src=o;sx=sy=0;sw=o.width;sh=o.height}
+  const o=document.createElement('canvas');o.width=FW;o.height=FH;const g=o.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(src,sx,sy,sw,sh,0,0,FW,FH);
+  const d=g.getImageData(0,0,FW,FH).data,fine=new Float32Array(FW*FH),base=new Float32Array(cols*rows);
+  for(let k=0;k<FW*FH;k++)fine[k]=d[k*4]/255;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=j*2*FW+i*2;base[j*cols+i]=(fine[k]+fine[k+1]+fine[k+FW]+fine[k+FW+1])/4}
+  /* local contrast: push each cell away from the mean of its neighbours */
+  const sharpen=(a,w,h,i,j,r,amt)=>{let sum=0,n=0;for(let y=Math.max(0,j-r);y<=Math.min(h-1,j+r);y++)for(let x=Math.max(0,i-r);x<=Math.min(w-1,i+r);x++){sum+=a[y*w+x];n++}
+    const mean=sum/n;return{v:clamp(a[j*w+i]+(a[j*w+i]-mean)*amt),mean}};
+  CELLS=[];
+  const add=(u,v,val,mean,k,lens)=>{
+    let al;
+    if(LIGHT){
+      /* light theme: ink on paper, so the tones flip; the black studio background (dark and flat) stays empty */
+      if(mean<=.037&&val<.07)al=0;
+      else{al=Math.pow(clamp((.97-val)/.9),1.05)*.9;if(!lens)al=Math.max(al,.085)}
+    }else{
+      al=Math.pow(clamp((val-.03)/.74),.82);
+      if(mean>.037&&!lens)al=Math.max(al,.085); /* a faint floor keeps hair and shirt readable against the black */
+    }
+    al*=clamp(Math.min(u,1-u)/.07+(v<.7?1:0));
+    if(al>=.035)CELLS.push({u,v,a:al,k,lens})};
+  const inLens=(u,v)=>LENSES.some(l=>{const dx=(CROP.x+u*CROP.w-l.x)/l.rx,dy=(CROP.y+v*CROP.h-l.y)/l.ry;return dx*dx+dy*dy<1});
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const u=(i+.5)/cols,v=(j+.5)/rows;
+    if(inLens(u,v)){for(let m=0;m<4;m++){const fi=i*2+(m&1),fj=j*2+(m>>1),q=sharpen(fine,FW,FH,fi,fj,2,.7);add((fi+.5)/FW,(fj+.5)/FH,q.v,q.mean,.5,true)}continue}
+    const q=sharpen(base,cols,rows,i,j,2,.75);add(u,v,q.v,q.mean,1,false)}
+  N=CELLS.length;
+  P=Array.from({length:N},()=>({ch:Math.random()<.5?'0':'1',r1:Math.random(),r2:Math.random(),lag:Math.random()*.35,ox:0,oy:0,vx:0,vy:0}));
+  sparks.length=0;
+}
+let W=0,H=0,dpr=1,states=[],anchors=[];
+const imgs=FEAT.map(p=>{const im=new Image();im.src=SITE.img+p.img;im.onload=()=>layout();return im});
+photo.onload=()=>layout();photo.src=SITE.img+'portrait.jpg';
+
+function portraitState(){
+  const r=slot.getBoundingClientRect(),hero=$('#top').getBoundingClientRect(),head=$('.hero h1').getBoundingClientRect(),top=r.top+scrollY;
+  /* size the portrait so the chin sits just above the headline; the dark shirt runs behind the text */
+  const chin=head.top+scrollY-top-8,h=Math.max(260,Math.min(chin/CHIN,r.width*(r.width<560?1.18:1.1)*CROP.h/CROP.w)),w=h*CROP.w/CROP.h;
+  const ox=r.left+(r.width-w)/2,oy=top+Math.max(0,chin-h*CHIN),end=hero.bottom+scrollY;
+  const cols=Math.round(clamp(w/3.9,118,164));
+  if(cols!==built)build(cols);
+  const cw=w/cols,ch=h/Math.round(cols*CROP.h/CROP.w/1.3);
+  return{size:cw*1.6,t:CELLS.map(c=>{const y=oy+c.v*h;return{x:ox+c.u*w,y,w:cw*c.k,h:ch*c.k,s:cw*1.6*c.k,lens:c.lens,a:c.a*clamp((end-y)/110),c:INKRGB}})};
+}
+function scatterState(){return{size:8,t:P.map(p=>({x:p.r1*W,y:p.r2*H,a:.07+p.lag*.22,c:ACCRGB}))}}
+function imageState(i){
+  const sec=feats[i],stick=sec.querySelector('.stick'),shot=sec.querySelector('.shot');
+  const a=shot.getBoundingClientRect(),b=stick.getBoundingClientRect();
+  const rx=a.left-b.left,ry=a.top-b.top,w=a.width,h=a.height,im=imgs[i];
+  if(!im.complete||!im.naturalWidth||!w)return scatterState();
+  const M=Math.ceil(N/2),cols=Math.max(1,Math.round(Math.sqrt(M*w/h))),rows=Math.ceil(M/cols);
+  const o=document.createElement('canvas');o.width=cols;o.height=rows;const g=o.getContext('2d',{willReadFrequently:true});
+  const k=Math.max(w/h/(im.naturalWidth/im.naturalHeight),1),sw=im.naturalWidth/Math.max((im.naturalWidth/im.naturalHeight)/(w/h),1),sh=im.naturalHeight/k;
+  g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,cols,rows);
+  const d=g.getImageData(0,0,cols,rows).data;
+  /* shuffle which digit lands where, so the flight reads as a swarm */
+  const t=new Array(N);
+  for(let n=0;n<N;n++){const m=((n>>1)*7919)%M,cx=m%cols,cy=Math.floor(m/cols),q=(cy*cols+cx)*4;
+    t[n]={x:rx+(cx+.5)*w/cols,y:ry+(cy+.5)*h/rows,a:1,c:LIGHT?[Math.min(d[q],210),Math.min(d[q+1],214),Math.min(d[q+2],220)]:[Math.max(d[q],26),Math.max(d[q+1],30),Math.max(d[q+2],38)]}}
+  return{size:Math.max(w/cols,h/rows)*1.5,t};
+}
+const atlas={};
+function sprite(ch,col,size){const key=ch+col+size.toFixed(2)+'@'+dpr;let s=atlas[key];if(s)return s;
+  const box=Math.ceil(size*1.6*dpr),o=document.createElement('canvas');o.width=o.height=box;const g=o.getContext('2d');
+  g.font=`700 ${size*dpr}px "Geist Mono",monospace`;g.textAlign='center';g.textBaseline='middle';g.fillStyle=col;g.fillText(ch,box/2,box/2);
+  return atlas[key]={img:o,w:box/dpr}}
+/* the resting portrait is painted once to its own layer; each frame only touches the digits that moved */
+let layer=null;const sparks=[],moved=[];
+/* each cell is a digit over a soft block of tone; under the pointer the block fades and the digit grows */
+function stamp(g,n,x0,y0,hot=0){const q=states[0].t[n],al=q.a;if(al<.03)return;
+  const grow=q.lens?1:1+hot*.55,s=sprite(P[n].ch,hot>.78?ACC:INK,q.s);
+  g.fillStyle=INK;g.globalAlpha=Math.pow(al,1.7)*(q.lens?.8:.34)*(1-hot*.85);g.fillRect(x0-q.w/2,y0-q.h/2,q.w,q.h);
+  g.globalAlpha=q.lens?al*.6:Math.min(1,Math.pow(al,.8)*(1+hot*.3));g.drawImage(s.img,x0-s.w*grow/2,y0-s.w*grow/2,s.w*grow,s.w*grow)}
+function buildLayer(){const A=states[0];let l=1e9,tp=1e9,rt=-1e9,bt=-1e9;
+  for(const q of A.t){l=Math.min(l,q.x);tp=Math.min(tp,q.y);rt=Math.max(rt,q.x);bt=Math.max(bt,q.y)}
+  l-=8;tp-=8;const w=rt-l+8,h=bt-tp+8,o=document.createElement('canvas');o.width=Math.ceil(w*dpr);o.height=Math.ceil(h*dpr);
+  const g=o.getContext('2d');g.setTransform(dpr,0,0,dpr,-l*dpr,-tp*dpr);for(let n=0;n<N;n++)stamp(g,n,A.t[n].x,A.t[n].y);
+  layer={img:o,x:l,y:tp,w:o.width/dpr,h:o.height/dpr}}
+function rest(y){
+  if(!layer)buildLayer();
+  const A=states[0];x.drawImage(layer.img,layer.x,layer.y-y,layer.w,layer.h);
+  if(still)return;
+  moved.length=0;
+  for(let n=0;n<N;n++){const p=P[n],q=A.t[n],dx=q.x+p.ox-mx,dy=q.y-y+p.oy-my,d2=dx*dx+dy*dy;
+    let hot=0;
+    if(d2<8100){const d=Math.sqrt(d2)||1,k=1-d/90;p.vx+=dx/d*k*k*.35;p.vy+=dy/d*k*k*.35;hot=k}
+    p.vx-=p.ox*.05;p.vy-=p.oy*.05;p.vx*=.84;p.vy*=.84;p.ox+=p.vx;p.oy+=p.vy;p.hot=Math.max(hot,(p.hot||0)*.93);
+    p.sx=q.x+p.ox;p.sy=q.y-y+p.oy;
+    if(Math.abs(p.ox)+Math.abs(p.oy)>.6||p.hot>.12){moved.push(n);if(Math.random()<p.hot*.2)p.ch=p.ch==='0'?'1':'0'}}
+  for(const n of moved){const q=A.t[n];x.clearRect(q.x-q.w/2,q.y-y-q.h/2,q.w,q.h)}
+  for(const n of moved)stamp(x,n,P[n].sx,P[n].sy,P[n].hot);
+  /* a few digits glint, so the portrait stays alive */
+  if(sparks.length<70)sparks.push({n:Math.random()*N|0,t:0});
+  for(let k=sparks.length-1;k>=0;k--){const s=sparks[k];if(++s.t>40){sparks.splice(k,1);continue}
+    const q=A.t[s.n],g=sprite(P[s.n].ch,INK,q.s*1.25);x.globalAlpha=Math.sin(s.t/40*Math.PI)*Math.min(1,q.a*1.4);x.drawImage(g.img,q.x-g.w/2,q.y-y-g.w/2,g.w,g.w)}
+  x.globalAlpha=1;
+}
+function layout(){
+  if(!photo.complete||!photo.naturalWidth)return;
+  readTheme();
+  W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
+  cv.width=W*dpr;cv.height=H*dpr;
+  states=[portraitState(),scatterState(),...FEAT.map((_,i)=>imageState(i))];layer=null;
+  const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
+  /* each state holds between two scroll positions; digits travel in between */
+  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  dirty=true;
+}
+function where(y){
+  for(let i=0;i<anchors.length;i++){const[a,b]=anchors[i];
+    if(y<a){const p=anchors[i-1]?anchors[i-1][1]:0;return{i:i-1,f:clamp((y-p)/(a-p||1))}}
+    if(y<=b)return{i,f:0}}
+  return{i:anchors.length-1,f:0};
+}
+let mx=-999,my=-999,dirty=true,energy=0,tick=0;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;energy=90},{passive:true});
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerType!=='mouse'){mx=my=-999}});
+/* keyboard: bring a featured project fully into view when its link takes focus */
+document.addEventListener('focusin',e=>{const i=feats.indexOf(e.target.closest('.feat'));if(i>=0&&!still&&e.target.matches(':focus-visible'))scrollTo({top:anchors[i+2][0]+innerHeight*.5,behavior:'instant'})});
+addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||0)-e.clientX,dy=(p.sy||0)-e.clientY,d=Math.hypot(dx,dy)||1;if(d<140){p.vx+=dx/d*(1-d/140)*16;p.vy+=dy/d*(1-d/140)*16}}},{passive:true});
+
+function ui(y){
+  const vh=innerHeight;
+  const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
+  if(!still)words.forEach((w,i)=>w.classList.toggle('on',i<prog*words.length));
+  let solid=0;
+  feats.forEach((f,i)=>{
+    const[a,b]=anchors[i+2],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');
+    if(still)return;
+    const inT=clamp((y-(a-vh*.25))/(vh*.3)),outT=clamp((b+vh*.3-y)/(vh*.3));
+    const o=smooth(Math.min(inT,outT));
+    const r=smooth(Math.min(clamp((y-a)/(vh*.32)),clamp((b+vh*.04-y)/(vh*.16))));
+    txt.style.opacity=o;img.style.opacity=r;
+    f.querySelector('.stick').style.pointerEvents=o>.5?'':'none';
+    solid=Math.max(solid,r);
+  });
+  return solid;
+}
+function frame(){
+  requestAnimationFrame(frame);
+  if(!states.length||document.hidden)return;
+  const y=scrollY;tick++;
+  if(intro<1&&!still){drawIntro(y);return}
+  const solid=ui(y);
+  if(still){if(!dirty)return}
+  const end=anchors[anchors.length-1][1]+innerHeight;
+  const fade=still?1:1-solid;
+  cv.style.opacity=fade;cv.style.visibility=(y>end&&!still)||fade<.01?'hidden':'visible';
+  if(cv.style.visibility==='hidden')return;
+  const{i,f}=still?{i:0,f:0}:where(y),A=states[Math.max(0,i)],B=states[Math.min(states.length-1,i+1)];
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  if(i<=0&&f===0){rest(still?0:y);x.globalAlpha=1;dirty=false;return}
+  x.textAlign='center';x.textBaseline='middle';
+  const size=A.size+(B.size-A.size)*f;
+  x.font=`700 ${size.toFixed(2)}px "Geist Mono",monospace`;
+  /* the portrait scrolls with the page until the digits break away */
+  const lift=i<=0?-y:0;
+  let last='';
+  /* leaving the portrait: the cached layer fades while the digits lift off it */
+  if(i===0&&f<.25){if(!layer)buildLayer();x.globalAlpha=1-f/.25;x.drawImage(layer.img,layer.x,layer.y-y,layer.w,layer.h)}
+  for(let n=0;n<N;n++){
+    const p=P[n],a=A.t[n],b=B.t[n];
+    const e=f?smooth(clamp((f-p.lag)/.65)):0,swirl=Math.sin(e*Math.PI);
+    const ay=a.y+(i<=0?lift:0);
+    let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*160,py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*160;
+    if(!still){
+      const dx=px+p.ox-mx,dy=py+p.oy-my,d2=dx*dx+dy*dy;
+      let hot=0;
+      if(d2<8100){const d=Math.sqrt(d2)||1,k=(1-d/90);p.vx+=dx/d*k*k*5;p.vy+=dy/d*k*k*5;hot=k}
+      p.vx-=p.ox*.05;p.vy-=p.oy*.05;p.vx*=.84;p.vy*=.84;p.ox+=p.vx;p.oy+=p.vy;
+      p.hot=Math.max(hot,(p.hot||0)*.93);
+      if(Math.random()<(swirl?.02:.002)+hot*.2)p.ch=p.ch==='0'?'1':'0';
+      px+=p.ox;py+=p.oy;
+    }
+    p.sx=px;p.sy=py;
+    if(i===0&&f<.25&&e===0)continue; /* still part of the fading layer */
+    if(py<-20||py>H+20)continue;
+    /* digits in flight dim so they never compete with the text */
+    let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-.5*swirl);
+    if(n&1&&i>=0)continue; /* in flight, half the digits are enough */
+    if(al<.03)continue;
+    const portrait=i<=0&&e===0;
+    let col;
+    if(p.hot>.2)col=ACC;
+    else if(portrait)col=INK;
+    else col=`rgb(${(a.c[0]+(b.c[0]-a.c[0])*e)&248},${(a.c[1]+(b.c[1]-a.c[1])*e)&248},${(a.c[2]+(b.c[2]-a.c[2])*e)&248})`;
+    x.globalAlpha=al;
+    if(portrait){const g=sprite(p.ch,col,a.s);x.drawImage(g.img,px-g.w/2,py-g.w/2,g.w,g.w)}
+    else{if(col!==last){x.fillStyle=col;last=col}x.fillText(p.ch,px,py)}
+  }
+  x.globalAlpha=1;dirty=false;
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)});
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{layout();requestAnimationFrame(frame)});
+/* intro: digits arrive from a scatter (the terminal output) and settle into the portrait */
+function drawIntro(y){
+  intro=Math.min(1,intro+1/72);
+  const A=states[1],B=states[0];
+  x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
+  x.font=`700 ${(B.size).toFixed(2)}px "Geist Mono",monospace`;let last='';
+  for(let n=0;n<N;n++){const p=P[n],a=A.t[n],b=B.t[n];
+    const e=smooth(clamp((intro-p.lag*.8)/.62));if(e<1&&(n&1))continue;
+    const px=a.x+(b.x-a.x)*e,py=a.y+(b.y-y-a.y)*e,al=clamp(a.a+(b.a-a.a)*e);if(al<.03)continue;
+    const col=e<.92?ACC:INK;if(col!==last){x.fillStyle=col;last=col}x.globalAlpha=al;x.fillText(p.ch,px,py)}
+  x.globalAlpha=1;if(intro>=1){layer=null;dirty=true}
+}
+})();

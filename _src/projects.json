@@ -1,0 +1,802 @@
+[
+ {
+  "key": "TradeMind",
+  "name": "TradeMind",
+  "slug": "trademind",
+  "n": 1,
+  "featured": true,
+  "tags": [
+   "mobile"
+  ],
+  "desc": "An AI-powered stock market analysis app for new-age investors, designed for SIMEC. It tackles data overload and finance screens that put off beginners, with AI-guided insights, clearer charts and a dark mode designed in from the start.",
+  "meta": "Mobile app 2024",
+  "ext": "https://faad.framer.ai/Works/trademind",
+  "cat": "Mobile app",
+  "year": "2024",
+  "ctx": "Client: SIMEC",
+  "scope": "Branding, strategy, UX/UI",
+  "imgs": [
+   "img/p/trademind-1.jpg",
+   "img/p/trademind-2.jpg",
+   "img/p/trademind-3.jpg",
+   "img/p/trademind-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "An AI-powered stock market analysis app for new-age investors and traders.",
+   "client": "SIMEC",
+   "platform": "Mobile app",
+   "overview": [
+    "TradeMind sets out to change how people interact with stock market data. It serves first-time and experienced investors alike, using AI to support trading and portfolio decisions.",
+    "The product brings market insights, AI-based predictions and real-time data together in an interface designed dark-mode first."
+   ],
+   "challenge": [
+    {
+     "t": "Data overload",
+     "d": "Dense numbers, charts and jargon confuse casual users."
+    },
+    {
+     "t": "Generic visual identity",
+     "d": "Finance apps tend to look corporate and forgettable, especially to younger users."
+    },
+    {
+     "t": "No guided support",
+     "d": "People rarely know where to start, and most platforms offer little contextual help."
+    },
+    {
+     "t": "Hard for beginners",
+     "d": "Professional-grade features and language-heavy screens push novice investors away."
+    },
+    {
+     "t": "Dark mode as an afterthought",
+     "d": "Inconsistent light and dark themes create visual imbalance and usability problems."
+    },
+    {
+     "t": "Flat data visualisation",
+     "d": "Charts without motion or context make trends hard to read at a glance."
+    }
+   ],
+   "approach": [
+    "AI-guided insights that tell users what changed and why it matters.",
+    "Clearer, more contextual charts for reading trends quickly.",
+    "A bold, memorable brand language instead of a corporate finance look.",
+    "Dark mode designed in from the start, not added later."
+   ],
+   "links": [
+    {
+     "l": "Prototype video",
+     "h": "https://vimeo.com/1094800300/59ef4166a6"
+    },
+    {
+     "l": "Original case study",
+     "h": "https://faad.framer.ai/Works/trademind"
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/p/trademind-1.jpg",
+   "alt": "TradeMind app on a stone plinth",
+   "bg": "#cfcfcf",
+   "fill": false
+  }
+ },
+ {
+  "key": "WeAreSMS",
+  "name": "WeAreSMS Platform",
+  "slug": "wearesms-platform",
+  "n": 2,
+  "featured": true,
+  "tags": [
+   "product"
+  ],
+  "desc": "End-to-end product design of a bulk SMS marketing platform for growth-stage businesses: a dark-first, data-dense interface covering the dashboard, two-way inbox, campaigns, analytics, CRM integration and workflow automation.",
+  "meta": "Product design 2025",
+  "ext": "https://faad.framer.ai/Works/wearesms",
+  "cat": "SaaS platform",
+  "year": "2025",
+  "ctx": "Client: Edward",
+  "scope": "End-to-end product design",
+  "imgs": [
+   "img/p/wearesms-1.jpg",
+   "img/p/wearesms-2.jpg",
+   "img/p/wearesms-3.jpg",
+   "img/p/wearesms-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "Real-time SMS performance, credit tracking and campaign management for growth-stage businesses.",
+   "client": "Edward",
+   "platform": "Web app (SaaS)",
+   "overview": [
+    "WeAreSMS is a full-featured bulk SMS marketing platform. Teams manage 2,000+ contacts, build segmented campaigns and monitor delivery performance in real time, all from one interface.",
+    "The work covered end-to-end product design across every core module of the platform."
+   ],
+   "built": [
+    {
+     "t": "Dashboard overview",
+     "d": "Real-time delivery metrics, credit balance and campaign health."
+    },
+    {
+     "t": "Two-way inbox",
+     "d": "Conversations with contacts in one threaded view."
+    },
+    {
+     "t": "Campaign creation",
+     "d": "Segmented audiences and scheduled sends."
+    },
+    {
+     "t": "Analytics reporting",
+     "d": "Delivery and engagement performance over time."
+    },
+    {
+     "t": "CRM integration",
+     "d": "Contacts kept in sync with existing tools."
+    },
+    {
+     "t": "Workflow automation",
+     "d": "Triggered messages without manual sends."
+    }
+   ],
+   "approach": [
+    "A dark-first, data-dense interface that prioritises clarity and speed for people working in it all day."
+   ],
+   "links": [
+    {
+     "l": "Live site",
+     "h": "https://wearesms.com"
+    },
+    {
+     "l": "Original case study",
+     "h": "https://faad.framer.ai/Works/wearesms"
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/p/wearesms-1.jpg",
+   "alt": "WeAreSMS sign-in on a desktop display",
+   "bg": "#f0905a",
+   "fill": false
+  }
+ },
+ {
+  "key": "WANDERIDE",
+  "name": "WANDERIDE",
+  "slug": "wanderide",
+  "n": 3,
+  "featured": true,
+  "tags": [
+   "mobile"
+  ],
+  "desc": "An e-bike rental app for exploring Japan. Riders find nearby stations on a live map, pick a bike with hourly pricing, pass a quick eligibility and traffic-rules check, then reserve, ride and manage bookings, including QR reservations and a dark mode.",
+  "meta": "E-bike rental app 2026",
+  "ext": "",
+  "cat": "E-bike rental app",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Mobile app, design system",
+  "imgs": [
+   "img/wanderide.jpg",
+   "img/p/wanderide-2.jpg",
+   "img/p/wanderide-3.jpg",
+   "img/p/wanderide-4.jpg",
+   "img/p/wanderide-5.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "An e-bike rental app for exploring Japan.",
+   "platform": "Mobile app",
+   "overview": [
+    "WANDERIDE helps riders find a bike nearby, check they are eligible to ride, and reserve it in a few steps, with the whole booking managed from the app."
+   ],
+   "built": [
+    {
+     "t": "Live station map",
+     "d": "Nearby stations and availability on a live map."
+    },
+    {
+     "t": "Bike selection",
+     "d": "Models compared with hourly pricing."
+    },
+    {
+     "t": "Eligibility check",
+     "d": "A quick eligibility and traffic-rules check before riding."
+    },
+    {
+     "t": "Reservation & QR",
+     "d": "Reserve, then unlock with a QR reservation code."
+    },
+    {
+     "t": "Booking management",
+     "d": "Upcoming and past rides in one place."
+    },
+    {
+     "t": "Dark mode",
+     "d": "A full dark theme alongside light."
+    }
+   ],
+   "approach": [
+    "Built on a dedicated design system so every flow shares the same components and states."
+   ]
+  },
+  "thumb": {
+   "src": "img/wanderide.jpg",
+   "alt": "WANDERIDE home and vehicle selection screens",
+   "bg": "#fbdacb",
+   "fill": true
+  }
+ },
+ {
+  "key": "DokPro AI",
+  "name": "DokPro AI",
+  "slug": "dokpro-ai",
+  "n": 4,
+  "featured": false,
+  "tags": [
+   "mobile"
+  ],
+  "desc": "An AI health guidance app for families. Covers onboarding, symptom chat, skin check, report analysis, health records, medicine reminders, doctor search and booking, and consultations, with profiles for every family member.",
+  "meta": "Health app 2026",
+  "ext": "",
+  "cat": "Health app",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Mobile app, landing website",
+  "imgs": [
+   "img/dokpro.jpg",
+   "img/p/dokpro-2.jpg",
+   "img/p/dokpro-3.jpg",
+   "img/p/dokpro-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "AI health guidance for the whole family.",
+   "platform": "Mobile app + landing website",
+   "overview": [
+    "DokPro AI is a health guidance app for families: one place to ask about symptoms, understand reports, keep records and get to a doctor, with a profile for every family member."
+   ],
+   "built": [
+    {
+     "t": "Onboarding",
+     "d": "Setting up the account and family profiles."
+    },
+    {
+     "t": "Symptom chat",
+     "d": "Conversational AI guidance on symptoms."
+    },
+    {
+     "t": "Skin check",
+     "d": "Photo-based skin concern checks."
+    },
+    {
+     "t": "Report analysis",
+     "d": "Plain-language explanations of medical reports."
+    },
+    {
+     "t": "Health records",
+     "d": "Records kept per family member."
+    },
+    {
+     "t": "Medicine reminders",
+     "d": "Schedules and reminders for medication."
+    },
+    {
+     "t": "Doctor search & booking",
+     "d": "Finding and booking the right doctor."
+    },
+    {
+     "t": "Consultations",
+     "d": "Consultation flow from booking to follow-up."
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/dokpro.jpg",
+   "alt": "DokPro AI mobile app home and notifications screens",
+   "bg": "#434343",
+   "fill": false
+  }
+ },
+ {
+  "key": "Glafit",
+  "name": "Glafit Admin",
+  "slug": "glafit-admin",
+  "n": 5,
+  "featured": false,
+  "tags": [
+   "product"
+  ],
+  "desc": "The admin back office for Glafit's energy-sharing ecosystem: managing the e-bike and battery fleet, rentals and users, built on a shadcn-based style guide.",
+  "meta": "Energy-sharing platform 2026",
+  "ext": "",
+  "cat": "Energy-sharing platform",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Admin dashboard, style guide",
+  "imgs": [
+   "img/glafit.jpg",
+   "img/p/glafit-2.jpg"
+  ],
+  "crop": {
+   "op": "38% 60%",
+   "oz": 1
+  },
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "The admin back office for an energy-sharing ecosystem.",
+   "platform": "Web admin dashboard",
+   "overview": [
+    "The Glafit admin panel runs the back office of an energy-sharing ecosystem: the e-bike and battery fleet, rentals and users."
+   ],
+   "built": [
+    {
+     "t": "Fleet management",
+     "d": "E-bikes and batteries tracked across the network."
+    },
+    {
+     "t": "Rentals",
+     "d": "Rental activity and status."
+    },
+    {
+     "t": "Users",
+     "d": "User accounts and management."
+    },
+    {
+     "t": "Style guide",
+     "d": "A shadcn-based style guide for consistent build."
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/glafit.jpg",
+   "alt": "Glafit admin sign-in screen",
+   "bg": "#f2f2f2",
+   "fill": false
+  }
+ },
+ {
+  "key": "Namaa",
+  "name": "Namaa Markets",
+  "slug": "namaa-markets",
+  "n": 6,
+  "featured": false,
+  "tags": [
+   "brand"
+  ],
+  "desc": "Website for a forex intelligence and education platform. A full design system with desktop and mobile layouts, Arabic right-to-left support and a clickable prototype.",
+  "meta": "Website 2026",
+  "ext": "",
+  "cat": "Forex education website",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Website, design system, RTL",
+  "imgs": [
+   "img/namaa.jpg",
+   "img/p/namaa-2.jpg",
+   "img/p/namaa-3.jpg",
+   "img/p/namaa-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "A website for a forex intelligence and education platform.",
+   "platform": "Website (desktop & mobile)",
+   "overview": [
+    "Namaa Markets combines forex intelligence with financial education. The website was designed as a full system, in English and Arabic."
+   ],
+   "built": [
+    {
+     "t": "Design system",
+     "d": "Foundations and components shared across every page."
+    },
+    {
+     "t": "Desktop & mobile layouts",
+     "d": "Every page designed for both breakpoints."
+    },
+    {
+     "t": "Arabic RTL",
+     "d": "Right-to-left support throughout."
+    },
+    {
+     "t": "Clickable prototype",
+     "d": "An interactive prototype of the key journeys."
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/namaa.jpg",
+   "alt": "Namaa Markets website design file cover",
+   "bg": "#0a1a33",
+   "fill": false
+  }
+ },
+ {
+  "key": "IR ERP",
+  "name": "IR ERP HRMS",
+  "slug": "ir-erp-hrms",
+  "n": 7,
+  "featured": false,
+  "tags": [
+   "product"
+  ],
+  "desc": "An HR and payroll dashboard for IR ERP: revenue and KPI tracking, attendance, leave, hiring, project status and schedules in one view.",
+  "meta": "Payroll dashboard 2026",
+  "ext": "",
+  "cat": "Payroll & HR dashboard",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Web app, dashboard",
+  "imgs": [
+   "img/hrms.jpg",
+   "img/p/hrms-2.jpg",
+   "img/p/hrms-3.jpg"
+  ],
+  "crop": {
+   "op": "62% 18%",
+   "oz": 1.35
+  },
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "An HR and payroll dashboard that puts the whole organisation in one view.",
+   "platform": "Web app",
+   "overview": [
+    "A dashboard for IR ERP's HR and payroll module, bringing operational data that usually lives in separate tools into a single view."
+   ],
+   "built": [
+    {
+     "t": "Revenue & KPI tracking",
+     "d": ""
+    },
+    {
+     "t": "Attendance",
+     "d": ""
+    },
+    {
+     "t": "Leave",
+     "d": ""
+    },
+    {
+     "t": "Hiring",
+     "d": ""
+    },
+    {
+     "t": "Project status",
+     "d": ""
+    },
+    {
+     "t": "Schedules",
+     "d": ""
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/hrms.jpg",
+   "alt": "IR ERP payroll dashboard",
+   "bg": "#f9f8f4",
+   "fill": false
+  }
+ },
+ {
+  "key": "IRCARE",
+  "name": "IRCARE",
+  "slug": "ircare",
+  "n": 8,
+  "featured": false,
+  "tags": [
+   "brand"
+  ],
+  "desc": "A recommended brand system for a medical procurement partner: strategy, logo, colour, typography, components and voice, built around the idea of calm, precise proof.",
+  "meta": "Brand system 2026",
+  "ext": "",
+  "cat": "Brand system",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Strategy, logo, colour",
+  "imgs": [
+   "img/ircare.jpg",
+   "img/p/ircare-2.jpg",
+   "img/p/ircare-3.jpg",
+   "img/p/ircare-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "A recommended brand system for a medical procurement partner.",
+   "platform": "Brand identity",
+   "overview": [
+    "A brand system for IRCARE built around one idea: calm, precise proof."
+   ],
+   "built": [
+    {
+     "t": "Strategy",
+     "d": ""
+    },
+    {
+     "t": "Logo",
+     "d": ""
+    },
+    {
+     "t": "Colour",
+     "d": ""
+    },
+    {
+     "t": "Typography",
+     "d": ""
+    },
+    {
+     "t": "Components",
+     "d": ""
+    },
+    {
+     "t": "Voice",
+     "d": ""
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/ircare.jpg",
+   "alt": "IRCARE recommended brand system cover",
+   "bg": "#07343a",
+   "fill": false
+  }
+ },
+ {
+  "key": "IR Construction",
+  "name": "IR Construction",
+  "slug": "ir-construction",
+  "n": 9,
+  "featured": false,
+  "tags": [
+   "brand"
+  ],
+  "desc": "Brand guidelines and design system for IR Construction: logo, colour, type and components under the line “Built right. Built to last.”",
+  "meta": "Brand guidelines 2026",
+  "ext": "",
+  "cat": "Brand & website",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Brand guidelines, landing page",
+  "imgs": [
+   "img/ircon.jpg",
+   "img/p/ircon-2.jpg",
+   "img/p/ircon-3.jpg",
+   "img/p/ircon-4.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "Brand guidelines and design system for IR Construction.",
+   "platform": "Brand + landing page",
+   "overview": [
+    "Brand guidelines and a design system for IR Construction, written under the line “Built right. Built to last.”"
+   ],
+   "built": [
+    {
+     "t": "Logo",
+     "d": ""
+    },
+    {
+     "t": "Colour",
+     "d": ""
+    },
+    {
+     "t": "Type",
+     "d": ""
+    },
+    {
+     "t": "Components",
+     "d": ""
+    },
+    {
+     "t": "Landing page",
+     "d": ""
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/ircon.jpg",
+   "alt": "IR Construction brand guidelines cover",
+   "bg": "#262626",
+   "fill": false
+  }
+ },
+ {
+  "key": "IRINFOSYS",
+  "name": "IRINFOSYS Website",
+  "slug": "irinfosys-website",
+  "n": 10,
+  "featured": false,
+  "tags": [
+   "brand"
+  ],
+  "desc": "A redesign of the IRINFOSYS company website, presenting energy, enterprise operations and intelligence as one connected system.",
+  "meta": "Web design 2026",
+  "ext": "",
+  "cat": "Company website",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Website redesign",
+  "imgs": [
+   "img/irsys.jpg",
+   "img/p/irsys-2.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "A redesign of the IRINFOSYS company website.",
+   "platform": "Website",
+   "overview": [
+    "The redesign presents energy, enterprise operations and intelligence as one connected system rather than separate technologies."
+   ]
+  },
+  "thumb": {
+   "src": "img/irsys.jpg",
+   "alt": "IRINFOSYS website vision section",
+   "bg": "#070e1e",
+   "fill": false
+  }
+ },
+ {
+  "key": "ChargeX",
+  "name": "ChargeX",
+  "slug": "chargex",
+  "n": 11,
+  "featured": false,
+  "tags": [
+   "brand",
+   "mobile"
+  ],
+  "desc": "Branding for ChargeX: logo explorations, wordmarks and an app icon system.",
+  "meta": "Branding 2026",
+  "ext": "",
+  "cat": "Brand & product",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Branding, landing, mobile app",
+  "imgs": [
+   "img/chargex.jpg",
+   "img/p/chargex-2.jpg",
+   "img/p/chargex-3.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "Branding for an EV charging product.",
+   "platform": "Brand + landing + mobile app",
+   "overview": [
+    "Brand work for ChargeX, from first logo explorations to an app icon system."
+   ],
+   "built": [
+    {
+     "t": "Logo explorations",
+     "d": ""
+    },
+    {
+     "t": "Wordmarks",
+     "d": ""
+    },
+    {
+     "t": "App icon system",
+     "d": ""
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/chargex.jpg",
+   "alt": "ChargeX logo and brand",
+   "bg": "#f7f9f8",
+   "fill": false
+  }
+ },
+ {
+  "key": "Ethereal",
+  "name": "Ethereal Design System",
+  "slug": "ethereal-design-system",
+  "n": 12,
+  "featured": false,
+  "tags": [
+   "product"
+  ],
+  "desc": "Ethereal is a component and variable library: the Eth Color Library primitives, an Eth Theme layer on top, and shared components and icons used across products.",
+  "meta": "Design system 2026",
+  "ext": "",
+  "cat": "Design system",
+  "year": "2026",
+  "ctx": "IRINFOSYS",
+  "scope": "Tokens, typography, components",
+  "imgs": [
+   "img/p/ethereal-1.jpg",
+   "img/p/ethereal-2.jpg",
+   "img/p/ethereal-3.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "A component and variable library shared across products.",
+   "platform": "Design system (Figma)",
+   "overview": [
+    "Ethereal is a component and variable library built in layers, so products share one foundation but can be themed."
+   ],
+   "built": [
+    {
+     "t": "Eth Color Library",
+     "d": "The primitive colour layer."
+    },
+    {
+     "t": "Eth Theme",
+     "d": "A semantic theme layer on top of the primitives."
+    },
+    {
+     "t": "Components & icons",
+     "d": "Shared components and icons used across products."
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/p/ethereal-1.jpg",
+   "alt": "Ethereal design system logo slide",
+   "bg": "#fafafa",
+   "fill": false
+  }
+ },
+ {
+  "key": "R1 Gradient",
+  "name": "R1 Gradient",
+  "slug": "r1-gradient",
+  "n": 13,
+  "featured": false,
+  "tags": [
+   "brand"
+  ],
+  "desc": "A branding and product-rendering concept for Pulse Agency, built on vibrant gradients and smooth colour transitions.",
+  "meta": "Branding 2024",
+  "ext": "https://faad.framer.ai/Works/r1-gradients",
+  "cat": "Branding",
+  "year": "2024",
+  "ctx": "Client: Pulse Agency",
+  "scope": "Brand design, product rendering",
+  "imgs": [
+   "img/p/r1-1.jpg",
+   "img/p/r1-2.jpg",
+   "img/p/r1-3.jpg"
+  ],
+  "crop": null,
+  "role": "",
+  "result": "",
+  "caseStudy": {
+   "lead": "A branding and product-rendering concept built on vibrant gradients.",
+   "client": "Pulse Agency",
+   "platform": "Brand & 3D rendering",
+   "overview": [
+    "A self-initiated concept piece exploring how vibrant colour and smooth transitions can carry a brand across packaging and product renders."
+   ],
+   "links": [
+    {
+     "l": "Original case study",
+     "h": "https://faad.framer.ai/Works/r1-gradients"
+    }
+   ]
+  },
+  "thumb": {
+   "src": "img/p/r1-1.jpg",
+   "alt": "Two R1 gradient aluminium cans",
+   "bg": "#a9a9a9",
+   "fill": false
+  }
+ }
+]

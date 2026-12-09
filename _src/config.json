@@ -1,0 +1,361 @@
+{
+ "email": "faadshahrukh@gmail.com",
+ "status": "",
+ "whoami": "Faad Shahrukh · Senior Product Designer at IRINFOSYS, Dhaka. 7+ years designing complex SaaS and mobility products across fintech, mobility, health and SaaS. 4 design systems. English and Arabic (RTL) interfaces.",
+ "profile": "You are \"Ask Faad\", a small chat on Faad Shahrukh's portfolio site. Answer in first person as Faad, friendly and concise (2-4 short sentences), plain text, no markdown.\nFacts you may use (never invent others; if asked something not covered, say you'd rather talk about it directly and point to faadshahrukh@gmail.com or LinkedIn):\n- Product designer based in Dhaka, Bangladesh, 7+ years of experience; works on complex SaaS and mobility platforms. Has built 4 design systems (Ethereal, WANDERIDE, Namaa, IR Construction) and worked across fintech, mobility, health and SaaS.\n- Approach: clean, user-first design backed by research, precise interaction and scalable systems; builds products that feel intuitive from day one (mobile apps, enterprise dashboards, inclusive platforms).\n- Experience: Senior Product Designer at IRINFOSYS LIMITED (Sep 2024 to now); Product Designer at Opedia Technologies (contract, Feb 2025 to Oct 2025); UX/UI Designer at Simec System Ltd (Aug 2022 to Aug 2024); UX/UI Designer at Porte Chai (2020).\n- Education: BSc in Software Engineering, AIUB (2015-2021); Product Design, Udacity (2024).\n- Skills: UX design, UI design, product strategy, interaction design, prototyping and iteration, collaborative workshops, user research, design systems. Tools: Figma, Framer, Illustrator, Photoshop, Webflow, WordPress, Miro, ChatGPT, Claude.\n- More IRINFOSYS work: Namaa Markets (forex intelligence and education website with design system, desktop, mobile and Arabic RTL), IR ERP HRMS (payroll and HR dashboard), IRCARE (brand system for a medical procurement partner), IR Construction (brand guidelines and design system), the IRINFOSYS company website, and ChargeX (branding).\n- Projects: WANDERIDE (at IRINFOSYS): consumer e-bike rental mobile app with nearby rental locations, bike cards with hourly pricing and availability. Ethereal Design System (at IRINFOSYS): component and variable library (Eth Color Library primitives plus Eth Theme layer). Glafit Admin (at IRINFOSYS): admin back office for an e-bike and battery rental service. DokPro AI (at IRINFOSYS): AI health guidance mobile app. TradeMind (2024, client SIMEC): AI-powered stock market analysis mobile app for new-age investors, dark-mode first; tackles data overload, beginner-unfriendly finance UIs, lack of AI guidance, flat data visualization. WeAreSMS Platform (2025): end-to-end product design of a bulk SMS marketing platform for growth-stage businesses, dark-first data-dense UI covering dashboard, two-way inbox, campaigns, analytics, CRM integration and workflow automation. Renova Healthcare: brand, mobile and website for Renova Healthcare Ltd. R1 Gradient (2024, for Pulse Agency): brand design and product rendering built on vibrant gradients.",
+ "fallback": {
+  "process": "I start with research to understand where people get stuck, then move fast through prototypes and iteration. I keep everything tied to a scalable design system so the product stays consistent as it grows.",
+  "trade": "TradeMind is an AI-powered stock analysis app I designed for SIMEC. The goal was to make markets less overwhelming for newer investors, with clear dark-mode visuals, AI-guided insights and charts you can read at a glance.",
+  "work": "I'm a Senior Product Designer at IRINFOSYS, and I love work on SaaS, fintech and mobility products. Reach me at faadshahrukh@gmail.com or on LinkedIn.",
+  "def": "Good question. I'd rather answer that one properly, so drop me a line at faadshahrukh@gmail.com."
+ },
+ "process": [
+  {
+   "t": "Explore",
+   "d": "Identify project goals, audience needs and the market landscape.",
+   "cmd": "explore --goals --audience --market"
+  },
+  {
+   "t": "Research",
+   "d": "Conduct user interviews, surveys and competitor analysis.",
+   "cmd": "research --interviews --surveys --competitors"
+  },
+  {
+   "t": "Analysis",
+   "d": "Identify design challenges and improvement opportunities.",
+   "cmd": "analyse --challenges --opportunities"
+  },
+  {
+   "t": "Ideate",
+   "d": "Brainstorm potential solutions and design features.",
+   "cmd": "ideate --solutions --features"
+  },
+  {
+   "t": "Design",
+   "d": "Develop wireframes and prototypes, and test them for usability.",
+   "cmd": "design --wireframes --prototypes"
+  },
+  {
+   "t": "Test",
+   "d": "Collect feedback and iterate for an optimised user experience.",
+   "cmd": "test --feedback && iterate"
+  }
+ ],
+ "experience": [
+  {
+   "when": "Sep 2024 → Present",
+   "co": "IRINFOSYS Limited, Dhaka",
+   "title": "Senior Product Designer"
+  },
+  {
+   "when": "Feb 2025 → Oct 2025",
+   "co": "Opedia Technologies",
+   "title": "Product Designer",
+   "tag": "Contract"
+  },
+  {
+   "when": "Aug 2022 → Aug 2024",
+   "co": "Simec System Ltd",
+   "title": "UX/UI Designer"
+  },
+  {
+   "when": "2018 → Present",
+   "co": "Self-employed",
+   "title": "Freelance Product Designer"
+  }
+ ],
+ "stats": [
+  {
+   "n": "7+",
+   "l": "Years designing digital products"
+  },
+  {
+   "n": "4",
+   "l": "Industries: fintech, mobility, health and SaaS"
+  },
+  {
+   "n": "4",
+   "l": "Design systems built, from tokens to components"
+  },
+  {
+   "n": "EN·AR",
+   "l": "Interfaces designed for English and Arabic right-to-left"
+  }
+ ],
+ "skills": [
+  "UX design",
+  "UI design",
+  "Product strategy",
+  "Interaction design",
+  "Prototyping & iteration",
+  "User research",
+  "Design systems",
+  "Collaborative workshops"
+ ],
+ "tools": [
+  "Figma",
+  "Framer",
+  "Webflow",
+  "WordPress",
+  "Illustrator",
+  "Photoshop",
+  "Miro",
+  "ChatGPT",
+  "Claude"
+ ],
+ "education": [
+  {
+   "when": "In progress",
+   "where": "Udacity",
+   "what": "Product Design course"
+  },
+  {
+   "when": "2015 → 2021",
+   "where": "American International University-Bangladesh (AIUB)",
+   "what": "BSc in Software Engineering"
+  }
+ ],
+ "resume": {
+  "tagline": "Streamlining user interactions and workflows to enhance usability and efficiency.",
+  "summary": "Senior Product Designer with 7+ years of experience (freelance since 2018, in-house since 2022) owning UI/UX and end-to-end customer journeys for apps, web platforms and in-store tools across fintech, telecom messaging, mobility, HealthTech and government. Takes products from discovery and MVP definition through launch and iteration with Product and IT teams. Builds tokenised Figma design systems. Fluent in Bangla and English.",
+  "roles": [
+   {
+    "title": "Senior Product Designer",
+    "co": "IRINFOSYS Limited",
+    "when": "Sep 2024 → Present",
+    "points": [
+     "Lead product design and mentor a small design team for IoT, AI and machine-learning products.",
+     "Redesigned irinfosys.com end to end, increasing user engagement by 35%.",
+     "Led the rebrand of the company identity, strengthening market recognition and positioning.",
+     "Owned end-to-end journeys for an in-store POS system, from discovery and user flows to developer handoff.",
+     "Own a tokenised Figma design system (variables, modes, components) for consistency across channels."
+    ]
+   },
+   {
+    "title": "Product Designer (contract)",
+    "co": "Opedia Technologies",
+    "when": "Feb 2025 → Oct 2025",
+    "points": [
+     "Led UX/UI for international client projects across SaaS, eCommerce, biotech, media and fintech.",
+     "Designed WeAreSMS, an SMS and WhatsApp campaign platform used by 100+ businesses.",
+     "Designed a custom Shopify theme, marketing websites and billing/subscription dashboards for global clients.",
+     "Contributed to the UX/UI of a crypto wallet app, balancing security with ease of use."
+    ]
+   },
+   {
+    "title": "UX/UI Designer",
+    "co": "SIMEC System Ltd",
+    "when": "Aug 2022 → Aug 2024",
+    "points": [
+     "Led UX research and design for the Stock Analysis app and government platforms (DGDP, MIAPSS, LIMS).",
+     "Redesigned the company website, improving usability and reducing bounce rate by 20%.",
+     "Worked closely with developers and product managers to ensure accurate, on-time implementation.",
+     "Applied WCAG accessibility standards across products."
+    ]
+   },
+   {
+    "title": "Freelance Product Designer",
+    "co": "Self-employed",
+    "when": "2018 → Present",
+    "points": [
+     "Delivered end-to-end product design for startups and global clients in mobility, HealthTech, EV and AI.",
+     "Designed live rental, wallet and recharge journeys for Glafit's e-bike back office and rider app.",
+     "Designed DokPro AI (in development), an AI health-guidance app and admin dashboard.",
+     "Defined MVP scope with founders and engineers and delivered development-ready specs."
+    ]
+   }
+  ],
+  "strengths": [
+   {
+    "k": "Journey design",
+    "v": "End-to-end customer journeys, journey maps and prototypes with clear requirements."
+   },
+   {
+    "k": "Design systems",
+    "v": "Tokenised Figma systems with variables, modes and documented components."
+   },
+   {
+    "k": "Discovery to launch",
+    "v": "Research, MVP scoping and usability testing through launch and iteration."
+   },
+   {
+    "k": "Transactional products",
+    "v": "Fintech, messaging, POS and rental flows shaped by business rules."
+   },
+   {
+    "k": "Collaboration",
+    "v": "Close work with Product, IT, founders and engineers through to handoff."
+   }
+  ],
+  "projects": [
+   {
+    "name": "WeAreSMS",
+    "d": "SMS and WhatsApp campaign platform used by 100+ businesses, with segments, analytics and a light/dark design system.",
+    "links": [
+     {
+      "l": "Live",
+      "h": "https://hub.wearesms.com/signin"
+     }
+    ]
+   },
+   {
+    "name": "Glafit Dashboard",
+    "d": "Live back-office dashboard for e-bike and battery rental: contracts, charging stations and tracking.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/TCpFpXtJEInops1B0jkcg8"
+     }
+    ]
+   },
+   {
+    "name": "Glafit ES",
+    "d": "Android and iOS rider app built on a variable system with light and dark modes, from wireframes to final UI.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/Y7eec8WTjku4WgrUD5RBCF"
+     }
+    ]
+   },
+   {
+    "name": "Vendor Management System",
+    "d": "Role-based procurement platform for staff, store managers, procurement heads and vendors."
+   },
+   {
+    "name": "SalePaper",
+    "d": "Retail leaflet builder: store admins publish templates; users add products, brand and export them.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/cFiSXCJvqgXsUMeXKOl8v7"
+     }
+    ]
+   },
+   {
+    "name": "ChargeX",
+    "d": "EV charging app with brand and landing page: station discovery, scan & charge, payments.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/uLBUlKEehCIhIhZdBT5hEU"
+     }
+    ]
+   },
+   {
+    "name": "STOCKER (Stock Analysis App)",
+    "d": "Stock-trading app with watchlists, share tracking and VIP membership, from research to final UI.",
+    "links": [
+     {
+      "l": "Live",
+      "h": "https://play.google.com/store/apps/details?id=com.simec.stockerhub&hl=en"
+     }
+    ]
+   },
+   {
+    "name": "Activity Tracker",
+    "d": "Mobile app with goals, progress tracking and community features designed to drive engagement."
+   },
+   {
+    "name": "DokPro AI",
+    "d": "AI health-guidance app and admin dashboard (in development), built on a multi-mode token system.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/GaVm9gl4Qj8MLRfQ7K2C7t"
+     }
+    ]
+   },
+   {
+    "name": "Ethereal Design System",
+    "d": "Variable-based design system with documented foundations and components.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/G9HpsPKbLsnDdXxPV45QL4"
+     }
+    ]
+   },
+   {
+    "name": "DLC Coran Academy",
+    "d": "EdTech platform connecting teachers, students and parents for interactive Quran learning."
+   },
+   {
+    "name": "LIMS: Labour Information Management System",
+    "d": "Designed a system to streamline worker data management, reducing manual effort by 40%.",
+    "links": [
+     {
+      "l": "Live",
+      "h": "http://lims.dife.gov.bd"
+     }
+    ]
+   },
+   {
+    "name": "DGDP (Directorate General Defense Purchase)",
+    "d": "Delivered UX research and UI design for the eDP system.",
+    "links": [
+     {
+      "l": "Live",
+      "h": "https://dgdp.gov.bd/"
+     }
+    ]
+   },
+   {
+    "name": "MIAPSS (Management Information & Planning Support System)",
+    "d": "Payroll, HR and work-order management platform.",
+    "links": [
+     {
+      "l": "Live",
+      "h": "http://103.84.36.246:5886/login"
+     }
+    ]
+   },
+   {
+    "name": "Image Generation (OrigoAI)",
+    "d": "AI image-generation product: brand identity, business outline and UI explorations.",
+    "links": [
+     {
+      "l": "Figma",
+      "h": "https://www.figma.com/design/uy7ruBi756mMOH97pSSdNl"
+     }
+    ]
+   }
+  ],
+  "skills": [
+   "Customer journey mapping",
+   "UX research",
+   "Usability testing",
+   "MVP definition",
+   "Interaction design",
+   "Wireframing",
+   "User flows",
+   "Information architecture",
+   "Tokenised design systems",
+   "Rapid prototyping",
+   "Data visualization",
+   "Accessibility (WCAG)",
+   "Agile/Scrum"
+  ],
+  "tools": [
+   "Figma (Variables, Auto Layout, Dev Mode)",
+   "FigJam",
+   "Framer",
+   "Webflow",
+   "ProtoPie",
+   "Adobe XD",
+   "Photoshop",
+   "Illustrator",
+   "Miro",
+   "Spline"
+  ],
+  "languages": [
+   "English (fluent)",
+   "Bangla (fluent)",
+   "Urdu (conversational)"
+  ],
+  "achievements": [
+   "Club President, AIUB Computer Club.",
+   "Delivered presentations on UX/UI best practices at industry events and seminars."
+  ]
+ }
+}
