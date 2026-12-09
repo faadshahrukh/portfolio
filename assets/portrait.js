@@ -39,13 +39,20 @@ function build(cols){
   /* local contrast: push each cell away from the mean of its neighbours */
   const sharpen=(a,w,h,i,j,r,amt)=>{let sum=0,n=0;for(let y=Math.max(0,j-r);y<=Math.min(h-1,j+r);y++)for(let x=Math.max(0,i-r);x<=Math.min(w-1,i+r);x++){sum+=a[y*w+x];n++}
     const mean=sum/n;return{v:clamp(a[j*w+i]+(a[j*w+i]-mean)*amt),mean}};
+  /* cut-out of the subject (made once, offline): on paper the black studio background drops away
+     without punching holes in dark hair, beard or shirt */
+  let MK=null;
+  if(LIGHT&&mask.complete&&mask.naturalWidth){const r=mask.naturalWidth/photo.naturalWidth,mc=document.createElement('canvas');mc.width=FW;mc.height=FH;
+    const mg=mc.getContext('2d',{willReadFrequently:true});mg.drawImage(mask,CROP.x*r,CROP.y*r,CROP.w*r,CROP.h*r,0,0,FW,FH);MK=mg.getImageData(0,0,FW,FH).data}
+  const inSubject=(u,v)=>MK?MK[(Math.min(FH-1,v*FH|0)*FW+Math.min(FW-1,u*FW|0))*4]/255:1;
   CELLS=[];
   const add=(u,v,val,mean,k,lens)=>{
     let al;
     if(LIGHT){
       /* light theme: ink on paper, so the tones flip; the black studio background (dark and flat) stays empty */
-      if(mean<=.037&&val<.07)al=0;
-      else{al=Math.pow(clamp((.97-val)/.9),1.05)*.9;if(!lens)al=Math.max(al,.085)}
+      const m=inSubject(u,v);
+      if(MK?m<.35:(mean<=.037&&val<.07))al=0;
+      else{al=MK?Math.pow(clamp((.95-val)/.85),1.7):Math.pow(clamp((.97-val)/.9),1.05)*.9;if(!lens)al=Math.max(al,.085);if(MK)al*=clamp((m-.35)/.4)}
     }else{
       al=Math.pow(clamp((val-.03)/.74),.82);
       if(mean>.037&&!lens)al=Math.max(al,.085); /* a faint floor keeps hair and shirt readable against the black */
@@ -63,6 +70,7 @@ function build(cols){
 let W=0,H=0,dpr=1,states=[],anchors=[];
 const imgs=FEAT.slice(0,feats.length).map(p=>{const im=new Image();im.src=SITE.img+p.img;im.onload=()=>layout();return im});
 photo.onload=()=>layout();photo.src=SITE.img+'portrait.jpg';
+const mask=new Image();mask.onload=()=>{built=0;layout()};mask.src=SITE.img+'portrait-mask.png';
 
 function portraitState(){
   const r=slot.getBoundingClientRect(),hero=$('#top').getBoundingClientRect(),head=$('.hero h1').getBoundingClientRect(),top=r.top+scrollY;
