@@ -85,7 +85,7 @@ function portraitState(){
 /* the statement, spelled in digits: each word of the second section is rasterised where it sits
    (once its sticky block is pinned), and the portrait's digits are sent to the inked pixels. */
 let SCATTER=null;
-function textState(){
+function textState(PS){
   const stick=say.querySelector('.stick'),sb=stick.getBoundingClientRect();
   if(!words.length||!sb.width)return scatterState();
   const cs=getComputedStyle(words[0]),fs=parseFloat(cs.fontSize)||32;
@@ -109,7 +109,7 @@ function textState(){
   const t=new Array(N);let q=0;
   for(let n=0;n<N;n++){const p=P[n];
     if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,w:pt.w}}
-    else t[n]={x:p.r1*W,y:p.r2*H,a:.05,c:ACCRGB,w:-1}}
+    else{const o=PS&&PS.t[n];t[n]=o?{x:o.x,y:o.y-H*.35,a:0,c:INKRGB,w:-1}:{x:p.r1*W,y:p.r2*H,a:0,c:INKRGB,w:-1}}}
   return{size:step*1.62,t};
 }
 function scatterState(){return{size:8,t:P.map(p=>({x:p.r1*W,y:p.r2*H,a:.07+p.lag*.22,c:ACCRGB}))}}
@@ -170,10 +170,10 @@ function layout(){
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  const PS=portraitState();SCATTER=scatterState();states=[PS,textState(),...feats.map((_,i)=>imageState(i))];layer=null;
+  const PS=portraitState();SCATTER=scatterState();states=[PS,textState(PS),...feats.map((_,i)=>imageState(i))];layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
-  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  anchors=[[0,vh*.08],[top(say)-vh*.18,top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
   dirty=true;
 }
 function where(y){
@@ -191,7 +191,7 @@ addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||
 
 function ui(y){
   const vh=innerHeight;
-  const prog=clamp((y-(anchors[1][0]+vh*.12))/(say.offsetHeight-vh*1.5));
+  const prog=clamp((y-(anchors[1][0]+vh*.3))/(say.offsetHeight-vh*1.5));
   if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0;
   feats.forEach((f,i)=>{
@@ -232,7 +232,7 @@ function frame(){
     const p=P[n],a=A.t[n],b=B.t[n];
     const e=f?smooth(clamp((f-p.lag)/.65)):0,swirl=Math.sin(e*Math.PI);
     const ay=a.y+(i<=0?lift:0);
-    let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*160,py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*160;
+    let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*(b.w>=0?46:160),py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*(b.w>=0?46:160);
     if(!still){
       const dx=px+p.ox-mx,dy=py+p.oy-my,d2=dx*dx+dy*dy;
       let hot=0;
@@ -246,8 +246,9 @@ function frame(){
     if(i===0&&f<.25&&e===0)continue; /* still part of the fading layer */
     if(py<-20||py>H+20)continue;
     /* digits in flight dim so they never compete with the text */
-    let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-.5*swirl);
+    let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-(b.w>=0?.2:.5)*swirl);
     al*=1-((a.w>=0?wf[a.w]*(1-e):0)+(b.w>=0?wf[b.w]*e:0));
+    if(b.w===-1&&a.w!==-1)al*=(1-e)*(1-e)*(1-e); /* digits the sentence doesn't need dissolve early */
     if(n&1&&i>=0)continue; /* in flight, half the digits are enough */
     if(al<.03)continue;
     const portrait=i<=0&&e===0;
