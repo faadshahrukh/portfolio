@@ -152,6 +152,10 @@ const navEl=$('#nav'),ntx=navEl.querySelector('.tx');
 const tlog=()=>{try{return JSON.parse(sessionStorage.getItem('tlog')||'[]')}catch(e){return[]}};
 const logPush=items=>{try{sessionStorage.setItem('tlog',JSON.stringify([...tlog(),...items].slice(-12)))}catch(e){}};
 const tline=(l,dim)=>`<div class="${dim?'h':''}"><span class="p">$ </span>${esc(l.c)}</div>${l.o?`<div class="ok${dim?' h':''}">  ✓ ${esc(l.o)}</div>`:''}`;
+/* the whole hand-over takes about 3 s: ~1.5 s on the page you leave, ~1.5 s on the page you arrive at */
+const LEAVE=1450;
+const pbar=(p,w=22)=>{const n=Math.round(p*w);return '['+'■'.repeat(n)+'·'.repeat(w-n)+'] '+String(Math.round(p*100)).padStart(3)+'%'};
+const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
 async function go(url,label){
   const to=pathOf(url);if(going)return;
   if(to===location.pathname&&!url.includes('#')){flash(`$ open ${short(to)}`,'✓ already here');return}
@@ -161,19 +165,25 @@ async function go(url,label){
   const past=tlog().slice(small?-3:-5);
   try{sessionStorage.setItem('arrive',JSON.stringify({cmd:'$ '+steps[0].c,t:Date.now(),past,steps}))}catch(e){}
   ntx.innerHTML=past.map(l=>tline(l,true)).join('');
-  navEl.classList.add('on');navEl.setAttribute('aria-hidden','false');
+  const t0=performance.now();
+  root.classList.add('leaving');navEl.classList.add('on');navEl.setAttribute('aria-hidden','false');
   if(still){ntx.insertAdjacentHTML('beforeend',steps.map(l=>tline(l)).join(''))}
   else{
-    await wait(small?120:160);
+    await wait(300);
+    /* typing fills ~950 ms whatever the commands' length */
+    const chars=steps.reduce((n,l)=>n+l.c.length,0),per=Math.max(5,Math.min(34,(950-steps.length*140)/chars));
     for(const l of steps){
       const d=document.createElement('div');d.innerHTML='<span class="p">$ </span><span></span><span class="cur"></span>';ntx.append(d);
-      await type(d.children[1],l.c,small?6:9);d.lastChild.remove();
-      if(l.o){await wait(small?50:70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
-      await wait(small?60:90);
+      await type(d.children[1],l.c,per);d.lastChild.remove();
+      if(l.o){await wait(70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
+      await wait(70);
     }
+    const pg=document.createElement('div');pg.className='pg';ntx.append(pg);
+    const left=Math.max(200,LEAVE-(performance.now()-t0));
+    await tween(left,k=>{pg.textContent=pbar(.7*(1-Math.pow(1-k,2)))});
   }
   logPush(steps);
-  location.href=url;setTimeout(()=>{going=false},2500);
+  location.href=url;setTimeout(()=>{going=false;root.classList.remove('leaving')},4000);
 }
 window.__go=go;
 document.addEventListener('click',e=>{
@@ -187,13 +197,20 @@ async function arrive(){
   const nav=performance.getEntriesByType('navigation')[0];
   if(root.classList.contains('arriving')&&info&&info.steps){
     const imgs=$$('main img').length,ms=nav?Math.round(nav.duration||nav.domContentLoadedEventEnd):0;
-    ntx.innerHTML=(info.past||[]).map(l=>tline(l,true)).join('')+info.steps.map(l=>tline(l)).join('')+
-      `<div class="ok">  ✓ ready${imgs?' · '+imgs+' image'+(imgs>1?'s':''):''}${ms?' · '+ms+' ms':''}</div>`;
-    const small=matchMedia('(max-width:900px),(pointer:coarse)').matches;
-    await wait(small?300:420);
-    /* clear on the next frame so the fade starts from a painted state */
+    ntx.innerHTML=(info.past||[]).map(l=>tline(l,true)).join('')+info.steps.map(l=>tline(l)).join('')+`<div class="pg">${pbar(.7)}</div>`;
+    const pg=ntx.querySelector('.pg'),term=navEl.querySelector('.term');
+    if(!still){
+      await tween(380,k=>{pg.textContent=pbar(.7+.3*k)});
+      ntx.insertAdjacentHTML('beforeend',`<div class="ok">  ✓ ready${imgs?' · '+imgs+' image'+(imgs>1?'s':''):''}${ms?' · '+ms+' ms':''}</div>`);
+      await wait(220);
+      /* the terminal folds back into the command button while the page settles in (~650 ms) */
+      const c=$('.composer');
+      if(c){const r1=term.getBoundingClientRect(),r2=c.getBoundingClientRect();
+        term.style.transition='transform .6s var(--ease),opacity .5s var(--ease) .1s,border-radius .6s var(--ease)';
+        requestAnimationFrame(()=>{term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;term.style.borderRadius='999px';term.style.opacity='0'})}
+    }else{ntx.insertAdjacentHTML('beforeend','<div class="ok">  ✓ ready</div>');await wait(250)}
     requestAnimationFrame(()=>{root.classList.add('settle');root.classList.remove('arriving');navEl.classList.remove('on');navEl.setAttribute('aria-hidden','true');
-      setTimeout(()=>root.classList.remove('settle'),700)});
+      setTimeout(()=>{root.classList.remove('settle');term.style.cssText=''},750)});
     return;
   }
   root.classList.remove('arriving');
@@ -202,7 +219,7 @@ async function arrive(){
   stx.innerHTML=`<span>${esc(info.cmd)}</span><span class="ok">  ✓ ready</span>`;
   strip.classList.add('on');await wait(650);strip.classList.remove('on');
 }
-addEventListener('pageshow',e=>{going=false;if(e.persisted){strip.classList.remove('on');navEl.classList.remove('on');root.classList.remove('arriving')}});
+addEventListener('pageshow',e=>{going=false;if(e.persisted){strip.classList.remove('on');navEl.classList.remove('on');root.classList.remove('arriving','leaving')}});
 
 /* the browser's page transition can be skipped (e.g. a fast second click); that's fine, keep it quiet */
 for(const ev of ['pageswap','pagereveal'])addEventListener(ev,e=>{const vt=e.viewTransition;if(vt){vt.ready?.catch(()=>{});vt.finished?.catch(()=>{});vt.updateCallbackDone?.catch(()=>{})}});
