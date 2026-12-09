@@ -108,7 +108,7 @@ function textState(PS){
   for(let k=pts.length-1;k>0;k--){const j=(k*7919+13)%(k+1);[pts[k],pts[j]]=[pts[j],pts[k]]}
   const t=new Array(N);let q=0;
   for(let n=0;n<N;n++){const p=P[n];
-    if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,w:pt.w}}
+    if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,w:pt.w,lag:.72*pt.w/Math.max(1,words.length-1)+((n*37)%100)/100*.06}}
     else{const o=PS&&PS.t[n];t[n]=o?{x:o.x,y:o.y-H*.35,a:0,c:INKRGB,w:-1}:{x:p.r1*W,y:p.r2*H,a:0,c:INKRGB,w:-1}}}
   return{size:step*1.62,t};
 }
@@ -173,7 +173,7 @@ function layout(){
   const PS=portraitState();SCATTER=scatterState();states=[PS,textState(PS),...feats.map((_,i)=>imageState(i))];layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
-  anchors=[[0,vh*.08],[top(say)-vh*.18,top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  anchors=[[0,vh*.08],[top(say)+vh*.45,top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
   dirty=true;
 }
 function where(y){
@@ -191,7 +191,7 @@ addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||
 
 function ui(y){
   const vh=innerHeight;
-  const prog=clamp((y-(anchors[1][0]+vh*.3))/(say.offsetHeight-vh*1.5));
+  const prog=clamp((y-(anchors[1][0]+vh*.12))/(say.offsetHeight-vh*1.75));
   if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0;
   feats.forEach((f,i)=>{
@@ -230,7 +230,8 @@ function frame(){
   if(i===0&&f<.25){if(!layer)buildLayer();x.globalAlpha=1-f/.25;x.drawImage(layer.img,layer.x,layer.y-y,layer.w,layer.h)}
   for(let n=0;n<N;n++){
     const p=P[n],a=A.t[n],b=B.t[n];
-    const e=f?smooth(clamp((f-p.lag)/.65)):0,swirl=Math.sin(e*Math.PI);
+    /* digits bound for the sentence travel word by word, in reading order */
+    const wb=b.w>=0?b:a.w>=0?a:null,e=f?(wb?smooth(clamp((f-wb.lag)/.22)):smooth(clamp((f-p.lag)/.65))):0,swirl=Math.sin(e*Math.PI);
     const ay=a.y+(i<=0?lift:0);
     let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*(b.w>=0?46:160),py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*(b.w>=0?46:160);
     if(!still){
