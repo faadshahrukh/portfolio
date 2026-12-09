@@ -320,9 +320,9 @@ async function boot(){
   const line=async(html,cmd,ms=34)=>{const d=document.createElement('div');tx.append(d);if(cmd){const s=document.createElement('span');s.className='p';s.textContent='$ ';d.append(s);const c=document.createElement('span');d.append(c);await typeIn(c,cmd,ms)}else d.innerHTML=html;return d};
   const feat=P.filter(p=>p.featured);
   await pause(500);
-  await line(null,'claude mcp connect figma://faad-shahrukh');await pause(500);
+  await line(null,'connect '+location.host+B.replace(/\/$/,''));await pause(500);
   await line(`<span class="ok">  ✓ connected</span> <span class="dim">· ${P.length} projects · 4 design systems</span>`);await pause(600);
-  await line(null,'figma.get_projects --sort strongest');await pause(350);
+  await line(null,'ls projects --sort strongest');await pause(350);
   await line(`<span class="dim">  → ${feat.map(p=>esc(p.name)).join(' · ')} · +${P.length-feat.length} more</span>`);
   const shots=document.createElement('div');shots.className='shots';
   shots.innerHTML=feat.map(p=>`<div class="shot"><pre></pre><img alt="" src="${p.thumb}"></div>`).join('');tx.append(shots);
