@@ -89,7 +89,7 @@ function textState(){
   const stick=say.querySelector('.stick'),sb=stick.getBoundingClientRect();
   if(!words.length||!sb.width)return scatterState();
   const cs=getComputedStyle(words[0]),fs=parseFloat(cs.fontSize)||32;
-  const font=`500 ${fs}px ${cs.fontFamily}`;
+  const font=`${cs.fontWeight||400} ${fs}px ${cs.fontFamily}`;
   const boxes=words.map(w=>{const r=w.getBoundingClientRect();return{x:r.left,y:r.top-sb.top,w:r.width,h:r.height,t:w.textContent}});
   const L=Math.min(...boxes.map(b=>b.x))-4,T=Math.min(...boxes.map(b=>b.y))-4,R=Math.max(...boxes.map(b=>b.x+b.w))+4,B=Math.max(...boxes.map(b=>b.y+b.h))+4;
   const o=document.createElement('canvas');o.width=Math.ceil(R-L);o.height=Math.ceil(B-T);const g=o.getContext('2d',{willReadFrequently:true});
