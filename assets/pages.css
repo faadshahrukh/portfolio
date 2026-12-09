@@ -13,7 +13,7 @@
 .say{height:230vh}
 .say .stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:32px;text-align:center;padding:0 var(--pad)}
 .say p.big{font:400 clamp(25px,3.4vw,46px)/1.34 var(--sans);letter-spacing:-.015em;max-width:21em;text-wrap:balance}
-.say .w{opacity:.2;transition:opacity .25s linear}
+.say .w{opacity:0;transition:opacity .35s linear}
 .say .w.on{opacity:1}
 .feat{height:220vh}
 .feat .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;padding:56px var(--pad) 96px}

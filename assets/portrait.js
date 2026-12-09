@@ -16,7 +16,7 @@ addEventListener('boot:skip',()=>{intro=1;dirty=true});
 addEventListener('themechange',()=>{for(const k in atlas)delete atlas[k];built=0;layout()});
 /* statement words */
 $$('.say .big').forEach(p=>p.innerHTML=p.textContent.split(' ').map(w=>`<span class="w">${w}</span>`).join(' '));
-const words=$$('.say .w');
+const words=$$('.say .w'),wf=words.map(()=>0);
 
 /* ---------- digit field: portrait → scatter → projects ---------- */
 const cv=$('#field'),x=cv.getContext('2d'),say=$('#say'),feats=$$('.feat'),slot=$('#slot');
@@ -73,6 +73,36 @@ function portraitState(){
   if(cols!==built)build(cols);
   const cw=w/cols,ch=h/Math.round(cols*CROP.h/CROP.w/1.3);
   return{size:cw*1.6,t:CELLS.map(c=>{const y=oy+c.v*h;return{x:ox+c.u*w,y,w:cw*c.k,h:ch*c.k,s:cw*1.6*c.k,lens:c.lens,a:c.a*clamp((end-y)/110),c:INKRGB}})};
+}
+/* the statement, spelled in digits: each word of the second section is rasterised where it sits
+   (once its sticky block is pinned), and the portrait's digits are sent to the inked pixels. */
+let SCATTER=null;
+function textState(){
+  const stick=say.querySelector('.stick'),sb=stick.getBoundingClientRect();
+  if(!words.length||!sb.width)return scatterState();
+  const cs=getComputedStyle(words[0]),fs=parseFloat(cs.fontSize)||32;
+  const font=`500 ${fs}px ${cs.fontFamily}`;
+  const boxes=words.map(w=>{const r=w.getBoundingClientRect();return{x:r.left,y:r.top-sb.top,w:r.width,h:r.height,t:w.textContent}});
+  const L=Math.min(...boxes.map(b=>b.x))-4,T=Math.min(...boxes.map(b=>b.y))-4,R=Math.max(...boxes.map(b=>b.x+b.w))+4,B=Math.max(...boxes.map(b=>b.y+b.h))+4;
+  const o=document.createElement('canvas');o.width=Math.ceil(R-L);o.height=Math.ceil(B-T);const g=o.getContext('2d',{willReadFrequently:true});
+  g.font=font;g.fillStyle='#000';g.textBaseline='alphabetic';
+  const m=g.measureText('Hg'),asc=m.fontBoundingBoxAscent||fs*.97,desc=m.fontBoundingBoxDescent||fs*.24;
+  boxes.forEach(b=>g.fillText(b.t,b.x-L+(b.w-g.measureText(b.t).width)/2,b.y-T+(b.h-(asc+desc))/2+asc));
+  const d=g.getImageData(0,0,o.width,o.height).data;
+  const budget=Math.floor(N/2)*.92;let step=Math.max(2,fs/15),pts;
+  for(let k=0;k<8;k++){pts=[];
+    for(let y=step/2;y<o.height;y+=step)for(let xx=step/2;xx<o.width;xx+=step){
+      if(d[((y|0)*o.width+(xx|0))*4+3]>110){const px=xx+L,py=y+T;let wi=0,best=1e9;
+        for(let j=0;j<boxes.length;j++){const b=boxes[j],dx=Math.max(b.x-px,0,px-b.x-b.w),dy=Math.max(b.y-py,0,py-b.y-b.h),dd=dx*dx+dy*dy;if(dd<best){best=dd;wi=j;if(!dd)break}}
+        pts.push({x:px,y:py,w:wi})}}
+    if(pts.length<=budget)break;step*=1.08}
+  /* shuffle so the digits that land first are spread across the sentence */
+  for(let k=pts.length-1;k>0;k--){const j=(k*7919+13)%(k+1);[pts[k],pts[j]]=[pts[j],pts[k]]}
+  const t=new Array(N);let q=0;
+  for(let n=0;n<N;n++){const p=P[n];
+    if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,w:pt.w}}
+    else t[n]={x:p.r1*W,y:p.r2*H,a:.05,c:ACCRGB,w:-1}}
+  return{size:step*1.62,t};
 }
 function scatterState(){return{size:8,t:P.map(p=>({x:p.r1*W,y:p.r2*H,a:.07+p.lag*.22,c:ACCRGB}))}}
 function imageState(i){
@@ -132,7 +162,7 @@ function layout(){
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  states=[portraitState(),scatterState(),...feats.map((_,i)=>imageState(i))];layer=null;
+  const PS=portraitState();SCATTER=scatterState();states=[PS,textState(),...feats.map((_,i)=>imageState(i))];layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
   anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
@@ -153,8 +183,8 @@ addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||
 
 function ui(y){
   const vh=innerHeight;
-  const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
-  if(!still)words.forEach((w,i)=>w.classList.toggle('on',i<prog*words.length));
+  const prog=clamp((y-(anchors[1][0]+vh*.12))/(say.offsetHeight-vh*1.5));
+  if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0;
   feats.forEach((f,i)=>{
     const[a,b]=anchors[i+2],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');
@@ -209,6 +239,7 @@ function frame(){
     if(py<-20||py>H+20)continue;
     /* digits in flight dim so they never compete with the text */
     let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-.5*swirl);
+    al*=1-((a.w>=0?wf[a.w]*(1-e):0)+(b.w>=0?wf[b.w]*e:0));
     if(n&1&&i>=0)continue; /* in flight, half the digits are enough */
     if(al<.03)continue;
     const portrait=i<=0&&e===0;
@@ -227,7 +258,7 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)
 /* intro: digits arrive from a scatter (the terminal output) and settle into the portrait */
 function drawIntro(y){
   intro=Math.min(1,intro+1/72);
-  const A=states[1],B=states[0];
+  const A=SCATTER||states[1],B=states[0];
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.textAlign='center';x.textBaseline='middle';
   x.font=`700 ${(B.size).toFixed(2)}px "Geist Mono",monospace`;let last='';
   for(let n=0;n<N;n++){const p=P[n],a=A.t[n],b=B.t[n];
