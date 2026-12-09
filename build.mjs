@@ -75,6 +75,8 @@ const SOCIAL = [
   ['LinkedIn', 'https://www.linkedin.com/in/faadshahrukh/'], ['Behance', 'http://behance.net/faadshahrukh'],
   ['Dribbble', 'https://dribbble.com/faadshahrukh'], ['Instagram', 'https://www.instagram.com/theluciifer/'],
 ];
+/* cache-busting: every asset link carries a hash of the sources, so a deploy is never mixed with cached files */
+const V = (await import('node:crypto')).createHash('md5').update(['assets/site.css', 'assets/pages.css', 'assets/site.js', 'assets/portrait.js', 'assets/process.js', '_src/config.json', '_src/projects.json', '_src/playground.json'].map(f => fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f)) : '').join('|')).digest('hex').slice(0, 8);
 const RESUME_PDF = BASE + 'assets/Faad_Shahrukh_Resume.pdf';
 
 function layout({ page, title, desc, path: p, body, og, head = '', scripts = '', bodyClass = '' }) {
@@ -115,8 +117,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${BASE}assets/site.css">
-<link rel="stylesheet" href="${BASE}assets/pages.css">
+<link rel="stylesheet" href="${BASE}assets/site.css?v=${V}">
+<link rel="stylesheet" href="${BASE}assets/pages.css?v=${V}">
 ${head}</head>
 <body data-page="${page}"${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
@@ -170,8 +172,8 @@ ${body}
 <div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="${BASE}assets/data.js"></script>
-${scripts}<script src="${BASE}assets/site.js"></script>
+<script src="${BASE}assets/data.js?v=${V}"></script>
+${scripts}<script src="${BASE}assets/site.js?v=${V}"></script>
 </body>
 </html>
 `;
@@ -215,7 +217,7 @@ ${workGrid()}
 add('index.html', layout({
   page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
   desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, mobility, health and SaaS.',
-  head: '', scripts: `<script src="${BASE}assets/portrait.js" defer></script>\n<script src="${BASE}assets/process.js" defer></script>\n`,
+  head: '', scripts: `<script src="${BASE}assets/portrait.js?v=${V}" defer></script>\n<script src="${BASE}assets/process.js?v=${V}" defer></script>\n`,
   body: `<canvas id="field" aria-hidden="true"></canvas>
 <section class="hero" id="top">
   <div id="slot" role="img" aria-label="Portrait of Faad Shahrukh drawn in binary digits"></div>
