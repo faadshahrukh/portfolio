@@ -5,6 +5,8 @@ const root=document.documentElement,still=root.classList.contains('still')||root
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const B=SITE.base,PAGE=document.body.dataset.page;
+/* phones: a shorter placeholder that fits the input */
+{const q=document.getElementById('q'),mq=matchMedia('(max-width:480px)'),fit=()=>{if(q&&q.dataset.short){q.dataset.long=q.dataset.long||q.placeholder;q.placeholder=mq.matches?q.dataset.short:q.dataset.long}};fit();mq.addEventListener?.('change',fit)}
 const pathOf=u=>{try{return new URL(u,location.href).pathname}catch(e){return u}};
 const short=p=>{p=pathOf(p);return p.startsWith(B)?'/'+p.slice(B.length):p};
 

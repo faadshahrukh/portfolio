@@ -159,7 +159,7 @@ ${body}
 </nav>
 <div class="composer glass">
   <button type="button" id="askBtn" aria-controls="ask" aria-expanded="false">${ICON.ask}<span>Ask Faad</span><span class="k">⌘K</span></button>
-  <form id="form" inert><span class="ps" aria-hidden="true">&gt;</span><input id="q" aria-label="Ask Faad a question, or type a command starting with /" placeholder="Ask anything, or type /help" autocomplete="off" spellcheck="false"><button aria-label="Send">↑</button></form>
+  <form id="form" inert><span class="ps" aria-hidden="true">&gt;</span><input id="q" aria-label="Ask Faad a question, or type a command starting with /" placeholder="Ask anything, or type /help" data-short="Ask, or type /help" autocomplete="off" spellcheck="false"><button aria-label="Send">↑</button></form>
 </div>
 </div>
 <nav id="sheet" aria-label="All pages">
