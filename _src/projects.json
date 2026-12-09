@@ -163,80 +163,11 @@
   }
  },
  {
-  "key": "WANDERIDE",
-  "name": "WANDERIDE",
-  "slug": "wanderide",
-  "n": 3,
-  "featured": true,
-  "tags": [
-   "mobile"
-  ],
-  "desc": "An e-bike rental app for exploring Japan. Riders find nearby stations on a live map, pick a bike with hourly pricing, pass a quick eligibility and traffic-rules check, then reserve, ride and manage bookings, including QR reservations and a dark mode.",
-  "meta": "E-bike rental app 2026",
-  "ext": "",
-  "cat": "E-bike rental app",
-  "year": "2026",
-  "ctx": "IRINFOSYS",
-  "scope": "Mobile app, design system",
-  "imgs": [
-   "img/wanderide.jpg",
-   "img/p/wanderide-2.jpg",
-   "img/p/wanderide-3.jpg",
-   "img/p/wanderide-4.jpg",
-   "img/p/wanderide-5.jpg"
-  ],
-  "crop": null,
-  "role": "",
-  "result": "",
-  "caseStudy": {
-   "lead": "An e-bike rental app for exploring Japan.",
-   "platform": "Mobile app",
-   "overview": [
-    "WANDERIDE helps riders find a bike nearby, check they are eligible to ride, and reserve it in a few steps, with the whole booking managed from the app."
-   ],
-   "built": [
-    {
-     "t": "Live station map",
-     "d": "Nearby stations and availability on a live map."
-    },
-    {
-     "t": "Bike selection",
-     "d": "Models compared with hourly pricing."
-    },
-    {
-     "t": "Eligibility check",
-     "d": "A quick eligibility and traffic-rules check before riding."
-    },
-    {
-     "t": "Reservation & QR",
-     "d": "Reserve, then unlock with a QR reservation code."
-    },
-    {
-     "t": "Booking management",
-     "d": "Upcoming and past rides in one place."
-    },
-    {
-     "t": "Dark mode",
-     "d": "A full dark theme alongside light."
-    }
-   ],
-   "approach": [
-    "Built on a dedicated design system so every flow shares the same components and states."
-   ]
-  },
-  "thumb": {
-   "src": "img/wanderide.jpg",
-   "alt": "WANDERIDE home and vehicle selection screens",
-   "bg": "#fbdacb",
-   "fill": true
-  }
- },
- {
   "key": "DokPro AI",
   "name": "DokPro AI",
   "slug": "dokpro-ai",
-  "n": 4,
-  "featured": false,
+  "n": 3,
+  "featured": true,
   "tags": [
    "mobile"
   ],
@@ -308,7 +239,7 @@
   "key": "Glafit",
   "name": "Glafit Admin",
   "slug": "glafit-admin",
-  "n": 5,
+  "n": 4,
   "featured": false,
   "tags": [
    "product"
@@ -366,7 +297,7 @@
   "key": "Namaa",
   "name": "Namaa Markets",
   "slug": "namaa-markets",
-  "n": 6,
+  "n": 5,
   "featured": false,
   "tags": [
    "brand"
@@ -423,7 +354,7 @@
   "key": "IR ERP",
   "name": "IR ERP HRMS",
   "slug": "ir-erp-hrms",
-  "n": 7,
+  "n": 6,
   "featured": false,
   "tags": [
    "product"
@@ -490,7 +421,7 @@
   "key": "IRCARE",
   "name": "IRCARE",
   "slug": "ircare",
-  "n": 8,
+  "n": 7,
   "featured": false,
   "tags": [
    "brand"
@@ -555,7 +486,7 @@
   "key": "IR Construction",
   "name": "IR Construction",
   "slug": "ir-construction",
-  "n": 9,
+  "n": 8,
   "featured": false,
   "tags": [
    "brand"
@@ -616,7 +547,7 @@
   "key": "IRINFOSYS",
   "name": "IRINFOSYS Website",
   "slug": "irinfosys-website",
-  "n": 10,
+  "n": 9,
   "featured": false,
   "tags": [
    "brand"
@@ -653,7 +584,7 @@
   "key": "ChargeX",
   "name": "ChargeX",
   "slug": "chargex",
-  "n": 11,
+  "n": 10,
   "featured": false,
   "tags": [
    "brand",
@@ -706,7 +637,7 @@
   "key": "Ethereal",
   "name": "Ethereal Design System",
   "slug": "ethereal-design-system",
-  "n": 12,
+  "n": 11,
   "featured": false,
   "tags": [
    "product"
@@ -758,7 +689,7 @@
   "key": "R1 Gradient",
   "name": "R1 Gradient",
   "slug": "r1-gradient",
-  "n": 13,
+  "n": 12,
   "featured": false,
   "tags": [
    "brand"

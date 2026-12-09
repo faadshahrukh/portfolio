@@ -72,7 +72,7 @@ function resolve(arg){
   return null;
 }
 function nearest(arg){const a=norm(arg);let best=null,bd=9;for(const c of [...PAGES.map(p=>({k:p.id,url:p.url,label:'/'+p.id})),...P.map(p=>({k:p.slug,url:p.url,label:'/work/'+p.slug}))]){const d=lev(a,norm(c.k));if(d<bd){bd=d;best=c}}return bd<=3?best:null}
-const HELP=[['/open <page|project>','go to a page or case study'],['/ls projects','list all 13 projects'],['/ls posts','list blog posts'],['/cd ..','go up one level'],['/theme light|dark|system','change the theme'],['/resume','open the resume'],['/contact','write to Faad'],['/whoami','who is Faad'],['/history','pages visited this session'],['/clear','clear this panel'],['/help','this list']];
+const HELP=[['/open <page|project>','go to a page or case study'],['/ls projects',`list all ${SITE.projects.length} projects`],['/ls posts','list blog posts'],['/cd ..','go up one level'],['/theme light|dark|system','change the theme'],['/resume','open the resume'],['/contact','write to Faad'],['/whoami','who is Faad'],['/history','pages visited this session'],['/clear','clear this panel'],['/help','this list']];
 function run(raw){
   const line=raw.trim();const [cmd,...rest]=line.replace(/^\//,'').split(/\s+/);const arg=rest.join(' ');
   hist.push(line);hi=hist.length;if(line.startsWith('/'))logPush([{c:line.slice(1),o:''}]);try{sessionStorage.setItem('hist',JSON.stringify(hist.slice(-50)))}catch(e){}

@@ -203,7 +203,7 @@ const tile = (p, { feat = false } = {}) => {
 </a>`;
 };
 const facts = p => [['Year', p.year], ['Context', p.ctx], ['Scope', p.scope]].filter(x => x[1] && x[1] !== '—').map(([k, v]) => `<span class="mono">${k}<b>${esc(v)}</b></span>`).join('');
-const HOME_IMG = { TradeMind: 'img/p/trademind-2.jpg', WeAreSMS: 'img/p/wearesms-1.jpg', WANDERIDE: 'img/wanderide.jpg' };
+const HOME_IMG = { TradeMind: 'img/p/trademind-2.jpg', WeAreSMS: 'img/p/wearesms-1.jpg', 'DokPro AI': 'img/dokpro.jpg' };
 const featured = projects.filter(p => p.featured);
 
 /* ---------- pages ---------- */
