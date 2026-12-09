@@ -300,7 +300,7 @@ ${head('ls ./playground', 'Playground', 'UI studies, visual details and micro-in
   <span class="im">${media}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
 </div>`;
   }).join('\n')}</div>
-<p class="note">Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these.</p>
+<!-- Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these. -->
 </div>`
 }));
 

@@ -305,7 +305,12 @@ if(pgal){
 }
 
 /* ---------- work grid columns ---------- */
-$$('.bp[data-cols]').forEach(g=>{const ro=new ResizeObserver(()=>{const W=g.clientWidth;g.style.setProperty('--cols',W>=1000?4:W>=640?3:W>=420?2:1)});ro.observe(g)});
+/* pick the widest column count that leaves no lone tile on the last row (9 tiles: 3 rows of 3, not 4+4+1) */
+$$('.bp[data-cols]').forEach(g=>{const fit=()=>{const W=g.clientWidth,max=W>=1000?4:W>=640?3:W>=420?2:1;
+    const n=[...g.querySelectorAll('[data-tags]')].filter(t=>!t.hidden).length;let c=max;
+    if(max>2&&n%max===1){for(let k=max-1;k>=2;k--){if(n%k===0||n%k>=k-1){c=k;break}}}
+    g.style.setProperty('--cols',c)};
+  const ro=new ResizeObserver(fit);ro.observe(g);addEventListener('gridchange',fit)});
 
 /* ---------- contact composer ---------- */
 const cf=$('#compose');
