@@ -107,11 +107,20 @@ function layout({ page, title, desc, path: p, body, og, head = '', scripts = '',
 <script>
 (()=>{const r=document.documentElement;let m='system';try{m=localStorage.getItem('theme')||'system'}catch(e){}
 r.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(location.search);if(still)r.classList.add('still');
-const nt=(performance.getEntriesByType('navigation')[0]||{}).type;let inside=false;
-try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
+/* device tiers: full (new devices), lite (low memory or few cores: a lighter portrait), off (browsers too old
+   for the scripts: a static page). Reduced motion ("calm") keeps the loader and portrait, with fades instead of motion. */
+let old=false;try{new Function('a','return a?.b??1')}catch(e){old=true}
+if(!('IntersectionObserver' in window)||!window.CSS||!CSS.supports('display','grid')||!window.requestAnimationFrame)old=true;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)r.classList.add('calm');
+const still=old||/[?&]still/.test(location.search);if(still)r.classList.add('still');
+const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;
+r.dataset.fx=old?'off':/[?&]lite/.test(location.search)||mem<=2||cpu<=2?'lite':'full';
+let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||nt}catch(e){}
+let inside=false;try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
 /* the terminal runs on every fresh load and every reload; page changes inside the site and back/forward skip it */
-window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot')})();
+window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot');
+/* safety net: if the scripts never start the loader, never leave a blank terminal over the page */
+if(window.__bootPending)setTimeout(()=>{if(!window.__bootStarted){r.classList.add('noboot');window.__bootPending=false}},6000)})();
 for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]&&v[k].catch(()=>{})});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

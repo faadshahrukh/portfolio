@@ -3,7 +3,7 @@
 (()=>{
 const root=document.querySelector('#how');if(!root)return;
 const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
-const still=document.documentElement.classList.contains('still');
+const still=document.documentElement.classList.contains('still')||document.documentElement.classList.contains('calm');
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MODES=['explore','research','analysis','wire','design','test'];

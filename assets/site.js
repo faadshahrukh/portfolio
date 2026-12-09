@@ -1,7 +1,7 @@
 /* Version E, "Terminal": shared behaviour for every page. Needs SITE (data.js). */
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const root=document.documentElement,still=root.classList.contains('still');
+const root=document.documentElement,still=root.classList.contains('still')||root.classList.contains('calm');
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const B=SITE.base,PAGE=document.body.dataset.page;
@@ -269,7 +269,7 @@ if(nf){const asked=short(location.pathname).replace(/^\//,'').replace(/\/$/,'')|
    Types the "run" at a readable pace, then waits for the visitor to start.
    Any key or click while it runs fast-forwards to the start prompt; Skip goes straight in. */
 async function boot(){
-  const el=$('#boot');
+  const el=$('#boot');window.__bootStarted=true;
   if(!el)return arrive();
   if(!window.__bootPending){el.remove();window.__bootPending=false;dispatchEvent(new Event('boot:skip'));return arrive()}
   const tx=el.querySelector('.tx'),term=el.querySelector('.term'),skipb=el.querySelector('.skipb');

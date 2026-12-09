@@ -4,14 +4,18 @@
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>v*v*(3-2*v);
 const still=document.documentElement.classList.contains('still');
+/* reduced motion: the same story told with fades; digits don't fly or react to the pointer */
+const calm=!still&&document.documentElement.classList.contains('calm');
+/* lite tier: older or low-memory devices draw a coarser portrait (fewer digits) */
+const lite=()=>document.documentElement.dataset.fx==='lite';
 const FEAT=SITE.featured;
 let LIGHT=true,INK='#32404f',ACC='#0044ff',INKRGB=[50,64,79],ACCRGB=[0,68,255];
 const hex=h=>{h=h.trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
 function readTheme(){const cs=getComputedStyle(document.documentElement);const was=LIGHT;
   LIGHT=document.documentElement.dataset.theme!=='dark';INK=cs.getPropertyValue('--fg').trim()||INK;ACC=cs.getPropertyValue('--accent-text').trim()||ACC;
   INKRGB=hex(INK);ACCRGB=hex(ACC);if(was!==LIGHT||!CELLS.length){built=0;for(const k in atlas)delete atlas[k]}}
-let intro=window.__bootPending?0:1;
-addEventListener('boot:handoff',()=>{intro=0;energy=120});
+let intro=window.__bootPending&&!calm?0:1;
+addEventListener('boot:handoff',()=>{intro=calm?1:0;energy=120;dirty=true});
 addEventListener('boot:skip',()=>{intro=1;dirty=true});
 addEventListener('themechange',()=>{for(const k in atlas)delete atlas[k];built=0;layout()});
 /* statement words */
@@ -77,7 +81,7 @@ function portraitState(){
   /* size the portrait so the chin sits just above the headline; the dark shirt runs behind the text */
   const chin=head.top+scrollY-top-8,h=Math.max(260,Math.min(chin/CHIN,r.width*(r.width<560?1.18:1.1)*CROP.h/CROP.w)),w=h*CROP.w/CROP.h;
   const ox=r.left+(r.width-w)/2,oy=top+Math.max(0,chin-h*CHIN),end=hero.bottom+scrollY;
-  const cols=Math.round(clamp(w/3.9,118,164));
+  const cols=Math.round(lite()?clamp(w/5.2,84,112):clamp(w/3.9,118,164));
   if(cols!==built)build(cols);
   const cw=w/cols,ch=h/Math.round(cols*CROP.h/CROP.w/1.3);
   return{size:cw*1.6,t:CELLS.map(c=>{const y=oy+c.v*h;return{x:ox+c.u*w,y,w:cw*c.k,h:ch*c.k,s:cw*1.6*c.k,lens:c.lens,a:c.a*clamp((end-y)/110),c:INKRGB}})};
@@ -108,8 +112,8 @@ function textState(PS){
   for(let k=pts.length-1;k>0;k--){const j=(k*7919+13)%(k+1);[pts[k],pts[j]]=[pts[j],pts[k]]}
   const t=new Array(N);let q=0;
   for(let n=0;n<N;n++){const p=P[n];
-    if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,w:pt.w,lag:.72*pt.w/Math.max(1,words.length-1)+((n*37)%100)/100*.06}}
-    else{const o=PS&&PS.t[n];t[n]=o?{x:o.x,y:o.y-H*.35,a:0,c:INKRGB,w:-1}:{x:p.r1*W,y:p.r2*H,a:0,c:INKRGB,w:-1}}}
+    if(!(n&1)&&q<pts.length){const pt=pts[q++];t[n]={x:pt.x,y:pt.y,a:.92,c:INKRGB,wi:pt.w,lag:.72*pt.w/Math.max(1,words.length-1)+((n*37)%100)/100*.06}}
+    else{const o=PS&&PS.t[n];t[n]=o?{x:o.x,y:o.y-H*.35,a:0,c:INKRGB,wi:-1}:{x:p.r1*W,y:p.r2*H,a:0,c:INKRGB,wi:-1}}}
   return{size:step*1.62,t};
 }
 function scatterState(){return{size:8,t:P.map(p=>({x:p.r1*W,y:p.r2*H,a:.07+p.lag*.22,c:ACCRGB}))}}
@@ -206,6 +210,10 @@ function ui(y){
   });
   return solid;
 }
+/* frame-rate watchdog: if a "full" device can't keep up while the digits move, drop to the lite tier once */
+let wT=0,wN=0,wS=0;
+function watch(){const t=performance.now();if(wT&&t-wT<250){wS+=t-wT;wN++}wT=t;
+  if(wN>=60){if(wS/wN>34&&!lite()){document.documentElement.dataset.fx='lite';built=0;layout()}wN=wS=0;wT=0;watch=()=>{}}}
 function frame(){
   requestAnimationFrame(frame);
   if(!states.length||document.hidden)return;
@@ -220,6 +228,7 @@ function frame(){
   const{i,f}=still?{i:0,f:0}:where(y),A=states[Math.max(0,i)],B=states[Math.min(states.length-1,i+1)];
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   if(i<=0&&f===0){rest(still?0:y);x.globalAlpha=1;dirty=false;return}
+  watch();
   x.textAlign='center';x.textBaseline='middle';
   const size=A.size+(B.size-A.size)*f;
   x.font=`700 ${size.toFixed(2)}px "Geist Mono",monospace`;
@@ -231,10 +240,11 @@ function frame(){
   for(let n=0;n<N;n++){
     const p=P[n],a=A.t[n],b=B.t[n];
     /* digits bound for the sentence travel word by word, in reading order */
-    const wb=b.w>=0?b:a.w>=0?a:null,e=f?(wb?smooth(clamp((f-wb.lag)/.22)):smooth(clamp((f-p.lag)/.65))):0,swirl=Math.sin(e*Math.PI);
+    const wb=b.wi>=0?b:a.wi>=0?a:null,e=f?(wb?smooth(clamp((f-wb.lag)/.22)):smooth(clamp((f-p.lag)/.65))):0,swirl=Math.sin(e*Math.PI);
     const ay=a.y+(i<=0?lift:0);
-    let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*(b.w>=0?46:160),py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*(b.w>=0?46:160);
-    if(!still){
+    let px=a.x+(b.x-a.x)*e+(p.r1-.5)*swirl*(b.wi>=0?46:160),py=ay+(b.y-ay)*e+(p.r2-.5)*swirl*(b.wi>=0?46:160);
+    if(calm){const k=e<.5;px=k?a.x:b.x;py=k?ay:b.y}
+    if(!still&&!calm){
       const dx=px+p.ox-mx,dy=py+p.oy-my,d2=dx*dx+dy*dy;
       let hot=0;
       if(d2<8100){const d=Math.sqrt(d2)||1,k=(1-d/90);p.vx+=dx/d*k*k*5;p.vy+=dy/d*k*k*5;hot=k}
@@ -247,9 +257,10 @@ function frame(){
     if(i===0&&f<.25&&e===0)continue; /* still part of the fading layer */
     if(py<-20||py>H+20)continue;
     /* digits in flight dim so they never compete with the text */
-    let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-(b.w>=0?.2:.5)*swirl);
-    al*=1-((a.w>=0?wf[a.w]*(1-e):0)+(b.w>=0?wf[b.w]*e:0));
-    if(b.w===-1&&a.w!==-1)al*=(1-e)*(1-e)*(1-e); /* digits the sentence doesn't need dissolve early */
+    let al=clamp(a.a+(b.a-a.a)*e+(p.hot||0)*.6)*(1-(b.wi>=0?.2:.5)*swirl);
+    al*=1-((a.wi>=0?wf[a.wi]*(1-e):0)+(b.wi>=0?wf[b.wi]*e:0));
+    if(b.wi===-1&&a.wi!==-1)al*=(1-e)*(1-e)*(1-e); /* digits the sentence doesn't need dissolve early */
+    if(calm)al=(e<.5?clamp(a.a)*(1-2*e)*(1-f)*(1-f):clamp(b.a)*(2*e-1))*(1-((a.wi>=0?wf[a.wi]*(1-e):0)+(b.wi>=0?wf[b.wi]*e:0)));
     if(n&1&&i>=0)continue; /* in flight, half the digits are enough */
     if(al<.03)continue;
     const portrait=i<=0&&e===0;
