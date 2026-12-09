@@ -184,6 +184,13 @@ footer.foot nav a:hover{color:var(--fg)}
 #boot .shot.sharp pre{opacity:0}
 #boot .skipb{position:fixed;right:16px;bottom:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font:400 12px var(--mono);color:var(--muted);background:var(--bg)}
 #boot .skipb:hover{color:var(--fg)}
+#boot .go{margin-top:6px}
+#boot .gob{display:flex;align-items:center;gap:10px;margin:14px 0 2px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:500 13px var(--mono);letter-spacing:.02em;cursor:pointer;animation:gopulse 2.2s var(--ease) infinite}
+#boot .gob kbd{font:inherit;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.18)}
+#boot .gob:hover{filter:brightness(1.08)}
+#boot .gob:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+@keyframes gopulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}60%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){#boot .gob{animation:none}}
 
 #strip{position:fixed;z-index:31;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--ease)}
 #strip.on{opacity:1;transform:translate(-50%,0)}

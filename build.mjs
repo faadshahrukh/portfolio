@@ -118,7 +118,7 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 ${head}</head>
 <body data-page="${page}"${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div id="boot" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
+<div id="boot" role="dialog" aria-modal="true" aria-label="Loading the portfolio"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
 <header class="top">
   <a class="mono" href="${BASE}" data-cmd="/home">Faad Shahrukh</a>
   <span class="mono">${cfg.status ? `<span class="st"><i></i>${esc(cfg.status)}</span> · ` : ''}Dhaka <span data-clock></span></span>

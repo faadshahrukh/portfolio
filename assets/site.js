@@ -265,47 +265,63 @@ const nf=$('#nf');
 if(nf){const asked=short(location.pathname).replace(/^\//,'').replace(/\/$/,'')||'?';nf.querySelectorAll('.asked').forEach(e=>e.textContent=asked);
   const n=nearest(asked.split('/').pop());nf.querySelector('.sug').innerHTML=n?`Did you mean <a href="${n.url}">${esc(n.label)}</a>?`:`Try <a href="${SITE.url('work')}">/work</a> or <a href="${B}">/home</a>.`}
 
-/* ---------- first-visit loader ---------- */
+/* ---------- first-visit loader ----------
+   Types the "run" at a readable pace, then waits for the visitor to start.
+   Any key or click while it runs fast-forwards to the start prompt; Skip goes straight in. */
 async function boot(){
   const el=$('#boot');let seen=false;try{seen=sessionStorage.getItem('booted')==='1'}catch(e){}
   if(!el)return arrive();
   if(seen||still||new URLSearchParams(location.search).has('noboot')){el.remove();window.__bootPending=false;dispatchEvent(new Event('boot:skip'));return arrive()}
-  try{sessionStorage.setItem('booted','1')}catch(e){}
-  const tx=el.querySelector('.tx'),term=el.querySelector('.term');let done=false;
-  const finish=()=>{if(done)return;done=true;el.classList.add('gone');el.style.opacity='0';window.__bootPending=false;dispatchEvent(new Event('boot:skip'));setTimeout(()=>el.remove(),500);removeEventListener('keydown',skip,true)};
-  const skip=e=>{if(e.type==='keydown'&&(e.metaKey||e.ctrlKey))return;finish()};
-  addEventListener('keydown',skip,true);el.querySelector('.skipb').onclick=finish;el.addEventListener('click',e=>{if(!e.target.closest('.skipb'))finish()});
-  const line=async(html,cmd,ms=10)=>{if(done)return;const d=document.createElement('div');tx.append(d);if(cmd){const s=document.createElement('span');s.className='p';s.textContent='$ ';d.append(s);const c=document.createElement('span');d.append(c);await type(c,cmd,ms)}else d.innerHTML=html};
+  const tx=el.querySelector('.tx'),term=el.querySelector('.term'),skipb=el.querySelector('.skipb');
+  let done=false,fast=false,ready=false;
+  const pause=ms=>fast?Promise.resolve():wait(ms);
+  const typeIn=async(c,text,ms)=>{for(const ch of text){if(fast){c.textContent+=text.slice(c.textContent.length);return}c.textContent+=ch;await wait(ms)}};
+  const cleanup=()=>{removeEventListener('keydown',onKey,true);try{sessionStorage.setItem('booted','1')}catch(e){}};
+  /* hand-off: the window shrinks into the Ask/terminal button */
+  const start=()=>{if(done)return;done=true;cleanup();
+    const r1=term.getBoundingClientRect(),r2=$('.composer').getBoundingClientRect();
+    term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;
+    term.style.borderRadius='999px';term.style.opacity='0';el.classList.add('gone');
+    dispatchEvent(new Event('boot:handoff'));
+    setTimeout(()=>{el.remove();window.__bootPending=false;$('#main')?.focus?.({preventScroll:true})},800)};
+  const onKey=e=>{if(done||e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab')return;
+    if(ready){e.stopPropagation();if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();start()}return}
+    e.preventDefault();e.stopPropagation();fast=true};
+  addEventListener('keydown',onKey,true);
+  skipb.onclick=e=>{e.stopPropagation();start()};
+  el.addEventListener('click',e=>{if(done||e.target.closest('.skipb'))return;if(ready)start();else fast=true});
+  const line=async(html,cmd,ms=34)=>{const d=document.createElement('div');tx.append(d);if(cmd){const s=document.createElement('span');s.className='p';s.textContent='$ ';d.append(s);const c=document.createElement('span');d.append(c);await typeIn(c,cmd,ms)}else d.innerHTML=html;return d};
   const feat=P.filter(p=>p.featured);
-  await line(null,'claude mcp connect figma://faad-shahrukh');await wait(120);
-  await line(`<span class="ok">  ✓ connected</span> <span class="dim">· ${P.length} projects · 4 design systems</span>`);await wait(100);
-  await line(null,'figma.get_projects --sort strongest');
+  await pause(500);
+  await line(null,'claude mcp connect figma://faad-shahrukh');await pause(500);
+  await line(`<span class="ok">  ✓ connected</span> <span class="dim">· ${P.length} projects · 4 design systems</span>`);await pause(600);
+  await line(null,'figma.get_projects --sort strongest');await pause(350);
   await line(`<span class="dim">  → ${feat.map(p=>esc(p.name)).join(' · ')} · +${P.length-feat.length} more</span>`);
-  if(done)return;
   const shots=document.createElement('div');shots.className='shots';
   shots.innerHTML=feat.map(p=>`<div class="shot"><pre></pre><img alt="" src="${p.thumb}"></div>`).join('');tx.append(shots);
   /* ASCII first, then the real image sharpens out of it */
   const ramp=' .:-=+*#%@';
-  await Promise.all([...shots.children].map((s,i)=>new Promise(res=>{const im=s.querySelector('img');const draw=()=>{try{
+  await Promise.all([...shots.children].map(s=>new Promise(res=>{const im=s.querySelector('img');const draw=()=>{try{
       const cols=70,rows=34,c=document.createElement('canvas');c.width=cols;c.height=rows;const g=c.getContext('2d',{willReadFrequently:true});
       const r=Math.max(cols/im.naturalWidth,rows*1.0/im.naturalHeight);const w=im.naturalWidth*r,h=im.naturalHeight*r;g.drawImage(im,(cols-w)/2,(rows-h)/2,w,h);
       const d=g.getImageData(0,0,cols,rows).data;let out='';const dark=root.dataset.theme==='dark';
       for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const q=(y*cols+x)*4;let L=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255;if(!dark)L=1-L;out+=ramp[Math.min(9,Math.floor(L*10))]}out+='\n'}
       s.querySelector('pre').textContent=out}catch(e){}res()};
-    if(im.complete&&im.naturalWidth)draw();else{im.onload=draw;im.onerror=res;setTimeout(res,900)}})));
-  await wait(450);
-  [...shots.children].forEach((s,i)=>setTimeout(()=>s.classList.add('sharp'),i*160));
-  await wait(700);
-  await line(null,'portfolio.build --theme '+(root.dataset.theme)+' --accent #0044FF');
-  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ playground  ✓ blog  ✓ portrait</span>`);
-  await line(null,'open '+short(location.pathname));await wait(240);
+    if(im.complete&&im.naturalWidth)draw();else{im.onload=draw;im.onerror=res;setTimeout(res,1200)}})));
+  await pause(1100);
+  [...shots.children].forEach((s,i)=>fast?s.classList.add('sharp'):setTimeout(()=>s.classList.add('sharp'),i*260));
+  await pause(1300);
+  await line(null,'portfolio.build --theme '+(root.dataset.theme)+' --accent #0044FF');await pause(450);
+  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ playground  ✓ blog  ✓ portrait</span>`);await pause(600);
   if(done)return;
-  /* hand-off: the window shrinks into the Ask/terminal button */
-  const r1=term.getBoundingClientRect(),r2=$('.composer').getBoundingClientRect();
-  term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;
-  term.style.borderRadius='999px';term.style.opacity='.0';el.classList.add('gone');
-  dispatchEvent(new Event('boot:handoff'));
-  setTimeout(()=>{done=true;el.remove();window.__bootPending=false;removeEventListener('keydown',skip,true)},800);
+  /* wait for the visitor */
+  ready=true;skipb.hidden=true;
+  const d=document.createElement('div');d.className='go';
+  const touch=matchMedia('(hover:none)').matches;
+  d.innerHTML=`<span class="p">$ </span><span>open ${esc(short(location.pathname))}</span><span class="cur"></span>
+<button type="button" class="gob">${touch?'Tap to start':'Press Enter to start <kbd>↵</kbd>'}</button>`;
+  tx.append(d);const gob=d.querySelector('.gob');gob.onclick=e=>{e.stopPropagation();start()};
+  gob.focus({preventScroll:true});
 }
 boot();
 })();
