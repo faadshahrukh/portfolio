@@ -157,18 +157,19 @@ async function go(url,label){
   if(to===location.pathname&&!url.includes('#')){flash(`$ open ${short(to)}`,'✓ already here');return}
   going=true;openSheet(false);toggleChat(false);prefetch(to);
   const steps=[{c:`open ${label?label.replace(/^\//,''):short(to)}`,o:''},...(SITE.routes[to]||[]).map(([c,o])=>({c,o}))];
-  const past=tlog().slice(-5);
+  const small=matchMedia('(max-width:900px),(pointer:coarse)').matches;
+  const past=tlog().slice(small?-3:-5);
   try{sessionStorage.setItem('arrive',JSON.stringify({cmd:'$ '+steps[0].c,t:Date.now(),past,steps}))}catch(e){}
   ntx.innerHTML=past.map(l=>tline(l,true)).join('');
   navEl.classList.add('on');navEl.setAttribute('aria-hidden','false');
   if(still){ntx.insertAdjacentHTML('beforeend',steps.map(l=>tline(l)).join(''))}
   else{
-    await wait(160);
+    await wait(small?120:160);
     for(const l of steps){
       const d=document.createElement('div');d.innerHTML='<span class="p">$ </span><span></span><span class="cur"></span>';ntx.append(d);
-      await type(d.children[1],l.c,9);d.lastChild.remove();
-      if(l.o){await wait(70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
-      await wait(90);
+      await type(d.children[1],l.c,small?6:9);d.lastChild.remove();
+      if(l.o){await wait(small?50:70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
+      await wait(small?60:90);
     }
   }
   logPush(steps);
@@ -188,8 +189,11 @@ async function arrive(){
     const imgs=$$('main img').length,ms=nav?Math.round(nav.duration||nav.domContentLoadedEventEnd):0;
     ntx.innerHTML=(info.past||[]).map(l=>tline(l,true)).join('')+info.steps.map(l=>tline(l)).join('')+
       `<div class="ok">  ✓ ready${imgs?' · '+imgs+' image'+(imgs>1?'s':''):''}${ms?' · '+ms+' ms':''}</div>`;
-    await wait(420);
-    root.classList.remove('arriving');navEl.classList.remove('on');navEl.setAttribute('aria-hidden','true');
+    const small=matchMedia('(max-width:900px),(pointer:coarse)').matches;
+    await wait(small?300:420);
+    /* clear on the next frame so the fade starts from a painted state */
+    requestAnimationFrame(()=>{root.classList.add('settle');root.classList.remove('arriving');navEl.classList.remove('on');navEl.setAttribute('aria-hidden','true');
+      setTimeout(()=>root.classList.remove('settle'),700)});
     return;
   }
   root.classList.remove('arriving');
