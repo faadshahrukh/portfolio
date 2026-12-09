@@ -75,7 +75,7 @@ function nearest(arg){const a=norm(arg);let best=null,bd=9;for(const c of [...PA
 const HELP=[['/open <page|project>','go to a page or case study'],['/ls projects','list all 13 projects'],['/ls posts','list blog posts'],['/cd ..','go up one level'],['/theme light|dark|system','change the theme'],['/resume','open the resume'],['/contact','write to Faad'],['/whoami','who is Faad'],['/history','pages visited this session'],['/clear','clear this panel'],['/help','this list']];
 function run(raw){
   const line=raw.trim();const [cmd,...rest]=line.replace(/^\//,'').split(/\s+/);const arg=rest.join(' ');
-  hist.push(line);hi=hist.length;try{sessionStorage.setItem('hist',JSON.stringify(hist.slice(-50)))}catch(e){}
+  hist.push(line);hi=hist.length;if(line.startsWith('/'))logPush([{c:line.slice(1),o:''}]);try{sessionStorage.setItem('hist',JSON.stringify(hist.slice(-50)))}catch(e){}
   add('me cmd',null,line);
   const out=h=>add('out',h);
   switch((cmd||'').toLowerCase()){
@@ -143,16 +143,34 @@ const internal=a=>a&&a.origin===location.origin&&a.pathname.startsWith(B)&&!a.ha
 document.addEventListener('pointerover',e=>{const a=e.target.closest('a');if(internal(a))prefetch(a.href)},{passive:true});
 document.addEventListener('focusin',e=>{const a=e.target.closest('a');if(internal(a))prefetch(a.href)});
 let going=false;
+/* ---------- terminal page transition ----------
+   Clicking a link opens the terminal over the blurred page: recent commands, then the new page's own commands.
+   The new page starts with the same terminal up, prints "ready", and the terminal clears away. */
+const navEl=$('#nav'),ntx=navEl.querySelector('.tx');
+const tlog=()=>{try{return JSON.parse(sessionStorage.getItem('tlog')||'[]')}catch(e){return[]}};
+const logPush=items=>{try{sessionStorage.setItem('tlog',JSON.stringify([...tlog(),...items].slice(-12)))}catch(e){}};
+const tline=(l,dim)=>`<div class="${dim?'h':''}"><span class="p">$ </span>${esc(l.c)}</div>${l.o?`<div class="ok${dim?' h':''}">  ✓ ${esc(l.o)}</div>`:''}`;
 async function go(url,label){
   const to=pathOf(url);if(going)return;
   if(to===location.pathname&&!url.includes('#')){flash(`$ open ${short(to)}`,'✓ already here');return}
   going=true;openSheet(false);toggleChat(false);prefetch(to);
-  const cmd=`$ open ${label||short(to)}`;
-  try{sessionStorage.setItem('arrive',JSON.stringify({cmd,t:Date.now()}))}catch(e){}
-  if(!still){stx.innerHTML='';const p=document.createElement('span');stx.append(p);strip.classList.add('on');
-    const s=document.createElement('span');s.className='dim';
-    await Promise.race([type(p,cmd,9),wait(420)]);p.textContent=cmd;s.textContent='  …';stx.append(s);await wait(140)}
-  location.href=url;setTimeout(()=>going=false,1500);
+  const steps=[{c:`open ${label?label.replace(/^\//,''):short(to)}`,o:''},...(SITE.routes[to]||[]).map(([c,o])=>({c,o}))];
+  const past=tlog().slice(-5);
+  try{sessionStorage.setItem('arrive',JSON.stringify({cmd:'$ '+steps[0].c,t:Date.now(),past,steps}))}catch(e){}
+  ntx.innerHTML=past.map(l=>tline(l,true)).join('');
+  navEl.classList.add('on');navEl.setAttribute('aria-hidden','false');
+  if(still){ntx.insertAdjacentHTML('beforeend',steps.map(l=>tline(l)).join(''))}
+  else{
+    await wait(160);
+    for(const l of steps){
+      const d=document.createElement('div');d.innerHTML='<span class="p">$ </span><span></span><span class="cur"></span>';ntx.append(d);
+      await type(d.children[1],l.c,9);d.lastChild.remove();
+      if(l.o){await wait(70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
+      await wait(90);
+    }
+  }
+  logPush(steps);
+  location.href=url;setTimeout(()=>{going=false},2500);
 }
 window.__go=go;
 document.addEventListener('click',e=>{
@@ -160,17 +178,25 @@ document.addEventListener('click',e=>{
   const a=e.target.closest('a');if(!internal(a))return;
   const lb=a.dataset.cmd;e.preventDefault();go(a.href,lb);
 });
-/* arriving: finish the line that the last page started, with real numbers */
+/* arriving: the terminal is already up (the head script added .arriving); finish it with real numbers, then clear away */
 async function arrive(){
   let info=null;try{info=JSON.parse(sessionStorage.getItem('arrive')||'null');sessionStorage.removeItem('arrive')}catch(e){}
   const nav=performance.getEntriesByType('navigation')[0];
+  if(root.classList.contains('arriving')&&info&&info.steps){
+    const imgs=$$('main img').length,ms=nav?Math.round(nav.duration||nav.domContentLoadedEventEnd):0;
+    ntx.innerHTML=(info.past||[]).map(l=>tline(l,true)).join('')+info.steps.map(l=>tline(l)).join('')+
+      `<div class="ok">  ✓ ready${imgs?' · '+imgs+' image'+(imgs>1?'s':''):''}${ms?' · '+ms+' ms':''}</div>`;
+    await wait(420);
+    root.classList.remove('arriving');navEl.classList.remove('on');navEl.setAttribute('aria-hidden','true');
+    return;
+  }
+  root.classList.remove('arriving');
   if(!info&&nav&&nav.type==='back_forward')info={cmd:'$ cd -',t:0};
   if(!info||(info.t&&Date.now()-info.t>8000)||still)return;
-  const imgs=$$('main img').length,ms=nav?Math.round(nav.duration||nav.domContentLoadedEventEnd):0;
-  stx.innerHTML=`<span>${esc(info.cmd)}</span><span class="ok">  ✓ ${imgs?imgs+' image'+(imgs>1?'s':'')+' · ':''}${ms?ms+' ms':'ready'}</span>`;
+  stx.innerHTML=`<span>${esc(info.cmd)}</span><span class="ok">  ✓ ready</span>`;
   strip.classList.add('on');await wait(650);strip.classList.remove('on');
 }
-addEventListener('pageshow',e=>{going=false;if(e.persisted){strip.classList.remove('on')}});
+addEventListener('pageshow',e=>{going=false;if(e.persisted){strip.classList.remove('on');navEl.classList.remove('on');root.classList.remove('arriving')}});
 
 /* the browser's page transition can be skipped (e.g. a fast second click); that's fine, keep it quiet */
 for(const ev of ['pageswap','pagereveal'])addEventListener(ev,e=>{const vt=e.viewTransition;if(vt){vt.ready?.catch(()=>{});vt.finished?.catch(()=>{});vt.updateCallbackDone?.catch(()=>{})}});

@@ -117,6 +117,7 @@ const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;
 r.dataset.fx=old?'off':/[?&]lite/.test(location.search)||mem<=2||cpu<=2?'lite':'full';
 let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||nt}catch(e){}
 let inside=false;try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
+if(inside&&nt!=='reload'&&nt!=='back_forward'&&!still)r.classList.add('arriving');
 /* the terminal runs on every fresh load and every reload; page changes inside the site and back/forward skip it */
 window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot');
 /* safety net: if the scripts never start the loader, never leave a blank terminal over the page */
@@ -179,6 +180,7 @@ ${body}
   </div></div>
 </aside>
 <div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
+<div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
 <script src="${BASE}assets/data.js?v=${V}"></script>
@@ -419,8 +421,23 @@ for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(p
 /* the 404 page shows the asked path in both "asked" spans */
 
 /* client data */
+/* what the transition terminal "runs" for each page: a command and its result */
+const RS = cfg.resume;
+const routes = {
+  [BASE]: [['portfolio --home', `portrait ready · ${featured.length} featured projects`]],
+  [url('work')]: [['ls projects --sort strongest', `${N} projects · ${featured.length} featured · ${N - featured.length} more`]],
+  [url('playground')]: [['ls playground', `${play.length} items · stills and motion`]],
+  [url('process')]: [['cat process.md', `${cfg.process.length} steps`], ['play --website --web-app --mobile-app', 'example projects ready']],
+  [url('blog')]: [['ls posts', posts.length ? `${posts.length} post${posts.length > 1 ? 's' : ''}` : '0 posts · first one coming soon']],
+  [url('about')]: [['whoami', 'Senior Product Designer · Dhaka']],
+  [url('contact')]: [['mail --compose faadshahrukh@gmail.com', 'draft ready']],
+  [url('resume')]: [['cat resume.md', `${RS.roles.length} roles · ${RS.projects.length} key projects`]],
+  [url('now')]: [['cat now.md', 'what Faad is working on']],
+};
+projects.forEach(p => { routes[p.url] = [[`cat work/${p.slug}.md`, `${p.name}${p.year ? ' · ' + p.year : ''}${p.imgs?.length ? ' · ' + p.imgs.length + ' images' : ''}`]]; });
+posts.forEach(p => { routes[p.url] = [[`cat blog/${p.slug}.md`, p.title]]; });
 const client = {
-  base: BASE, img: IMG,
+  base: BASE, img: IMG, routes,
   pages: [...PAGES, ...EXTRA].map(([id, label, u]) => ({ id, label, url: url(u) })),
   projects: projects.map(p => ({ key: p.key, name: p.name, slug: p.slug, n: p.n, cat: p.cat, url: p.url, featured: p.featured, thumb: img(p.thumb?.src || p.imgs[0]) })),
   featured: featured.map(p => ({ n: p.name, slug: p.slug, img: String(HOME_IMG[p.key] || p.imgs[0]).replace(/^img\//, '') })),

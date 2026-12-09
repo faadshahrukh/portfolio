@@ -29,6 +29,7 @@ const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;
 r.dataset.fx=old?'off':/[?&]lite/.test(location.search)||mem<=2||cpu<=2?'lite':'full';
 let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||nt}catch(e){}
 let inside=false;try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
+if(inside&&nt!=='reload'&&nt!=='back_forward'&&!still)r.classList.add('arriving');
 /* the terminal runs on every fresh load and every reload; page changes inside the site and back/forward skip it */
 window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot');
 /* safety net: if the scripts never start the loader, never leave a blank terminal over the page */
@@ -38,8 +39,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=41f347b5">
-<link rel="stylesheet" href="/assets/pages.css?v=41f347b5">
+<link rel="stylesheet" href="/assets/site.css?v=e102b8bc">
+<link rel="stylesheet" href="/assets/pages.css?v=e102b8bc">
 </head>
 <body data-page="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -172,9 +173,10 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
   </div></div>
 </aside>
 <div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
+<div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="/assets/data.js?v=41f347b5"></script>
-<script src="/assets/site.js?v=41f347b5"></script>
+<script src="/assets/data.js?v=e102b8bc"></script>
+<script src="/assets/site.js?v=e102b8bc"></script>
 </body>
 </html>

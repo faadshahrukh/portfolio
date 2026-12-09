@@ -195,6 +195,14 @@ footer.foot nav a:hover{color:var(--fg)}
 #strip{position:fixed;z-index:31;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--ease)}
 #strip.on{opacity:1;transform:translate(-50%,0)}
 #strip .tx{padding:10px 14px}
+/* page transition terminal: over the blurred page */
+#nav{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:20px 20px calc(110px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 40%,transparent);-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s var(--ease),-webkit-backdrop-filter .5s var(--ease),backdrop-filter .5s var(--ease),visibility 0s .5s}
+#nav.on,.arriving #nav{opacity:1;visibility:visible;pointer-events:auto;-webkit-backdrop-filter:blur(16px) saturate(1.15);backdrop-filter:blur(16px) saturate(1.15);transition:opacity .3s var(--ease),-webkit-backdrop-filter .4s var(--ease),backdrop-filter .4s var(--ease)}
+#nav .term{width:min(620px,100%);max-height:min(62vh,460px);display:flex;flex-direction:column;transform:translateY(18px) scale(.97);opacity:.4;transition:transform .55s var(--ease),opacity .4s var(--ease)}
+#nav.on .term,.arriving #nav .term{transform:none;opacity:1}
+#nav .tx{overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;min-height:9em}
+#nav .h{opacity:.42}
+.arriving body{overflow:hidden}
 
 /* ---------- custom cursor ---------- */
 #cur{position:fixed;z-index:70;left:0;top:0;pointer-events:none;display:none}
