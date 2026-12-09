@@ -76,7 +76,7 @@ const SOCIAL = [
   ['Dribbble', 'https://dribbble.com/faadshahrukh'], ['Instagram', 'https://www.instagram.com/theluciifer/'],
 ];
 /* cache-busting: every asset link carries a hash of the sources, so a deploy is never mixed with cached files */
-const V = (await import('node:crypto')).createHash('md5').update(['assets/site.css', 'assets/pages.css', 'assets/site.js', 'assets/portrait.js', 'assets/process.js', '_src/config.json', '_src/projects.json', '_src/playground.json'].map(f => fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f)) : '').join('|')).digest('hex').slice(0, 8);
+const V = (await import('node:crypto')).createHash('md5').update(['assets/site.css', 'assets/pages.css', 'assets/site.js', 'assets/portrait.js', 'assets/howiwork.js', '_src/config.json', '_src/projects.json', '_src/playground.json'].map(f => fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f)) : '').join('|')).digest('hex').slice(0, 8);
 const RESUME_PDF = BASE + 'assets/Faad_Shahrukh_Resume.pdf';
 
 function layout({ page, title, desc, path: p, body, og, head = '', scripts = '', bodyClass = '' }) {
@@ -201,8 +201,9 @@ const add = (rel, html) => pages.push([rel, html]);
 
 /* Work */
 const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
+const featRows = () => `<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>`;
 const workGrid = () => `<div class="filt" data-filter="#grid" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${featured.length} featured · ${N - featured.length} more">${featured.length} featured · ${N - featured.length} more</span></div>
-<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>
+${featRows()}
 <div class="bp" id="grid" data-cols>${projects.map(p => tile(p, { feat: p.featured })).join('\n')}</div>`;
 add('work/index.html', layout({
   page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
@@ -217,7 +218,7 @@ ${workGrid()}
 add('index.html', layout({
   page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
   desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, mobility, health and SaaS.',
-  head: '', scripts: `<script src="${BASE}assets/portrait.js?v=${V}" defer></script>\n<script src="${BASE}assets/process.js?v=${V}" defer></script>\n`,
+  head: '', scripts: `<script src="${BASE}assets/portrait.js?v=${V}" defer></script>\n`,
   body: `<canvas id="field" aria-hidden="true"></canvas>
 <section class="hero" id="top">
   <div id="slot" role="img" aria-label="Portrait of Faad Shahrukh drawn in binary digits"></div>
@@ -228,22 +229,13 @@ add('index.html', layout({
   <p class="big">7+ years designing complex SaaS and mobility products, across fintech, mobility, health and SaaS.</p>
   <p class="big">Four design systems, built to keep products consistent as they grow.</p>
 </div></section>
-<section class="page hwork" id="work" aria-label="Work">
-${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`).replace('<h1>', '<h2 class="h1">').replace('</h1>', '</h2>')}
-${workGrid()}
-</section>
-<section class="proc" id="how" aria-label="How I work">
-  <div class="stick">
-    <p class="mono">How I work · Draft timeline<span class="eg" id="eg"> · Example data</span></p>
-    <ol class="tl" id="tl"></ol>
-    <div class="heads" id="heads"></div>
-    <div class="viz" id="viz" data-step="0">
-      <div class="msg-card"><p class="to mono">To · Faad Shahrukh</p><p class="tx"><span class="ghost" aria-hidden="true"></span><span class="typed"></span></p><div class="row"><span class="mono">Example message</span><a class="btn" href="mailto:${cfg.email}?subject=Project%20enquiry">Email Faad →</a></div></div>
-      <div class="app" id="app" role="group" aria-label="Example ERP mobile app drawn in code, with made-up data"></div>
-    </div>
-  </div>
+<section class="page hwork" id="work" aria-label="Featured work">
+${head('ls projects --featured', 'Featured work', `Three of ${N} projects, strongest first.`).replace('<h1>', '<h2 class="h1">').replace('</h1>', '</h2>')}
+${featRows()}
+<p class="allwork"><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></p>
 </section>
 <section class="more">
+  <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>
   ${posts[0] ? `<a href="${posts[0].url}" class="reveal"><span class="mono">Latest post · ${esc(posts[0].date)}</span><h3>${esc(posts[0].title)}</h3><p>${esc(posts[0].summary || '')}</p><span class="go">Read →</span></a>`
       : `<a href="${url('blog')}" data-cmd="/blog" class="reveal"><span class="mono">Blog</span><h3>Notes on design, systems and shipping.</h3><p class="prompt-line">$ ls posts → 0 posts · first one coming soon</p><span class="go">/blog →</span></a>`}
 </section>`
@@ -304,9 +296,18 @@ ${head('ls ./playground', 'Playground', 'UI studies, visual details and micro-in
 /* Process (Faad's own steps, from his resume) */
 add('process/index.html', layout({
   page: 'process', path: url('process'), title: 'Process · Faad Shahrukh',
-  desc: "Faad Shahrukh's design process: explore, research, analyse, ideate, design and test.",
+  desc: "Faad Shahrukh's design process: explore, research, analyse, ideate, design and test, played on an example website, web app or mobile app.",
+  scripts: `<script src="${BASE}assets/howiwork.js?v=${V}" defer></script>\n`,
   body: `<div class="page">
 ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
+<section class="pp" id="how" data-mode="explore" aria-label="How I work, played on an example project">
+  <div class="ctl"><div class="seg" role="group" aria-label="Type of product">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
+  <button type="button" class="watch" aria-pressed="false">Watch</button></div>
+  <ol class="rail">${cfg.process.map((p, i) => `<li><button type="button"><span>${pad2(i + 1)}</span>${esc(p.t)}</button></li>`).join('')}</ol>
+  <div class="pps" aria-live="polite">${cfg.process.map(p => `<div><h3>${esc(p.d)}</h3><code>$ ${esc(p.cmd)}</code></div>`).join('')}</div>
+  <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
+</section>
+<h2 class="sub">The six steps</h2>
 <ol class="pipe">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
 <p class="note">Steps and wording from Faad's resume. Project-by-project process detail lives in each case study.</p>
 </div>`
