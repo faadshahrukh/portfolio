@@ -1,7 +1,10 @@
 /* Version E, "Terminal": shared behaviour for every page. Needs SITE (data.js). */
 (()=>{
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const root=document.documentElement,still=root.classList.contains('still')||root.classList.contains('calm');
+const root=document.documentElement,still=root.classList.contains('still');
+/* calm = the device asks for reduced motion: the loader and page transitions still play (typing, progress, fades),
+   but nothing slides, scales or flies */
+const calm=root.classList.contains('calm');
 const wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const B=SITE.base,PAGE=document.body.dataset.page;
@@ -205,7 +208,8 @@ async function arrive(){
       await wait(220);
       /* the terminal folds back into the command button while the page settles in (~650 ms) */
       const c=$('.composer');
-      if(c){const r1=term.getBoundingClientRect(),r2=c.getBoundingClientRect();
+      if(c&&calm){term.style.transition='opacity .5s var(--ease)';requestAnimationFrame(()=>{term.style.opacity='0'})}
+      else if(c){const r1=term.getBoundingClientRect(),r2=c.getBoundingClientRect();
         term.style.transition='transform .6s var(--ease),opacity .5s var(--ease) .1s,border-radius .6s var(--ease)';
         requestAnimationFrame(()=>{term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;term.style.borderRadius='999px';term.style.opacity='0'})}
     }else{ntx.insertAdjacentHTML('beforeend','<div class="ok">  ✓ ready</div>');await wait(250)}
@@ -330,8 +334,8 @@ async function boot(){
   /* hand-off: the window shrinks into the Ask/terminal button */
   const start=()=>{if(done)return;done=true;cleanup();
     const r1=term.getBoundingClientRect(),r2=$('.composer').getBoundingClientRect();
-    term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;
-    term.style.borderRadius='999px';term.style.opacity='0';el.classList.add('gone');
+    if(!calm)term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;
+    if(!calm)term.style.borderRadius='999px';term.style.opacity='0';el.classList.add('gone');
     dispatchEvent(new Event('boot:handoff'));
     setTimeout(()=>{el.remove();window.__bootPending=false;$('#main')?.focus?.({preventScroll:true})},800)};
   const onKey=e=>{if(done||e.metaKey||e.ctrlKey||e.altKey||e.key==='Tab')return;

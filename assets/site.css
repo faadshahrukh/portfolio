@@ -279,8 +279,15 @@ html.cursor #cur{display:block}
 }
 
 /* still: reduced motion */
-.still *,.still *::before,.still *::after,.calm *,.calm *::before,.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-.still .reveal,.calm .reveal{opacity:1;transform:none;filter:none}
+.still *,.still *::before,.still *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+.still .reveal{opacity:1;transform:none;filter:none}
+/* reduced motion: fades and typing stay; movement goes */
+.calm .reveal{transform:none;filter:none}
+.calm .leaving main{transform:none}
+.calm .settle main{animation-name:fadein}
+@keyframes fadein{from{opacity:0}}
+.calm #nav .term,.calm #boot .term{transform:none!important}
+.calm #boot .gob{animation:none}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 @media print{.bar,#sheet,#ask,#strip,#boot,#cur,.top,footer.foot nav{display:none!important}body{background:#fff;color:#000}.page{padding-top:20px}}
 html.noboot #boot{display:none}
