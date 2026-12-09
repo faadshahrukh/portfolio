@@ -106,8 +106,10 @@ function layout({ page, title, desc, path: p, body, og, head = '', scripts = '',
 (()=>{const r=document.documentElement;let m='system';try{m=localStorage.getItem('theme')||'system'}catch(e){}
 r.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches||/[?&]still/.test(location.search);if(still)r.classList.add('still');
-let seen=false;try{seen=sessionStorage.getItem('booted')==='1'}catch(e){}
-window.__bootPending=!seen&&!still&&!/[?&]noboot/.test(location.search);if(!window.__bootPending)r.classList.add('noboot')})();
+const nt=(performance.getEntriesByType('navigation')[0]||{}).type;let inside=false;
+try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
+/* the terminal runs on every fresh load and every reload; page changes inside the site and back/forward skip it */
+window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot')})();
 for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]&&v[k].catch(()=>{})});
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -185,12 +185,12 @@ footer.foot nav a:hover{color:var(--fg)}
 #boot .skipb{position:fixed;right:16px;bottom:16px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);font:400 12px var(--mono);color:var(--muted);background:var(--bg)}
 #boot .skipb:hover{color:var(--fg)}
 #boot .go{margin-top:6px}
-#boot .gob{display:flex;align-items:center;gap:10px;margin:14px 0 2px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--accent);color:#fff;font:500 13px var(--mono);letter-spacing:.02em;cursor:pointer;animation:gopulse 2.2s var(--ease) infinite}
-#boot .gob kbd{font:inherit;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.18)}
-#boot .gob:hover{filter:brightness(1.08)}
-#boot .gob:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
-@keyframes gopulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 45%,transparent)}60%{box-shadow:0 0 0 10px transparent}}
-@media (prefers-reduced-motion:reduce){#boot .gob{animation:none}}
+#boot .gob{display:block;width:100%;margin:18px 0 4px;padding:14px 0 6px;border:0;border-top:1px dashed var(--term-line);background:none;color:var(--fg);font:500 clamp(24px,4.4vw,40px)/1.15 var(--mono);letter-spacing:-.02em;text-align:left;cursor:pointer}
+#boot .gob .ar{color:var(--accent-text)}
+#boot .gob .cur{width:.5em;height:.95em;vertical-align:-.1em;margin-left:.12em;background:var(--accent)}
+#boot .gob:hover{color:var(--accent-text)}
+#boot .gob:focus{outline:none}
+#boot .gob:focus-visible{color:var(--fg)}
 
 #strip{position:fixed;z-index:31;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));transform:translate(-50%,10px);opacity:0;pointer-events:none;transition:opacity .2s,transform .35s var(--ease)}
 #strip.on{opacity:1;transform:translate(-50%,0)}

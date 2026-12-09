@@ -269,14 +269,15 @@ if(nf){const asked=short(location.pathname).replace(/^\//,'').replace(/\/$/,'')|
    Types the "run" at a readable pace, then waits for the visitor to start.
    Any key or click while it runs fast-forwards to the start prompt; Skip goes straight in. */
 async function boot(){
-  const el=$('#boot');let seen=false;try{seen=sessionStorage.getItem('booted')==='1'}catch(e){}
+  const el=$('#boot');
   if(!el)return arrive();
-  if(seen||still||new URLSearchParams(location.search).has('noboot')){el.remove();window.__bootPending=false;dispatchEvent(new Event('boot:skip'));return arrive()}
+  if(!window.__bootPending){el.remove();window.__bootPending=false;dispatchEvent(new Event('boot:skip'));return arrive()}
   const tx=el.querySelector('.tx'),term=el.querySelector('.term'),skipb=el.querySelector('.skipb');
   let done=false,fast=false,ready=false;
   const pause=ms=>fast?Promise.resolve():wait(ms);
   const typeIn=async(c,text,ms)=>{for(const ch of text){if(fast){c.textContent+=text.slice(c.textContent.length);return}c.textContent+=ch;await wait(ms)}};
-  const cleanup=()=>{removeEventListener('keydown',onKey,true);try{sessionStorage.setItem('booted','1')}catch(e){}};
+  try{sessionStorage.removeItem('arrive')}catch(e){}
+  const cleanup=()=>removeEventListener('keydown',onKey,true);
   /* hand-off: the window shrinks into the Ask/terminal button */
   const start=()=>{if(done)return;done=true;cleanup();
     const r1=term.getBoundingClientRect(),r2=$('.composer').getBoundingClientRect();
@@ -318,8 +319,8 @@ async function boot(){
   ready=true;skipb.hidden=true;
   const d=document.createElement('div');d.className='go';
   const touch=matchMedia('(hover:none)').matches;
-  d.innerHTML=`<span class="p">$ </span><span>open ${esc(short(location.pathname))}</span><span class="cur"></span>
-<button type="button" class="gob">${touch?'Tap to start':'Press Enter to start <kbd>↵</kbd>'}</button>`;
+  d.innerHTML=`<span class="p">$ </span><span>open ${esc(short(location.pathname))}</span>
+<button type="button" class="gob"><span class="ar">&gt;</span> ${touch?'tap to start':'press enter to start'}<span class="cur"></span></button>`;
   tx.append(d);const gob=d.querySelector('.gob');gob.onclick=e=>{e.stopPropagation();start()};
   gob.focus({preventScroll:true});
 }
