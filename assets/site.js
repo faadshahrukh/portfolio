@@ -155,8 +155,8 @@ const navEl=$('#nav'),ntx=navEl.querySelector('.tx');
 const tlog=()=>{try{return JSON.parse(sessionStorage.getItem('tlog')||'[]')}catch(e){return[]}};
 const logPush=items=>{try{sessionStorage.setItem('tlog',JSON.stringify([...tlog(),...items].slice(-12)))}catch(e){}};
 const tline=(l,dim)=>`<div class="${dim?'h':''}"><span class="p">$ </span>${esc(l.c)}</div>${l.o?`<div class="ok${dim?' h':''}">  ✓ ${esc(l.o)}</div>`:''}`;
-/* the whole hand-over takes about 3 s: ~1.5 s on the page you leave, ~1.5 s on the page you arrive at */
-const LEAVE=1450;
+/* the whole hand-over takes about 2 s: ~1 s on the page you leave, ~1 s on the page you arrive at */
+const LEAVE=900;
 const pbar=(p,w=22)=>{const n=Math.round(p*w);return '['+'■'.repeat(n)+'·'.repeat(w-n)+'] '+String(Math.round(p*100)).padStart(3)+'%'};
 const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
 async function go(url,label){
@@ -172,14 +172,14 @@ async function go(url,label){
   root.classList.add('leaving');navEl.classList.add('on');navEl.setAttribute('aria-hidden','false');
   if(still){ntx.insertAdjacentHTML('beforeend',steps.map(l=>tline(l)).join(''))}
   else{
-    await wait(300);
+    await wait(130);
     /* typing fills ~950 ms whatever the commands' length */
-    const chars=steps.reduce((n,l)=>n+l.c.length,0),per=Math.max(5,Math.min(34,(950-steps.length*140)/chars));
+    const chars=steps.reduce((n,l)=>n+l.c.length,0),per=Math.max(3,Math.min(28,(500-steps.length*70)/chars));
     for(const l of steps){
       const d=document.createElement('div');d.innerHTML='<span class="p">$ </span><span></span><span class="cur"></span>';ntx.append(d);
       await type(d.children[1],l.c,per);d.lastChild.remove();
-      if(l.o){await wait(70);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
-      await wait(70);
+      if(l.o){await wait(40);const o=document.createElement('div');o.className='ok';o.textContent='  ✓ '+l.o;ntx.append(o)}
+      await wait(40);
     }
     const pg=document.createElement('div');pg.className='pg';ntx.append(pg);
     const left=Math.max(200,LEAVE-(performance.now()-t0));
@@ -203,18 +203,18 @@ async function arrive(){
     ntx.innerHTML=(info.past||[]).map(l=>tline(l,true)).join('')+info.steps.map(l=>tline(l)).join('')+`<div class="pg">${pbar(.7)}</div>`;
     const pg=ntx.querySelector('.pg'),term=navEl.querySelector('.term');
     if(!still){
-      await tween(380,k=>{pg.textContent=pbar(.7+.3*k)});
+      await tween(160,k=>{pg.textContent=pbar(.7+.3*k)});
       ntx.insertAdjacentHTML('beforeend',`<div class="ok">  ✓ ready${imgs?' · '+imgs+' image'+(imgs>1?'s':''):''}${ms?' · '+ms+' ms':''}</div>`);
-      await wait(220);
+      await wait(60);
       /* the terminal folds back into the command button while the page settles in (~650 ms) */
       const c=$('.composer');
       if(c&&calm){term.style.transition='opacity .5s var(--ease)';requestAnimationFrame(()=>{term.style.opacity='0'})}
       else if(c){const r1=term.getBoundingClientRect(),r2=c.getBoundingClientRect();
-        term.style.transition='transform .6s var(--ease),opacity .5s var(--ease) .1s,border-radius .6s var(--ease)';
+        term.style.transition='transform .42s var(--ease),opacity .34s var(--ease) .06s,border-radius .42s var(--ease)';
         requestAnimationFrame(()=>{term.style.transform=`translate(${r2.left+r2.width/2-(r1.left+r1.width/2)}px,${r2.top+r2.height/2-(r1.top+r1.height/2)}px) scale(${r2.width/r1.width},${r2.height/r1.height})`;term.style.borderRadius='999px';term.style.opacity='0'})}
     }else{ntx.insertAdjacentHTML('beforeend','<div class="ok">  ✓ ready</div>');await wait(250)}
     requestAnimationFrame(()=>{root.classList.add('settle');root.classList.remove('arriving');navEl.classList.remove('on');navEl.setAttribute('aria-hidden','true');
-      setTimeout(()=>{root.classList.remove('settle');term.style.cssText=''},750)});
+      setTimeout(()=>{root.classList.remove('settle');term.style.cssText=''},460)});
     return;
   }
   root.classList.remove('arriving');
