@@ -1,23 +1,47 @@
 ---
 title: Designing for right-to-left from the start
 date: 2026-12-07
-summary: Lessons from building Namaa Markets in English and Arabic, where every layout had to work in both directions.
+tag: Product design
+summary: Namaa Markets had to work in English and Arabic. What I learned about mirroring layouts, naming spacing and testing with real copy.
+cover: img/p/namaa-2.jpg
+coverAlt: The Namaa Markets home page on desktop
+coverCaption: Namaa Markets, a forex intelligence and education platform designed for English and Arabic.
 ---
 
-Namaa Markets is a forex intelligence and education website, designed in English and Arabic. Supporting Arabic means more than translated text: the whole layout reads from right to left. Planning for that from the start is far easier than retrofitting it.
+Namaa Markets is a forex intelligence and education website. From the beginning it needed to work in both English and Arabic, and Arabic reads from right to left. That one requirement touches almost every screen.
 
-## Mirror the flow, not everything
+It's tempting to treat this as a translation job for later. In my experience it's much more than that, and it's far easier to plan for up front than to bolt on at the end.
 
-In a right-to-left layout, navigation, reading order, alignment and progress all flip. Some things should not: charts and timelines still run in the direction the data does, phone numbers and prices keep their order, and media controls keep their familiar shape. Deciding what mirrors, and what doesn't, is the real design work.
+## Not everything should flip
 
-## Build with start and end, not left and right
+When a layout switches to right-to-left, a lot of things mirror: the navigation, the reading order, text alignment, the direction a progress bar fills, which way "back" points.
 
-Describe spacing and alignment by start and end instead of left and right. Then a card's icon sits at the start and its action at the end, and the same component works in both directions without a second version.
+But some things shouldn't change:
 
-## Give Arabic its own type settings
+- **Charts and timelines** follow the data, not the language.
+- **Prices, numbers and phone numbers** keep their usual order.
+- **Media controls** like play and pause keep their familiar shapes.
 
-Arabic script needs a typeface designed for it, and usually more line height than Latin text at the same size. Treating it as a first-class style, rather than a fallback font, keeps headlines and body text balanced in both languages.
+Deciding what mirrors and what stays put is the real design work. It's worth writing those decisions down so the whole team makes them the same way.
 
-## Test with real content
+![Namaa Markets broker page](img/p/namaa-3.jpg "A broker page: layout, scores and tables all have to read naturally in both directions.")
 
-Lorem ipsum hides problems. Real Arabic copy shows where labels run long, where mixed English and Arabic text breaks, and where icons point the wrong way. Prototyping both directions early, on desktop and mobile, is the cheapest place to catch them.
+## Think in "start" and "end"
+
+The habit that helps most is to stop saying left and right. Instead, describe spacing and alignment by **start** and **end**.
+
+An icon sits at the start of a card, its action sits at the end. In English that's left and right; in Arabic it's the reverse. The component doesn't need a second version, because it was never tied to a side in the first place.
+
+> Stop designing for left and right. Design for start and end, and both directions come almost for free.
+
+## Give Arabic text its own settings
+
+Arabic needs a typeface designed for it, and it usually wants a little more line height than English at the same size. If it's treated as a fallback font, headlines and body text start to look unbalanced next to each other. Giving it proper type styles keeps the two languages feeling like one product.
+
+![Namaa Markets on mobile](img/p/namaa-4.jpg "The mobile layouts, designed alongside desktop from the start.")
+
+## Test with real words
+
+Placeholder text hides problems. Real Arabic copy shows where labels run long, where mixed English and Arabic in one line gets awkward, and where an icon suddenly points the wrong way.
+
+Prototyping both directions early, on desktop and on mobile, is the cheapest place to catch these. A clickable prototype in both languages will tell you more in an afternoon than a week of reviewing static screens.

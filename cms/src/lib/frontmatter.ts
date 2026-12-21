@@ -11,7 +11,7 @@ export function postToText(p: Post) {
   const lines = [`title: ${val(p.title)}`, `date: ${p.date}`]
   if (p.summary) lines.push(`summary: ${val(p.summary)}`)
   if (p.draft) lines.push('draft: true')
-  for (const [k, v] of Object.entries(p.extra)) lines.push(`${k}: ${val(v)}`)
+  for (const [k, v] of Object.entries(p.extra)) if (v) lines.push(`${k}: ${val(v)}`)
   return `---\n${lines.join('\n')}\n---\n\n${p.body.replace(/^\n+/, '').replace(/\s*$/, '\n')}`
 }
 export function textToPost(slug: string, src: string): Post {

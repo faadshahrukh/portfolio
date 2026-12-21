@@ -122,6 +122,16 @@ export function BlogEditor({ siteUrl }: { siteUrl: string }) {
               <div className="flex items-center gap-3 sm:pt-6"><Switch id="draft" checked={p.draft} onCheckedChange={v => upd({ draft: v })} /><Label htmlFor="draft">Draft (hidden from the site)</Label></div>
             </div>
             <TextField label="Summary" multiline rows={2} value={p.summary} onChange={v => upd({ summary: v })} hint="One sentence for the blog list and link previews." />
+            <TextField label="Topic" value={p.extra.tag || ''} onChange={v => upd({ extra: { ...p.extra, tag: v } })} hint="Optional, e.g. Product design. Shown next to the reading time." />
+          </Section>
+          <Section title="Cover image">
+            <div className="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+              <ImageSlot label="Image" path={p.extra.cover} folder="img/blog" prefix={p.slug} onChange={v => upd({ extra: { ...p.extra, cover: v } })} hint="Shown at the top of the post and on the home page." />
+              <div className="grid content-start gap-4">
+                <TextField label="Caption" value={p.extra.coverCaption || ''} onChange={v => upd({ extra: { ...p.extra, coverCaption: v } })} />
+                <TextField label="Alt text" value={p.extra.coverAlt || ''} onChange={v => upd({ extra: { ...p.extra, coverAlt: v } })} hint="What the image shows, for screen readers." />
+              </div>
+            </div>
           </Section>
           <MarkdownEditor label="Post" value={p.body} onChange={v => upd({ body: v })} folder="img/blog" />
           <AlertDialog open={del} onOpenChange={setDel}>

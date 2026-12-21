@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Designing for right-to-left from the start · Faad Shahrukh</title>
-<meta name="description" content="Lessons from building Namaa Markets in English and Arabic, where every layout had to work in both directions.">
+<meta name="description" content="Namaa Markets had to work in English and Arabic. What I learned about mirroring layouts, naming spacing and testing with real copy.">
 <link rel="canonical" href="/blog/designing-for-rtl/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Designing for right-to-left from the start · Faad Shahrukh">
-<meta property="og:description" content="Lessons from building Namaa Markets in English and Arabic, where every layout had to work in both directions.">
+<meta property="og:description" content="Namaa Markets had to work in English and Arabic. What I learned about mirroring layouts, naming spacing and testing with real copy.">
 <meta property="og:url" content="/blog/designing-for-rtl/">
 <meta property="og:image" content="/img/portrait.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,8 +39,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=82ee8db9">
-<link rel="stylesheet" href="/assets/pages.css?v=82ee8db9">
+<link rel="stylesheet" href="/assets/site.css?v=c7198020">
+<link rel="stylesheet" href="/assets/pages.css?v=c7198020">
 </head>
 <body data-page="post">
 <a class="skip" href="#main">Skip to content</a>
@@ -50,15 +50,31 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
   <span class="mono">Dhaka <span data-clock></span></span>
 </header>
 <main id="main">
-<article class="page post"><div class="cbar mono"><a href="/blog/" data-cmd="/blog">← All posts</a><time datetime="2026-12-07">2026-12-07</time></div><p class="prompt-line"><b>$</b> cat designing-for-rtl.md</p><h1 class="case" style="font:400 clamp(34px,5vw,60px)/1.12 var(--serif);letter-spacing:-.02em">Designing for right-to-left from the start</h1><p class="lead">Lessons from building Namaa Markets in English and Arabic, where every layout had to work in both directions.</p><div class="body" style="margin-top:40px"><p>Namaa Markets is a forex intelligence and education website, designed in English and Arabic. Supporting Arabic means more than translated text: the whole layout reads from right to left. Planning for that from the start is far easier than retrofitting it.</p>
-<h3>Mirror the flow, not everything</h3>
-<p>In a right-to-left layout, navigation, reading order, alignment and progress all flip. Some things should not: charts and timelines still run in the direction the data does, phone numbers and prices keep their order, and media controls keep their familiar shape. Deciding what mirrors, and what doesn't, is the real design work.</p>
-<h3>Build with start and end, not left and right</h3>
-<p>Describe spacing and alignment by start and end instead of left and right. Then a card's icon sits at the start and its action at the end, and the same component works in both directions without a second version.</p>
-<h3>Give Arabic its own type settings</h3>
-<p>Arabic script needs a typeface designed for it, and usually more line height than Latin text at the same size. Treating it as a first-class style, rather than a fallback font, keeps headlines and body text balanced in both languages.</p>
-<h3>Test with real content</h3>
-<p>Lorem ipsum hides problems. Real Arabic copy shows where labels run long, where mixed English and Arabic text breaks, and where icons point the wrong way. Prototyping both directions early, on desktop and mobile, is the cheapest place to catch them.</p></div></article>
+<article class="page post">
+<div class="cbar mono"><a href="/blog/" data-cmd="/blog">← All posts</a><span>Product design · 2 min read</span></div>
+<header class="phead"><p class="mono pmeta"><time datetime="2026-12-07">7 Dec 2026</time> · Faad Shahrukh</p><h1>Designing for right-to-left from the start</h1><p class="lead">Namaa Markets had to work in English and Arabic. What I learned about mirroring layouts, naming spacing and testing with real copy.</p></header>
+<figure class="cover"><img src="/img/p/namaa-2.jpg" alt="The Namaa Markets home page on desktop"><figcaption>Namaa Markets, a forex intelligence and education platform designed for English and Arabic.</figcaption></figure>
+<div class="body"><p>Namaa Markets is a forex intelligence and education website. From the beginning it needed to work in both English and Arabic, and Arabic reads from right to left. That one requirement touches almost every screen.</p>
+<p>It's tempting to treat this as a translation job for later. In my experience it's much more than that, and it's far easier to plan for up front than to bolt on at the end.</p>
+<h3>Not everything should flip</h3>
+<p>When a layout switches to right-to-left, a lot of things mirror: the navigation, the reading order, text alignment, the direction a progress bar fills, which way &quot;back&quot; points.</p>
+<p>But some things shouldn't change:</p>
+<ul><li><strong>Charts and timelines</strong> follow the data, not the language.</li><li><strong>Prices, numbers and phone numbers</strong> keep their usual order.</li><li><strong>Media controls</strong> like play and pause keep their familiar shapes.</li></ul>
+<p>Deciding what mirrors and what stays put is the real design work. It's worth writing those decisions down so the whole team makes them the same way.</p>
+<figure><img src="/img/p/namaa-3.jpg" alt="Namaa Markets broker page" loading="lazy"><figcaption>A broker page: layout, scores and tables all have to read naturally in both directions.</figcaption></figure>
+<h3>Think in &quot;start&quot; and &quot;end&quot;</h3>
+<p>The habit that helps most is to stop saying left and right. Instead, describe spacing and alignment by <strong>start</strong> and <strong>end</strong>.</p>
+<p>An icon sits at the start of a card, its action sits at the end. In English that's left and right; in Arabic it's the reverse. The component doesn't need a second version, because it was never tied to a side in the first place.</p>
+<blockquote><p>Stop designing for left and right. Design for start and end, and both directions come almost for free.</p></blockquote>
+<h3>Give Arabic text its own settings</h3>
+<p>Arabic needs a typeface designed for it, and it usually wants a little more line height than English at the same size. If it's treated as a fallback font, headlines and body text start to look unbalanced next to each other. Giving it proper type styles keeps the two languages feeling like one product.</p>
+<figure><img src="/img/p/namaa-4.jpg" alt="Namaa Markets on mobile" loading="lazy"><figcaption>The mobile layouts, designed alongside desktop from the start.</figcaption></figure>
+<h3>Test with real words</h3>
+<p>Placeholder text hides problems. Real Arabic copy shows where labels run long, where mixed English and Arabic in one line gets awkward, and where an icon suddenly points the wrong way.</p>
+<p>Prototyping both directions early, on desktop and on mobile, is the cheapest place to catch these. A clickable prototype in both languages will tell you more in an afternoon than a week of reviewing static screens.</p></div>
+<footer class="pfoot"><div class="by"><img src="/img/portrait.jpg" alt="" width="56" height="56"><div><b>Faad Shahrukh</b><span>Senior Product Designer at IRINFOSYS, Dhaka. Questions or thoughts? <a href="mailto:faadshahrukh@gmail.com">faadshahrukh@gmail.com</a></span></div></div>
+<a class="next" href="/blog/designing-dark-first/" data-cmd="/blog/designing-dark-first"><span class="mono">Next post</span><strong>Designing dark-first for data-dense products →</strong></a></footer>
+</article>
 </main>
 <footer class="foot">
   <p class="mono">Contact</p>
@@ -103,7 +119,7 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="/assets/data.js?v=82ee8db9"></script>
-<script src="/assets/site.js?v=82ee8db9"></script>
+<script src="/assets/data.js?v=c7198020"></script>
+<script src="/assets/site.js?v=c7198020"></script>
 </body>
 </html>

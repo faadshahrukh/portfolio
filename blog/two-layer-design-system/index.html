@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Two layers, one system: how Ethereal is organised · Faad Shahrukh</title>
-<meta name="description" content="Ethereal splits raw values from meaning. A look at the primitives layer, the theme layer on top, and why the split pays off.">
+<meta name="description" content="Ethereal keeps raw colour values and their meaning in separate layers. It's a small decision that makes theming, rebrands and reviews much easier.">
 <link rel="canonical" href="/blog/two-layer-design-system/">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Two layers, one system: how Ethereal is organised · Faad Shahrukh">
-<meta property="og:description" content="Ethereal splits raw values from meaning. A look at the primitives layer, the theme layer on top, and why the split pays off.">
+<meta property="og:description" content="Ethereal keeps raw colour values and their meaning in separate layers. It's a small decision that makes theming, rebrands and reviews much easier.">
 <meta property="og:url" content="/blog/two-layer-design-system/">
 <meta property="og:image" content="/img/portrait.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -39,8 +39,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/site.css?v=82ee8db9">
-<link rel="stylesheet" href="/assets/pages.css?v=82ee8db9">
+<link rel="stylesheet" href="/assets/site.css?v=c7198020">
+<link rel="stylesheet" href="/assets/pages.css?v=c7198020">
 </head>
 <body data-page="post">
 <a class="skip" href="#main">Skip to content</a>
@@ -50,15 +50,30 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
   <span class="mono">Dhaka <span data-clock></span></span>
 </header>
 <main id="main">
-<article class="page post"><div class="cbar mono"><a href="/blog/" data-cmd="/blog">← All posts</a><time datetime="2026-12-14">2026-12-14</time></div><p class="prompt-line"><b>$</b> cat two-layer-design-system.md</p><h1 class="case" style="font:400 clamp(34px,5vw,60px)/1.12 var(--serif);letter-spacing:-.02em">Two layers, one system: how Ethereal is organised</h1><p class="lead">Ethereal splits raw values from meaning. A look at the primitives layer, the theme layer on top, and why the split pays off.</p><div class="body" style="margin-top:40px"><p>Ethereal is the component and variable library I use across products at IRINFOSYS. Its most useful decision is also its simplest: it has two layers of variables, not one.</p>
-<h3>Layer one: primitives</h3>
-<p>The Eth Color Library holds the raw values: every colour step, named for what it is rather than where it's used. Primitives are the paint, not the plan.</p>
-<h3>Layer two: the theme</h3>
-<p>Eth Theme sits on top and gives those values meaning: background, surface, text, border, accent, and the states that go with them. The idea is that components use these meanings: a button asks for &quot;accent&quot;, not for a specific blue.</p>
-<h3>Why the split matters</h3>
-<ul><li><strong>Theming is a mapping, not a redesign.</strong> A light and a dark theme are two mappings of the same meanings onto different primitives. The components don't change.</li><li><strong>Brand changes stay contained.</strong> New brand colours update the primitives and a few theme mappings, while components carry on as they are.</li><li><strong>Fewer one-off values.</strong> When every component speaks in meanings, a stray hex code stands out in review, and drift gets caught early.</li></ul>
-<h3>What I'd tell a team starting out</h3>
-<p>Start with fewer theme variables than you think you need, and name them by job. It's easy to add a meaning later and painful to untangle a hundred near-duplicates. A design system earns its keep by staying consistent as the product grows, and that starts with how its variables are named.</p></div></article>
+<article class="page post">
+<div class="cbar mono"><a href="/blog/" data-cmd="/blog">← All posts</a><span>Design systems · 2 min read</span></div>
+<header class="phead"><p class="mono pmeta"><time datetime="2026-12-14">14 Dec 2026</time> · Faad Shahrukh</p><h1>Two layers, one system: how Ethereal is organised</h1><p class="lead">Ethereal keeps raw colour values and their meaning in separate layers. It's a small decision that makes theming, rebrands and reviews much easier.</p></header>
+<figure class="cover"><img src="/img/p/ethereal-1.jpg" alt="The Ethereal design system cover"><figcaption>Ethereal, the component and variable library I build and use at IRINFOSYS.</figcaption></figure>
+<div class="body"><p>If you've ever tried to change a brand colour in a big Figma file, you know the feeling. You update the blue, and then spend an afternoon hunting down the places that used a slightly different blue, or used the blue for something it was never meant for.</p>
+<p>Ethereal is my answer to that problem. It's the component and variable library I use across products at IRINFOSYS, and the decision that matters most is a simple one: colours live in two layers, not one.</p>
+<h3>Layer one: the raw values</h3>
+<p>The bottom layer is the <strong>Eth Color Library</strong>. It's just the palette: every step of every colour, named for what it is, like a specific shade of teal or grey. It says nothing about where a colour should be used.</p>
+<figure><img src="/img/p/ethereal-2.jpg" alt="Ethereal colour primitives" loading="lazy"><figcaption>The Eth Color Library: raw colour steps, named for what they are.</figcaption></figure>
+<p>I think of these as paint. You need them, but you don't paint a wall by picking up a random tin.</p>
+<h3>Layer two: the meaning</h3>
+<p>On top sits the <strong>Eth Theme</strong>. This is where colours get a job: background, surface, text, border, accent, and the states that go with them, like hover or disabled.</p>
+<p>Components are meant to use these jobs, not raw values. A button asks for &quot;accent&quot;, not for a particular blue. That one rule is what keeps the system honest.</p>
+<blockquote><p>A component should ask for what a colour does, not what it looks like.</p></blockquote>
+<h3>Why the split is worth it</h3>
+<p>Once the two layers are in place, a few hard things become easy:</p>
+<ul><li><strong>Light and dark themes are just two mappings.</strong> The same jobs point at different raw values. The components don't change at all.</li><li><strong>A rebrand stays contained.</strong> New brand colours mean updating the palette and a handful of mappings, not every screen.</li><li><strong>Mistakes are easy to spot.</strong> When everything speaks in jobs, a stray colour code stands out in review straight away.</li></ul>
+<figure><img src="/img/p/ethereal-3.jpg" alt="Ethereal type styles" loading="lazy"><figcaption>Type styles follow the same idea: named by role, shared across products.</figcaption></figure>
+<h3>If you're starting your own</h3>
+<p>Start with fewer theme variables than you think you need, and name each one after its job. Adding a new meaning later is easy. Untangling a hundred near-identical colours is not.</p>
+<p>A design system is only as good as its consistency over time, and that starts with how you name things on day one.</p></div>
+<footer class="pfoot"><div class="by"><img src="/img/portrait.jpg" alt="" width="56" height="56"><div><b>Faad Shahrukh</b><span>Senior Product Designer at IRINFOSYS, Dhaka. Questions or thoughts? <a href="mailto:faadshahrukh@gmail.com">faadshahrukh@gmail.com</a></span></div></div>
+<a class="next" href="/blog/designing-for-rtl/" data-cmd="/blog/designing-for-rtl"><span class="mono">Next post</span><strong>Designing for right-to-left from the start →</strong></a></footer>
+</article>
 </main>
 <footer class="foot">
   <p class="mono">Contact</p>
@@ -103,7 +118,7 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="/assets/data.js?v=82ee8db9"></script>
-<script src="/assets/site.js?v=82ee8db9"></script>
+<script src="/assets/data.js?v=c7198020"></script>
+<script src="/assets/site.js?v=c7198020"></script>
 </body>
 </html>

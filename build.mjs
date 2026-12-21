@@ -37,11 +37,13 @@ function md(src) {
     const l = lines[i];
     if (!l.trim()) { i++; continue; }
     if (l.startsWith('```')) { const buf = []; i++; while (i < lines.length && !lines[i].startsWith('```')) buf.push(lines[i++]); i++; out.push(`<pre><code>${esc(buf.join('\n'))}</code></pre>`); continue; }
+    const fg = l.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)\s*$/); if (fg) { const src = /^img\//.test(fg[2]) ? img(fg[2]) : fg[2]; out.push(`<figure><img src="${esc(src)}" alt="${esc(fg[1])}" loading="lazy">${fg[3] ? `<figcaption>${inline(fg[3])}</figcaption>` : ''}</figure>`); i++; continue; }
+    if (/^---+\s*$/.test(l)) { out.push('<hr>'); i++; continue; }
     const h = l.match(/^(#{1,4})\s+(.*)/); if (h) { const n = Math.min(4, h[1].length + 1); out.push(`<h${n}>${inline(h[2])}</h${n}>`); i++; continue; }
     if (/^>\s?/.test(l)) { const buf = []; while (i < lines.length && /^>\s?/.test(lines[i])) buf.push(lines[i++].replace(/^>\s?/, '')); out.push(`<blockquote><p>${inline(buf.join(' '))}</p></blockquote>`); continue; }
     if (/^\s*[-*]\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) buf.push(`<li>${inline(lines[i++].replace(/^\s*[-*]\s+/, ''))}</li>`); out.push(`<ul>${buf.join('')}</ul>`); continue; }
     if (/^\s*\d+\.\s+/.test(l)) { const buf = []; while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) buf.push(`<li>${inline(lines[i++].replace(/^\s*\d+\.\s+/, ''))}</li>`); out.push(`<ol>${buf.join('')}</ol>`); continue; }
-    const buf = []; while (i < lines.length && lines[i].trim() && !/^(#|>|```|\s*[-*]\s|\s*\d+\.\s)/.test(lines[i])) buf.push(lines[i++]);
+    const buf = []; while (i < lines.length && lines[i].trim() && !/^(#|>|```|\s*[-*]\s|\s*\d+\.\s|!\[|---+\s*$)/.test(lines[i])) buf.push(lines[i++]);
     out.push(`<p>${inline(buf.join(' '))}</p>`);
   }
   return out.join('\n');
@@ -54,7 +56,7 @@ function frontMatter(src) {
 const postsDir = path.join(SRC, 'posts');
 const posts = (fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [])
   .filter(f => f.endsWith('.md') && !f.startsWith('_'))
-  .map(f => { const { meta, body } = frontMatter(fs.readFileSync(path.join(postsDir, f), 'utf8')); const slug = f.replace(/\.md$/, ''); return { slug, ...meta, html: md(body), url: `${BASE}blog/${slug}/` }; })
+  .map(f => { const { meta, body } = frontMatter(fs.readFileSync(path.join(postsDir, f), 'utf8')); const slug = f.replace(/\.md$/, ''); return { slug, ...meta, html: md(body), mins: Math.max(1, Math.round(body.split(/\s+/).length / 220)), url: `${BASE}blog/${slug}/` }; })
   .filter(p => p.title && p.draft !== 'true')
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
@@ -203,6 +205,7 @@ const tile = (p, { feat = false } = {}) => {
 </a>`;
 };
 const facts = p => [['Year', p.year], ['Context', p.ctx], ['Scope', p.scope]].filter(x => x[1] && x[1] !== '—').map(([k, v]) => `<span class="mono">${k}<b>${esc(v)}</b></span>`).join('');
+const nice = d => { const t = new Date(d + 'T00:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
 const HOME_IMG = { TradeMind: 'img/p/trademind-2.jpg', WeAreSMS: 'img/p/wearesms-1.jpg', 'DokPro AI': 'img/dokpro.jpg' };
 const featured = projects.filter(p => p.featured);
 
@@ -254,7 +257,7 @@ ${featured.map((p, i) => { let k = 0; const rv = h => `<div class="rv" style="--
 </div>
 ${posts.length ? `<section class="writing" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">Notes on design, systems and shipping</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
-  <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}"><time class="mono" datetime="${esc(p.date)}">${esc(p.date)}</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
+  <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}">${p.cover ? `<span class="cv"><img src="${img(p.cover)}" alt="" loading="lazy"></span>` : ''}<time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
 </section>` : ''}
 <section class="more one">
   <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>
@@ -338,14 +341,21 @@ add('blog/index.html', layout({
   page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Notes on product design, design systems and shipping, by Faad Shahrukh.',
   body: `<div class="page">
 ${head('ls posts', 'Blog', 'Notes on product design, design systems and shipping.')}
-${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(p.date)}</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div></a></li>`).join('')}</ul>`
+${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>`
       : `<div class="empty term"><div class="tx"><span class="p">$</span> ls posts\n<span class="dim">0 posts · first one coming soon</span></div></div>`}
 </div>`
 }));
-posts.forEach(p => add(`blog/${p.slug}/index.html`, layout({
+posts.forEach((p, i) => { const nx = posts[(i + 1) % posts.length]; add(`blog/${p.slug}/index.html`, layout({
   page: 'post', path: p.url, title: `${p.title} · Faad Shahrukh`, desc: p.summary || p.title,
-  body: `<article class="page post"><div class="cbar mono"><a href="${url('blog')}" data-cmd="/blog">← All posts</a><time datetime="${esc(p.date)}">${esc(p.date)}</time></div><p class="prompt-line"><b>$</b> cat ${esc(p.slug)}.md</p><h1 class="case" style="font:400 clamp(34px,5vw,60px)/1.12 var(--serif);letter-spacing:-.02em">${esc(p.title)}</h1>${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}<div class="body" style="margin-top:40px">${p.html}</div></article>`
-})));
+  body: `<article class="page post">
+<div class="cbar mono"><a href="${url('blog')}" data-cmd="/blog">← All posts</a><span>${p.tag ? esc(p.tag) + ' · ' : ''}${p.mins} min read</span></div>
+<header class="phead"><p class="mono pmeta"><time datetime="${esc(p.date)}">${esc(nice(p.date))}</time> · Faad Shahrukh</p><h1>${esc(p.title)}</h1>${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}</header>
+${p.cover ? `<figure class="cover"><img src="${img(p.cover)}" alt="${esc(p.coverAlt || '')}">${p.coverCaption ? `<figcaption>${esc(p.coverCaption)}</figcaption>` : ''}</figure>` : ''}
+<div class="body">${p.html}</div>
+<footer class="pfoot"><div class="by"><img src="${img('img/portrait.jpg')}" alt="" width="56" height="56"><div><b>Faad Shahrukh</b><span>Senior Product Designer at IRINFOSYS, Dhaka. Questions or thoughts? <a href="mailto:faadshahrukh@gmail.com">faadshahrukh@gmail.com</a></span></div></div>
+${posts.length > 1 ? `<a class="next" href="${nx.url}" data-cmd="/blog/${nx.slug}"><span class="mono">Next post</span><strong>${esc(nx.title)} →</strong></a>` : ''}</footer>
+</article>`
+})); });
 
 /* About */
 add('about/index.html', layout({
