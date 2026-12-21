@@ -6,7 +6,7 @@ draft: true
 ---
 
 Files starting with "_" are ignored, and so is any post with `draft: true`.
-Copy this file to `my-post-slug.md`, change the fields above, remove the draft line, and run `node v5/build.mjs`.
+Easiest: write posts in the CMS at /admin/. By hand: copy this file to `my-post-slug.md`, change the fields above, remove the draft line, and run `npm run build`.
 
 ## A heading
 

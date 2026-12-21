@@ -26,7 +26,7 @@ projects.forEach(p => { p.url = `${BASE}work/${p.slug}/`; });
 function inline(s) {
   return esc(s)
     .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_, alt, src) => `<img src="${/^img\//.test(src) ? img(src) : src}" alt="${alt}" loading="lazy">`)
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
@@ -455,5 +455,5 @@ const abs = p => (SITEURL || '') + p;
 const allUrls = [BASE, ...[...PAGES.slice(1), ...EXTRA].map(([, , u]) => url(u)), ...projects.map(p => p.url), ...posts.map(p => p.url)];
 fs.writeFileSync(path.join(DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${esc(abs(u))}</loc></url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(path.join(DIR, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Faad Shahrukh · Blog</title><link>${esc(abs(url('blog')))}</link><description>Notes on product design, design systems and shipping.</description>\n${posts.map(p => `<item><title>${esc(p.title)}</title><link>${esc(abs(p.url))}</link><guid>${esc(abs(p.url))}</guid>${p.date ? `<pubDate>${new Date(p.date).toUTCString()}</pubDate>` : ''}<description>${esc(p.summary || '')}</description></item>`).join('\n')}\n</channel></rss>\n`);
-fs.writeFileSync(path.join(DIR, 'robots.txt'), `User-agent: *\nAllow: /\n${SITEURL ? `Sitemap: ${SITEURL}${BASE}sitemap.xml\n` : ''}`);
+fs.writeFileSync(path.join(DIR, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${BASE}admin/\n${SITEURL ? `Sitemap: ${SITEURL}${BASE}sitemap.xml\n` : ''}`);
 console.log(`built ${pages.length} pages · ${projects.length} case studies · ${posts.length} posts · base ${BASE}`);

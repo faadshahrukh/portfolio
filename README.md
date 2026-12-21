@@ -30,3 +30,12 @@ Every push to `main` builds for the Pages path and deploys (`.github/workflows/p
 
 ## Check
 With the dev server running: `python tests/check.py` (Playwright). It screenshots every page in both themes at 1440, 1024, 820 and 390px and reports console errors.
+
+## CMS (editing without code)
+A content editor built with React, Tailwind and shadcn/ui lives in `cms/` and is deployed at **/admin/** (for example https://faadshahrukh.github.io/portfolio/admin/). It edits the same files the site is built from (`_src/projects.json`, `_src/playground.json`, `_src/config.json`, `_src/posts/*.md`, `_src/now.md`) and uploads images to `img/`. Publishing makes one commit to `main`, and the Pages workflow rebuilds the site.
+
+- **Sign in** with a GitHub fine-grained personal access token for this repository only, with *Contents: Read and write* and *Actions: Read*. The token stays in your browser and is sent only to GitHub. No server is involved.
+- **Sections:** Projects (order, featured, filters, details, images, tile, case study), Playground (stills, MP4 loops, Vimeo), Blog (Markdown with preview, drafts), Now, Profile & resume (About numbers, experience, education, skills, resume, process steps, Ask Faad answers).
+- **Safety:** nothing goes live until you press Publish; Discard reverts everything unpublished; if a file was changed on GitHub since you opened the CMS, publishing stops instead of overwriting it.
+- **Local editing:** `cd cms && npm install && npm run dev`, then open http://localhost:5175/portfolio/admin/?local to edit your working copy on disk, and run `npm run build` in the repo root to see it.
+- The public site stays dependency-free; React and the rest are only in `cms/`.

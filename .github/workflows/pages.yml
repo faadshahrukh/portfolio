@@ -24,7 +24,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cms/package-lock.json
       - name: Build for the Pages path
         run: |
           REPO="${GITHUB_REPOSITORY#*/}"
@@ -33,6 +35,12 @@ jobs:
           mkdir _site
           cp -r index.html 404.html about blog contact now playground process resume work assets img robots.txt rss.xml sitemap.xml _site/
           touch _site/.nojekyll
+          echo "B=$B" >> "$GITHUB_ENV"
+      - name: Build the CMS (served at /admin/)
+        working-directory: cms
+        run: |
+          npm ci --no-audit --no-fund
+          CMS_BASE="${B}admin/" npx vite build --outDir ../_site/admin --emptyOutDir
       - uses: actions/configure-pages@v5
         with:
           enablement: true
