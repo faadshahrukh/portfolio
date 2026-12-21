@@ -91,8 +91,8 @@ footer.foot nav a:hover{color:var(--fg)}
 .dock a,.dock .tool{min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 15px;border-radius:999px;font-size:14px;color:var(--muted);transition:color .2s,background .2s,opacity .2s .2s,visibility 0s}
 .dock a:hover,.dock a.on,.dock .tool:hover{color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent)}
 .dock a.on{color:var(--fg)}
-.dock a.cta{color:var(--fg);border:2px solid var(--accent);margin-left:4px}
-.dock a.cta:hover,.dock a.cta.on{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.dock a.cta{color:var(--fg);border:2px solid var(--accent);margin-left:4px;background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.dock a.cta:hover,.dock a.cta.on{background:color-mix(in srgb,var(--accent) 24%,transparent)}
 .dock .tool{width:44px;padding:0}
 .dock .tool svg{width:18px;height:18px}
 .dock .menu{display:none;gap:10px;align-items:center;align-self:stretch;min-height:44px;border-radius:999px;font:500 15px/1 var(--sans)}
@@ -106,8 +106,10 @@ footer.foot nav a:hover{color:var(--fg)}
 .composer{width:168px;min-height:58px;flex:none}
 #askBtn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border-radius:999px;font:500 14px var(--sans);transition:opacity .25s .2s,visibility 0s}
 #askBtn .k{font:400 11px var(--mono);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 5px}
-#askBtn svg{transition:transform .6s var(--ease)}
-#askBtn:hover svg{transform:rotate(90deg)}
+/* hover: the prompt's underscore blinks like a text cursor */
+#askBtn:hover .caret,#askBtn:focus-visible .caret{animation:caret 1.05s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#askBtn .caret{animation:none!important}}
 #form{position:absolute;inset:0;display:flex;align-items:center;gap:8px;padding:0 6px 0 18px;border-radius:999px;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 #form .ps{flex:none;font:400 14px var(--mono);color:var(--accent-text)}
 #form input{flex:1;min-width:0;height:44px;background:none;border:0;outline:0;color:var(--fg);font:15px var(--sans)}
