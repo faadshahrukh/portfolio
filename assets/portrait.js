@@ -117,6 +117,8 @@ function textState(PS){
     else{const o=PS&&PS.t[n];t[n]=o?{x:o.x,y:o.y-H*.35,a:0,c:INKRGB,wi:-1}:{x:p.r1*W,y:p.r2*H,a:0,c:INKRGB,wi:-1}}}
   return{size:step*1.62,t};
 }
+/* the ending: every digit flies to a random spot on the full screen, fading as it goes */
+function outroState(){return{size:9,t:P.map(p=>({x:(p.r2*1.1-.05)*W,y:(p.r1*1.1-.05)*H,a:0,c:ACCRGB}))}}
 function scatterState(){return{size:8,t:P.map(p=>({x:p.r1*W,y:p.r2*H,a:.07+p.lag*.22,c:ACCRGB}))}}
 function imageState(i){
   const sec=feats[i],stick=sec.querySelector('.stick'),shot=sec.querySelector('.shot');
@@ -175,10 +177,12 @@ function layout(){
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  const PS=portraitState();SCATTER=scatterState();states=[PS,SCATTER,...feats.map((_,i)=>imageState(i))];layer=null;
+  const PS=portraitState();SCATTER=scatterState();states=[PS,SCATTER,...feats.map((_,i)=>imageState(i))];if(feats.length)states.push(outroState());layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
   anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  /* after the last project the digits burst across the whole screen and fade out */
+  if(feats.length){const e=anchors[anchors.length-1][1]+vh*.95;anchors.push([e,e])}
   dirty=true;
 }
 function where(y){
@@ -213,7 +217,7 @@ function ui(y){
     solid=Math.max(solid,r);
   });
   /* the project list stays where it is; only the highlight moves to the current project */
-  if(fover&&!still&&feats.length){const a=anchors[2][0],b=anchors[anchors.length-1][1];
+  if(fover&&!still&&feats.length){const a=anchors[2][0],b=anchors[feats.length+1][1];
     fover.style.opacity=smooth(Math.min(clamp((y-(a-vh*.25))/(vh*.3)),clamp((b+vh*.3-y)/(vh*.3))));
     if(act!==fact){fact=act;fnames.forEach((li,j)=>li.classList.toggle('on',j===act));fcnt.textContent=act+1}}
   return solid;
