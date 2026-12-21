@@ -1,4 +1,13 @@
 {
  "version": 1,
- "users": []
+ "users": [
+  {
+   "username": "admin",
+   "salt": "/qfWtE/rmWWveFum85mPSg==",
+   "iv": "xMCNd+B9QhyY63eu",
+   "data": "EVowRWbaUShWnHdJ3HjHdu51MTD4fgePMeffcus4ZOjJfJQ+Rp6IGGrYxbJr0mlkP7is1uNU74VyocVYo+EZKy0MDFBt0Jin4vCZsaZXFclSJnxOBg59K3OIshyQsc5EsW7egHpnB3rwXGQSXQw8UjL5cF63icgy3aDJ3q08dGK7vgK1lW2Zu6W0PHcMib8gNI41T3P34AQMQ4dHy2ploVbixngyFlKu02LQMmlXG3NNo/VDhCM4Hz87S2nB8hXE3Z8Dgdkqu3c+418NXShlh92TxVhwxs5Zhaz+/lBv8llz2ev/zy8=",
+   "iter": 600000,
+   "created": "2026-12-21"
+  }
+ ]
 }
