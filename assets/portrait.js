@@ -86,7 +86,8 @@ function portraitState(){
   const cw=w/cols,ch=h/Math.round(cols*CROP.h/CROP.w/1.3);
   return{size:cw*1.6,t:CELLS.map(c=>{const y=oy+c.v*h;return{x:ox+c.u*w,y,w:cw*c.k,h:ch*c.k,s:cw*1.6*c.k,lens:c.lens,a:c.a*clamp((end-y)/110),c:INKRGB}})};
 }
-/* the statement, spelled in digits: each word of the second section is rasterised where it sits
+/* (not used on the home page now: the digits scatter while the words fade in, as in the Signal version)
+   the statement, spelled in digits: each word of the second section is rasterised where it sits
    (once its sticky block is pinned), and the portrait's digits are sent to the inked pixels. */
 let SCATTER=null;
 function textState(PS){
@@ -174,10 +175,10 @@ function layout(){
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  const PS=portraitState();SCATTER=scatterState();states=[PS,textState(PS),...feats.map((_,i)=>imageState(i))];layer=null;
+  const PS=portraitState();SCATTER=scatterState();states=[PS,SCATTER,...feats.map((_,i)=>imageState(i))];layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
-  anchors=[[0,vh*.08],[top(say)+vh*.45,top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
   dirty=true;
 }
 function where(y){
@@ -195,7 +196,7 @@ addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||
 
 function ui(y){
   const vh=innerHeight;
-  const prog=clamp((y-(anchors[1][0]+vh*.12))/(say.offsetHeight-vh*1.75));
+  const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
   if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0;
   feats.forEach((f,i)=>{

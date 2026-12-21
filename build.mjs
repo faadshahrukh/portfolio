@@ -240,11 +240,17 @@ add('index.html', layout({
   <p class="big">7+ years designing complex SaaS and mobility products, across fintech, mobility, health and SaaS.</p>
   <p class="big">Four design systems, built to keep products consistent as they grow.</p>
 </div></section>
-<section class="page hwork" id="work" aria-label="Featured work">
-${head('ls projects --featured', 'Featured work', `Three of ${N} projects, strongest first.`).replace('<h1>', '<h2 class="h1">').replace('</h1>', '</h2>')}
-${featRows()}
+<div id="work" aria-label="Featured work">
+${featured.map((p, i) => `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
+  <div class="txt"><p class="mono">Featured ${i + 1} / ${featured.length}</p>
+    <ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>
+    <p class="d">${esc(p.desc)}</p>
+    <div class="facts">${facts(p)}</div>
+    <a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div>
+  <a class="shot" href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt=""></a>
+</div></section>`).join('\n')}
 <p class="allwork"><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></p>
-</section>
+</div>
 <section class="more">
   <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>
   ${posts[0] ? `<a href="${posts[0].url}" class="reveal"><span class="mono">Latest post · ${esc(posts[0].date)}</span><h3>${esc(posts[0].title)}</h3><p>${esc(posts[0].summary || '')}</p><span class="go">Read →</span></a>`
