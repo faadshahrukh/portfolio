@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { Field } from '@/components/fields'
-import { GitHubRepo, LocalRepo, type Repo, type GitHubAuth } from '@/lib/repo'
+import { GitHubRepo, LocalRepo, textToB64, type Repo, type GitHubAuth } from '@/lib/repo'
+import { fetchUsers, findUser, open as vaultOpen, seal, passwordProblem, USERS_PATH, type UsersFile } from '@/lib/vault'
 import { StoreProvider, useStore } from '@/lib/store'
 import { ProjectsEditor } from '@/editors/Projects'
 import { PlaygroundEditor, BlogEditor, NowEditor } from '@/editors/Content'
@@ -43,50 +44,118 @@ export default function App() {
   )
 }
 
-/* ---------- sign in with a fine-grained token, kept in this browser only ---------- */
+/* ---------- sign in: username + password (the GitHub token is stored encrypted, see lib/vault) ---------- */
 function SignIn({ onDone }: { onDone: (a: GitHubAuth) => void }) {
-  const [token, setToken] = React.useState('')
-  const [repo, setRepo] = React.useState(`${DEFAULTS.owner}/${DEFAULTS.repo}`)
-  const [branch, setBranch] = React.useState(DEFAULTS.branch)
+  const [users, setUsers] = React.useState<UsersFile | null>(null)
+  const [mode, setMode] = React.useState<'login' | 'setup'>('login')
+  React.useEffect(() => { fetchUsers().then(u => { setUsers(u); if (!u.users.length) setMode('setup') }) }, [])
+  const keep = (a: GitHubAuth, remember: boolean) => { try { (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(a)) } catch { /* private mode */ } onDone(a) }
+  return (
+    <main className="bg-muted/40 grid min-h-dvh place-items-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <div className="bg-primary text-primary-foreground mb-2 grid size-10 place-items-center rounded-lg font-mono text-sm">&gt;_</div>
+          <CardTitle className="text-xl">{mode === 'login' ? 'Sign in' : users?.users.length ? 'Add or change a user' : 'Set up sign-in'}</CardTitle>
+          <CardDescription>{mode === 'login' ? 'Portfolio CMS · faadshahrukh.github.io' : 'Connect the CMS to GitHub once, then sign in with a username and password.'}</CardDescription>
+        </CardHeader>
+        {!users ? <CardContent><p className="text-muted-foreground flex items-center gap-2 text-sm"><Loader2 className="size-4 animate-spin" />Loading…</p></CardContent>
+          : mode === 'login' ? <Login users={users} onDone={keep} onSetup={() => setMode('setup')} />
+          : <Setup users={users} onDone={keep} onBack={users.users.length ? () => setMode('login') : undefined} />}
+      </Card>
+    </main>
+  )
+}
+
+function Login({ users, onDone, onSetup }: { users: UsersFile; onDone: (a: GitHubAuth, remember: boolean) => void; onSetup: () => void }) {
+  const [username, setUsername] = React.useState('')
+  const [password, setPassword] = React.useState('')
   const [remember, setRemember] = React.useState(true)
   const [busy, setBusy] = React.useState(false)
   const [err, setErr] = React.useState('')
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true)
-    const [owner, name] = repo.trim().split('/')
-    const a: GitHubAuth = { token: token.trim(), owner, repo: name, branch: branch.trim() || 'main', site: DEFAULTS.site }
     try {
-      await new GitHubRepo(a).verify()
-      try { (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(a)) } catch { /* private mode: stays for this tab */ }
-      onDone(a)
+      const u = findUser(users, username)
+      let auth: GitHubAuth
+      try { if (!u) throw 0; auth = await vaultOpen(u, password) } catch { throw new Error('Username or password is incorrect.') }
+      try { await new GitHubRepo(auth).verify() } catch (e) { throw new Error(`Signed in, but GitHub refused the saved access: ${(e as Error).message} Use “Add or change a user” with a new token.`) }
+      onDone({ ...auth, site: DEFAULTS.site }, remember)
+    } catch (e) { setErr((e as Error).message) }
+    setBusy(false)
+  }
+  return (
+    <form onSubmit={submit}>
+      <CardContent className="grid gap-4">
+        <Field label="Username">{id => <Input id={id} autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={e => setUsername(e.target.value)} required autoFocus />}</Field>
+        <Field label="Password">{id => <Input id={id} type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} required />}</Field>
+        <div className="flex items-center gap-2"><Checkbox id="rem" checked={remember} onCheckedChange={v => setRemember(!!v)} /><Label htmlFor="rem" className="font-normal">Keep me signed in on this device</Label></div>
+        {err && <p role="alert" className="border-destructive/40 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm">{err}</p>}
+      </CardContent>
+      <CardFooter className="mt-6 flex-col gap-3">
+        <Button className="w-full" disabled={busy || !username || !password}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />}{busy ? 'Signing in…' : 'Sign in'}</Button>
+        <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onSetup}>Add or change a user</Button>
+      </CardFooter>
+    </form>
+  )
+}
+
+function Setup({ users, onDone, onBack }: { users: UsersFile; onDone: (a: GitHubAuth, remember: boolean) => void; onBack?: () => void }) {
+  const [token, setToken] = React.useState('')
+  const [repo, setRepo] = React.useState(`${DEFAULTS.owner}/${DEFAULTS.repo}`)
+  const [username, setUsername] = React.useState('')
+  const [password, setPassword] = React.useState('')
+  const [confirm, setConfirm] = React.useState('')
+  const [busy, setBusy] = React.useState(false)
+  const [err, setErr] = React.useState('')
+  const problem = password ? passwordProblem(password, username) : ''
+  const mismatch = confirm && confirm !== password ? 'The passwords don’t match.' : ''
+  const exists = !!findUser(users, username)
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault(); setErr('')
+    if (problem || mismatch || !/^[a-z0-9._-]{3,32}$/i.test(username.trim())) return
+    setBusy(true)
+    try {
+      const [owner, name] = repo.trim().split('/')
+      const auth: GitHubAuth = { token: token.trim(), owner, repo: name, branch: 'main', site: DEFAULTS.site }
+      const gh = new GitHubRepo(auth)
+      await gh.verify()
+      // merge with the list on GitHub (not the possibly older copy the site is serving)
+      const cur = await gh.read(USERS_PATH)
+      const file: UsersFile = cur ? JSON.parse(cur.text) : { version: 1, users: [] }
+      const entry = await seal(username, password, auth)
+      file.users = [...file.users.filter(u => u.username !== entry.username), entry].sort((a, b) => a.username.localeCompare(b.username))
+      await gh.commit([{ path: USERS_PATH, base64: textToB64(JSON.stringify(file, null, 1) + '\n') }], `CMS: ${exists ? 'change password for' : 'add user'} ${entry.username}`)
+      toast.success(`Saved. You’re signed in now; “${entry.username}” works on other devices in about a minute.`)
+      onDone(auth, true)
     } catch (e) { setErr((e as Error).message) }
     setBusy(false)
   }
   const newToken = `https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent('Portfolio CMS')}&description=${encodeURIComponent('Edit the portfolio site')}&target_name=${encodeURIComponent(DEFAULTS.owner)}&contents=write&actions=read&expires_in=366`
   return (
-    <main className="bg-muted/40 grid min-h-dvh place-items-center p-4">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <div className="bg-primary text-primary-foreground mb-2 grid size-10 place-items-center rounded-lg font-mono text-sm">&gt;_</div>
-          <CardTitle className="text-xl">Portfolio CMS</CardTitle>
-          <CardDescription>Edit projects, the playground, blog posts and your profile. Publishing updates the live site in about a minute.</CardDescription>
-        </CardHeader>
-        <form onSubmit={submit}>
-          <CardContent className="grid gap-4">
-            <Field label="GitHub access token" hint={<>Make a <a className="text-primary underline underline-offset-2" href={newToken} target="_blank" rel="noreferrer">fine-grained token</a> for only the <b>{DEFAULTS.repo}</b> repository with <b>Contents: Read and write</b> (and <b>Actions: Read</b> to see deploys). It stays in this browser and is sent only to GitHub.</>}>
-              {id => <Input id={id} type="password" autoComplete="off" spellCheck={false} placeholder="github_pat_…" value={token} onChange={e => setToken(e.target.value)} required />}
-            </Field>
-            <div className="grid grid-cols-[1fr_110px] gap-3">
-              <Field label="Repository">{id => <Input id={id} value={repo} onChange={e => setRepo(e.target.value)} pattern="[\w.-]+/[\w.-]+" required />}</Field>
-              <Field label="Branch">{id => <Input id={id} value={branch} onChange={e => setBranch(e.target.value)} />}</Field>
-            </div>
-            <div className="flex items-center gap-2"><Checkbox id="rem" checked={remember} onCheckedChange={v => setRemember(!!v)} /><Label htmlFor="rem" className="font-normal">Keep me signed in on this device</Label></div>
-            {err && <p role="alert" className="border-destructive/40 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm">{err}</p>}
-          </CardContent>
-          <CardFooter className="mt-6"><Button className="w-full" disabled={busy || !token.trim()}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />}Sign in</Button></CardFooter>
-        </form>
-      </Card>
-    </main>
+    <form onSubmit={submit}>
+      <CardContent className="grid gap-4">
+        <div className="bg-muted/60 rounded-md p-3 text-xs leading-relaxed">
+          <b>1.</b> Make a <a className="text-primary underline underline-offset-2" href={newToken} target="_blank" rel="noreferrer">GitHub token</a> for only the <b>{DEFAULTS.repo}</b> repository, with <b>Contents: Read and write</b> and <b>Actions: Read</b>.<br />
+          <b>2.</b> Paste it here and choose a username and password. The token is saved encrypted with the password; the password isn’t saved anywhere.
+        </div>
+        <Field label="GitHub token">{id => <Input id={id} type="password" autoComplete="off" spellCheck={false} placeholder="github_pat_…" value={token} onChange={e => setToken(e.target.value)} required />}</Field>
+        <Field label="Repository">{id => <Input id={id} value={repo} onChange={e => setRepo(e.target.value)} pattern="[\w.-]+/[\w.-]+" required />}</Field>
+        <Field label="Username" hint={exists ? 'This user exists: saving changes their password.' : '3–32 letters, numbers, dots or dashes.'}>
+          {id => <Input id={id} autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={e => setUsername(e.target.value)} pattern="[A-Za-z0-9._-]{3,32}" required />}
+        </Field>
+        <Field label="Password" hint={problem ? <span className="text-destructive">{problem}</span> : 'At least 12 characters. Anyone can try passwords against the published file, so make it a strong one.'}>
+          {id => <Input id={id} type="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} aria-invalid={!!problem} required />}
+        </Field>
+        <Field label="Confirm password" hint={mismatch ? <span className="text-destructive">{mismatch}</span> : undefined}>
+          {id => <Input id={id} type="password" autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} aria-invalid={!!mismatch} required />}
+        </Field>
+        {err && <p role="alert" className="border-destructive/40 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm">{err}</p>}
+      </CardContent>
+      <CardFooter className="mt-6 flex-col gap-3">
+        <Button className="w-full" disabled={busy || !token || !username || !password || !!problem || !confirm || !!mismatch}>{busy ? <Loader2 className="animate-spin" /> : <KeyRound />}{busy ? 'Saving…' : exists ? 'Change password and sign in' : 'Save and sign in'}</Button>
+        {onBack && <Button type="button" variant="link" size="sm" className="text-muted-foreground" onClick={onBack}>Back to sign in</Button>}
+      </CardFooter>
+    </form>
   )
 }
 
