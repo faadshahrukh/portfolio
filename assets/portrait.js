@@ -191,7 +191,7 @@ function where(y){
     if(y<=b)return{i,f:0}}
   return{i:anchors.length-1,f:0};
 }
-let mx=-999,my=-999,dirty=true,energy=0,tick=0;
+let mx=-999,my=-999,dirty=true,energy=0,tick=0,cvOp='',cvVis='';
 addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;energy=90},{passive:true});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerType!=='mouse'){mx=my=-999}});
 /* keyboard: bring a featured project fully into view when its link takes focus */
@@ -235,8 +235,10 @@ function frame(){
   if(still){if(!dirty)return}
   const end=anchors[anchors.length-1][1]+innerHeight;
   const fade=still?1:1-solid;
-  cv.style.opacity=fade;cv.style.visibility=(y>end&&!still)||fade<.01?'hidden':'visible';
-  if(cv.style.visibility==='hidden')return;
+  /* only touch the canvas's style when the value changes, so scrolling doesn't trigger style work every frame */
+  const op=fade.toFixed(3),vis=(y>end&&!still)||fade<.01?'hidden':'visible';
+  if(op!==cvOp){cvOp=op;cv.style.opacity=op}if(vis!==cvVis){cvVis=vis;cv.style.visibility=vis}
+  if(vis==='hidden')return;
   const{i,f}=still?{i:0,f:0}:where(y),A=states[Math.max(0,i)],B=states[Math.min(states.length-1,i+1)];
   x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
   if(i<=0&&f===0){rest(still?0:y);x.globalAlpha=1;dirty=false;return}
@@ -279,13 +281,17 @@ function frame(){
     let col;
     if(p.hot>.2)col=ACC;
     else if(portrait)col=INK;
-    else col=`rgb(${(a.c[0]+(b.c[0]-a.c[0])*e)&248},${(a.c[1]+(b.c[1]-a.c[1])*e)&248},${(a.c[2]+(b.c[2]-a.c[2])*e)&248})`;
-    x.globalAlpha=al;
-    if(portrait){const g=sprite(p.ch,col,a.s);x.drawImage(g.img,px-g.w/2,py-g.w/2,g.w,g.w)}
-    else{if(col!==last){x.fillStyle=col;last=col}x.fillText(p.ch,px,py)}
+    else col=((a.c[0]+(b.c[0]-a.c[0])*e)&224)<<16|((a.c[1]+(b.c[1]-a.c[1])*e)&224)<<8|((a.c[2]+(b.c[2]-a.c[2])*e)&224);
+    if(portrait){x.globalAlpha=al;const g=sprite(p.ch,col,a.s);x.drawImage(g.img,px-g.w/2,py-g.w/2,g.w,g.w);continue}
+    /* group the flying digits by colour, so the canvas changes fill colour a few hundred times a frame, not thousands */
+    let q=buckets.get(col);if(!q){q=[];buckets.set(col,q)}q.push(px,py,al,n)
   }
+  for(const[col,q]of buckets){x.fillStyle=typeof col==='number'?'#'+col.toString(16).padStart(6,'0'):col;
+    for(let k=0;k<q.length;k+=4){x.globalAlpha=q[k+2];x.fillText(P[q[k+3]].ch,q[k],q[k+1])}}
+  buckets.clear();
   x.globalAlpha=1;dirty=false;
 }
+const buckets=new Map();
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(layout,120)});
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{layout();requestAnimationFrame(frame)});
 /* intro: digits arrive from a scatter (the terminal output) and settle into the portrait */

@@ -212,16 +212,16 @@ const add = (rel, html) => pages.push([rel, html]);
 
 /* Work */
 const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
-const featRows = () => `<div class="feats" data-feats="#grid">${featured.map(p => `<div class="frow bp reveal">${tile(p)}<div class="info"><span class="mono k">${pad2(p.n)} / ${pad2(N)} · Featured</span><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="facts">${facts(p)}</div><a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div></div>`).join('')}</div>`;
-const workGrid = () => `<div class="filt" data-filter="#grid" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${featured.length} featured · ${N - featured.length} more">${featured.length} featured · ${N - featured.length} more</span></div>
-${featRows()}
-<div class="bp" id="grid" data-cols>${projects.map(p => tile(p, { feat: p.featured })).join('\n')}</div>`;
+/* Work: one row per project; hovering a row shows its image beside the pointer (#peek) */
+const workList = () => `<div class="filt" data-filter="#rows" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${N} projects">${N} projects</span></div>
+<ul class="rows" id="rows">${projects.map((p, i) => { const im = img(p.thumb?.src || p.imgs[0]); return `<li data-tags="${p.tags.join(' ')}"><a href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-img="${im}"><img src="${im}" alt="" loading="lazy"><span class="mono no">${pad2(i + 1)}</span><span class="n">${esc(p.name)}</span><span class="mono cat">${esc(p.cat)}</span><span class="mono yr">${esc(p.year || '')}</span></a></li>`; }).join('\n')}</ul>
+<div id="peek" aria-hidden="true"><img alt=""></div>`;
 add('work/index.html', layout({
   page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
   desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
   body: `<div class="page">
-${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS. Three featured, then the full index.`)}
-${workGrid()}
+${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS, strongest first.`)}
+${workList()}
 </div>`
 }));
 
@@ -252,10 +252,12 @@ ${featured.map((p, i) => { let k = 0; const rv = h => `<div class="rv" style="--
 </div></section>` }).join('\n')}
 <p class="allwork"><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></p>
 </div>
-<section class="more">
+${posts.length ? `<section class="writing" aria-labelledby="wr-h">
+  <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">Notes on design, systems and shipping</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
+  <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}"><time class="mono" datetime="${esc(p.date)}">${esc(p.date)}</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
+</section>` : ''}
+<section class="more one">
   <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>
-  ${posts[0] ? `<a href="${posts[0].url}" class="reveal"><span class="mono">Latest post · ${esc(posts[0].date)}</span><h3>${esc(posts[0].title)}</h3><p>${esc(posts[0].summary || '')}</p><span class="go">Read →</span></a>`
-      : `<a href="${url('blog')}" data-cmd="/blog" class="reveal"><span class="mono">Blog</span><h3>Notes on design, systems and shipping.</h3><p class="prompt-line">$ ls posts → 0 posts · first one coming soon</p><span class="go">/blog →</span></a>`}
 </section>`
 }));
 

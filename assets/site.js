@@ -250,6 +250,14 @@ if(matchMedia('(pointer:fine)').matches&&cur){
   });
 }
 
+/* ---------- work index: the hovered project's image follows the pointer ---------- */
+const peek=$('#peek');
+if(peek&&matchMedia('(hover:hover) and (pointer:fine)').matches){const pim=peek.querySelector('img');let kx=0,ky=0,px=0,py=0,run=0;
+  const step=()=>{kx+=(px-kx)*(still?1:.14);ky+=(py-ky)*(still?1:.14);peek.style.transform=`translate(${Math.min(kx+44,innerWidth-340)}px,${Math.max(8,ky-120)}px)`;run=peek.classList.contains('on')||Math.abs(px-kx)+Math.abs(py-ky)>.5?requestAnimationFrame(step):0};
+  addEventListener('mousemove',e=>{px=e.clientX;py=e.clientY;if(!run)run=requestAnimationFrame(step)},{passive:true});
+  document.addEventListener('mouseover',e=>{const a=e.target.closest('.rows a[data-img]');if(a){if(!peek.classList.contains('on')){kx=px;ky=py}if(pim.getAttribute('src')!==a.dataset.img)pim.src=a.dataset.img}peek.classList.toggle('on',!!a);if(!run)run=requestAnimationFrame(step)});
+  addEventListener('scroll',()=>peek.classList.remove('on'),{passive:true})}
+
 /* ---------- lightbox ---------- */
 const box=$('#box');let lbList=[],lbI=0,lbLast=null;
 function lbRender(){const it=lbList[lbI],m=box.querySelector('.st .md');

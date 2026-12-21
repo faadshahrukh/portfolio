@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>Faad Shahrukh · Blog</title><link>/blog/</link><description>Notes on product design, design systems and shipping.</description>
-
+<item><title>Designing dark-first for data-dense products</title><link>/blog/designing-dark-first/</link><guid>/blog/designing-dark-first/</guid><pubDate>Mon, 21 Dec 2026 00:00:00 GMT</pubDate><description>Why TradeMind and WeAreSMS started in dark mode, and what that changes about colour, hierarchy and charts.</description></item>
+<item><title>Two layers, one system: how Ethereal is organised</title><link>/blog/two-layer-design-system/</link><guid>/blog/two-layer-design-system/</guid><pubDate>Mon, 14 Dec 2026 00:00:00 GMT</pubDate><description>Ethereal splits raw values from meaning. A look at the primitives layer, the theme layer on top, and why the split pays off.</description></item>
+<item><title>Designing for right-to-left from the start</title><link>/blog/designing-for-rtl/</link><guid>/blog/designing-for-rtl/</guid><pubDate>Mon, 07 Dec 2026 00:00:00 GMT</pubDate><description>Lessons from building Namaa Markets in English and Arabic, where every layout had to work in both directions.</description></item>
 </channel></rss>
