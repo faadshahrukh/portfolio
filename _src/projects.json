@@ -684,50 +684,5 @@
    "bg": "#fafafa",
    "fill": false
   }
- },
- {
-  "key": "R1 Gradient",
-  "name": "R1 Gradient",
-  "slug": "r1-gradient",
-  "n": 12,
-  "featured": false,
-  "tags": [
-   "brand"
-  ],
-  "desc": "A branding and product-rendering concept for Pulse Agency, built on vibrant gradients and smooth colour transitions.",
-  "meta": "Branding 2024",
-  "ext": "https://faad.framer.ai/Works/r1-gradients",
-  "cat": "Branding",
-  "year": "2024",
-  "ctx": "Client: Pulse Agency",
-  "scope": "Brand design, product rendering",
-  "imgs": [
-   "img/p/r1-1.jpg",
-   "img/p/r1-2.jpg",
-   "img/p/r1-3.jpg"
-  ],
-  "crop": null,
-  "role": "",
-  "result": "",
-  "caseStudy": {
-   "lead": "A branding and product-rendering concept built on vibrant gradients.",
-   "client": "Pulse Agency",
-   "platform": "Brand & 3D rendering",
-   "overview": [
-    "A self-initiated concept piece exploring how vibrant colour and smooth transitions can carry a brand across packaging and product renders."
-   ],
-   "links": [
-    {
-     "l": "Original case study",
-     "h": "https://faad.framer.ai/Works/r1-gradients"
-    }
-   ]
-  },
-  "thumb": {
-   "src": "img/p/r1-1.jpg",
-   "alt": "Two R1 gradient aluminium cans",
-   "bg": "#a9a9a9",
-   "fill": false
-  }
  }
 ]
