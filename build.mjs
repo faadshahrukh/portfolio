@@ -241,14 +241,15 @@ add('index.html', layout({
   <p class="big">Four design systems, built to keep products consistent as they grow.</p>
 </div></section>
 <div id="work" aria-label="Featured work">
-${featured.map((p, i) => `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
-  <div class="txt"><p class="mono">Featured ${i + 1} / ${featured.length}</p>
-    <ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>
-    <p class="d">${esc(p.desc)}</p>
-    <div class="facts">${facts(p)}</div>
-    <a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a></div>
+<div class="fover" aria-hidden="true"><div class="stick"><div class="txt"><p class="mono">Featured <span class="cnt">1</span> / ${featured.length}</p><ul class="names">${featured.map((q, j) => `<li${j ? '' : ' class="on"'}>${esc(q.name)}</li>`).join('')}</ul><div class="det"></div></div></div></div>
+${featured.map((p, i) => { let k = 0; const rv = h => `<div class="rv" style="--k:${k++}">${h}</div>`; return `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
+  <div class="txt">${rv(`<p class="mono">Featured ${i + 1} / ${featured.length}</p>`)}
+    ${rv(`<ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>`)}
+    <div class="det">${rv(`<p class="d">${esc(p.desc)}</p>`)}
+    <div class="facts">${facts(p).split('</span>').filter(Boolean).map(f => `<span class="rv" style="--k:${k++}">${f}</span></span>`).join('')}</div>
+    ${rv(`<a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a>`)}</div></div>
   <a class="shot" href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt=""></a>
-</div></section>`).join('\n')}
+</div></section>` }).join('\n')}
 <p class="allwork"><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></p>
 </div>
 <section class="more">

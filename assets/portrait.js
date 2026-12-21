@@ -194,21 +194,28 @@ for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.point
 document.addEventListener('focusin',e=>{const i=feats.indexOf(e.target.closest('.feat'));if(i>=0&&!still&&e.target.matches(':focus-visible'))scrollTo({top:anchors[i+2][0]+innerHeight*.5,behavior:'instant'})});
 addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||0)-e.clientX,dy=(p.sy||0)-e.clientY,d=Math.hypot(dx,dy)||1;if(d<140){p.vx+=dx/d*(1-d/140)*16;p.vy+=dy/d*(1-d/140)*16}}},{passive:true});
 
+const fover=$('.fover'),fnames=fover?[...fover.querySelectorAll('.names li')]:[],fcnt=fover&&fover.querySelector('.cnt');let fact=0;
 function ui(y){
   const vh=innerHeight;
   const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
   if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
-  let solid=0;
+  let solid=0,act=0;
   feats.forEach((f,i)=>{
     const[a,b]=anchors[i+2],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');
     if(still)return;
     const inT=clamp((y-(a-vh*.25))/(vh*.3)),outT=clamp((b+vh*.3-y)/(vh*.3));
     const o=smooth(Math.min(inT,outT));
     const r=smooth(Math.min(clamp((y-a)/(vh*.32)),clamp((b+vh*.04-y)/(vh*.16))));
-    txt.style.opacity=o;img.style.opacity=r;
+    /* details rise from behind their masks once the section is in; they sink back as it leaves */
+    txt.classList.toggle('in',o>.5);img.style.opacity=r;
     f.querySelector('.stick').style.pointerEvents=o>.5?'':'none';
+    if(y>=a-vh*.5)act=i;
     solid=Math.max(solid,r);
   });
+  /* the project list stays where it is; only the highlight moves to the current project */
+  if(fover&&!still&&feats.length){const a=anchors[2][0],b=anchors[anchors.length-1][1];
+    fover.style.opacity=smooth(Math.min(clamp((y-(a-vh*.25))/(vh*.3)),clamp((b+vh*.3-y)/(vh*.3))));
+    if(act!==fact){fact=act;fnames.forEach((li,j)=>li.classList.toggle('on',j===act));fcnt.textContent=act+1}}
   return solid;
 }
 /* frame-rate watchdog: if a "full" device can't keep up while the digits move, drop to the lite tier once */
