@@ -223,7 +223,7 @@ add('work/index.html', layout({
   page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
   desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
   body: `<div class="page">
-${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, mobility, health and SaaS, strongest first.`)}
+${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, messaging, mobility, health and government, strongest first.`)}
 ${workList()}
 </div>`
 }));
@@ -231,7 +231,7 @@ ${workList()}
 /* Home */
 add('index.html', layout({
   page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
-  desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, mobility, health and SaaS.',
+  desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, telecom messaging, mobility, HealthTech and government.',
   head: '', scripts: `<script src="${BASE}assets/portrait.js?v=${V}" defer></script>\n`,
   body: `<canvas id="field" aria-hidden="true"></canvas>
 <section class="hero" id="top">
@@ -240,8 +240,8 @@ add('index.html', layout({
   <p class="mono">Senior Product Designer @ IRINFOSYS · Scroll</p>
 </section>
 <section class="say" id="say"><div class="stick">
-  <p class="big">7+ years designing complex SaaS and mobility products, across fintech, mobility, health and SaaS.</p>
-  <p class="big">Four design systems, built to keep products consistent as they grow.</p>
+  <p class="big">7+ years designing apps, web platforms and in-store tools across fintech, messaging, mobility, health and government.</p>
+  <p class="big">Tokenised design systems, built to keep products consistent as they grow.</p>
 </div></section>
 <div id="work" aria-label="Featured work">
 <div class="fover" aria-hidden="true"><div class="stick"><div class="txt"><p class="mono">Featured <span class="cnt">1</span> / ${featured.length}</p><ul class="names">${featured.map((q, j) => `<li${j ? '' : ' class="on"'}>${esc(q.name)}</li>`).join('')}</ul><div class="det"></div></div></div></div>
@@ -270,7 +270,7 @@ projects.forEach((p, i) => {
   let n = 0; const sec = (label, body) => `<section class="blk"><p class="mono lab"><b>${pad2(++n)}</b>${label}</p><div class="body">${body}</div></section>`;
   const items = arr => `<ul class="items">${arr.map((x, j) => `<li><i>${pad2(j + 1)}</i><div><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></li>`).join('')}</ul>`;
   const fig = (src, j) => `<figure class="fig" data-fig="${img(src)}" data-title="${esc(p.name)} · Fig. ${pad2(j + 1)}" data-view="Enlarge" tabindex="0" role="button" aria-label="Enlarge image ${j + 1}"><img src="${img(src)}" alt="${esc(p.name)}, image ${j + 1}" loading="${j ? 'lazy' : 'eager'}"><figcaption><span>Fig. ${pad2(j + 1)}</span><span>${esc(p.name)}</span></figcaption></figure>`;
-  const meta = [['Client', c.client || p.ctx.replace(/^Client:\s*/, '')], ['Year', p.year], ['Platform', c.platform || p.cat], ['Scope', p.scope], c.role ? ['Role', c.role] : null].filter(x => x && x[1] && x[1] !== '—');
+  const meta = [c.client || /^Client:/.test(p.ctx) ? ['Client', c.client || p.ctx.replace(/^Client:\s*/, '')] : ['Context', p.ctx], ['Year', p.year], ['Platform', c.platform || p.cat], ['Scope', p.scope], c.role ? ['Role', c.role] : null].filter(x => x && x[1] && x[1] !== '—');
   let body = `<article class="page case">
 <div class="cbar mono"><a href="${url('work')}" data-cmd="/work">← All work</a><span><b>${pad2(p.n)}</b> / ${pad2(N)} · ${esc(p.cat)}</span></div>
 <p class="prompt-line"><b>$</b> open /work/${esc(p.slug)}</p>
@@ -359,16 +359,16 @@ ${posts.length > 1 ? `<a class="next" href="${nx.url}" data-cmd="/blog/${nx.slug
 
 /* About */
 add('about/index.html', layout({
-  page: 'about', path: url('about'), title: 'About · Faad Shahrukh', desc: 'About Faad Shahrukh: product designer in Dhaka, 7+ years, 4 design systems, English and Arabic interfaces.',
+  page: 'about', path: url('about'), title: 'About · Faad Shahrukh', desc: 'About Faad Shahrukh: Senior Product Designer in Dhaka with 7+ years of experience, freelance since 2018 and in-house since 2022.',
   body: `<div class="page">
 ${head('whoami', 'Clean, user-first design, built to scale.', '')}
 <div class="ab">
-  <div class="s2 photo"><img src="${img('portrait.jpg')}" alt="Faad Shahrukh, black-and-white portrait"><div class="cap"><span>Product Designer · Dhaka</span><span>7+ years</span></div></div>
+  <div class="s2 photo"><img src="${img('portrait.jpg')}" alt="Faad Shahrukh, black-and-white portrait"><div class="cap"><span>Senior Product Designer · Dhaka</span><span>7+ years</span></div></div>
   <div class="s2 loc"><div class="hd"><span>Based in</span><span>23.81° N · 90.41° E</span></div><p class="clk" data-clock>--:--</p><div class="hd" style="margin:0"><span>Dhaka, Bangladesh</span><span>GMT+6</span></div></div>
-  <div class="s2"><p class="big">Since 2018 I've designed digital products for SaaS, mobility, fintech and healthcare. My approach is <em>clean, user-first design</em> backed by thoughtful research, precise interaction and scalable systems, so products feel intuitive from day one, whether it's a mobile app, an enterprise dashboard or an inclusive platform.</p></div>
+  <div class="s2"><p class="big">Since 2018, first freelance and in-house since 2022, I've owned UI/UX and end-to-end customer journeys for apps, web platforms and in-store tools across fintech, telecom messaging, mobility, HealthTech and government. My approach is <em>clean, user-first design</em>: I take products from discovery and MVP definition through launch and iteration, working closely with Product and IT teams, and build tokenised Figma design systems so they stay consistent as they grow.</p></div>
   <div class="s2"><div class="hd"><span>Experience</span><span>Company &amp; title</span></div>
     ${cfg.experience.map(x => `<div class="row"><span class="yr">${esc(x.when)}</span><span>${esc(x.co)}<b>${esc(x.title)}${x.tag ? `<em class="tg">${esc(x.tag)}</em>` : ''}</b></span></div>`).join('')}</div>
-  <div class="s4 now"><i></i>Now: Senior Product Designer at IRINFOSYS, shaping mobility, ERP and AI products from first sketch to shipped UI. <a href="${url('now')}" data-cmd="/now" style="color:var(--accent-text);margin-left:auto">/now →</a></div>
+  <div class="s4 now"><i></i>Now: Senior Product Designer at IRINFOSYS, leading product design and mentoring a small design team for IoT, AI and machine-learning products. <a href="${url('now')}" data-cmd="/now" style="color:var(--accent-text);margin-left:auto">/now →</a></div>
   ${cfg.stats.map(s => `<div class="stat"><b>${esc(s.n)}</b><span>${esc(s.l)}</span></div>`).join('')}
   <div class="s2"><div class="hd"><span>What I do</span><span>${pad2(cfg.skills.length)}</span></div><div class="chips">${cfg.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
   <div class="s2"><div class="hd"><span>Tools</span><span>${pad2(cfg.tools.length)}</span></div><div class="chips">${cfg.tools.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
@@ -401,7 +401,7 @@ add('resume/index.html', layout({
   page: 'resume', path: url('resume'), title: 'Resume · Faad Shahrukh', desc: 'Resume of Faad Shahrukh, Senior Product Designer.',
   body: `<div class="page cv">
 ${head('cat resume.md', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
-<div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a></div>
+<div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a><a class="btn ghost" href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">linkedin.com/in/faadshahrukh ↗</a></div>
 <section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
 <section><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
 ${R.strengths ? `<section><h2>Core strengths</h2><ul class="kp">${R.strengths.map(x => `<li><b>${esc(x.k)}</b>: ${esc(x.v)}</li>`).join('')}</ul></section>` : ''}

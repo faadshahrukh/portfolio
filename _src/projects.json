@@ -91,12 +91,12 @@
   "tags": [
    "product"
   ],
-  "desc": "End-to-end product design of a bulk SMS marketing platform for growth-stage businesses: a dark-first, data-dense interface covering the dashboard, two-way inbox, campaigns, analytics, CRM integration and workflow automation.",
+  "desc": "End-to-end product design of an SMS and WhatsApp campaign platform used by 100+ businesses, designed at Opedia Technologies: a data-dense interface with a light/dark design system, covering the dashboard, two-way inbox, campaigns, analytics, CRM integration and workflow automation.",
   "meta": "Product design 2025",
   "ext": "https://faad.framer.ai/Works/wearesms",
   "cat": "SaaS platform",
   "year": "2025",
-  "ctx": "Client: Edward",
+  "ctx": "Opedia Technologies · Client: Edward",
   "scope": "End-to-end product design",
   "imgs": [
    "img/p/wearesms-1.jpg",
@@ -108,11 +108,11 @@
   "role": "",
   "result": "",
   "caseStudy": {
-   "lead": "Real-time SMS performance, credit tracking and campaign management for growth-stage businesses.",
-   "client": "Edward",
+   "lead": "An SMS and WhatsApp campaign platform with real-time performance, credit tracking and campaign management, used by 100+ businesses.",
+   "client": "Edward (via Opedia Technologies)",
    "platform": "Web app (SaaS)",
    "overview": [
-    "WeAreSMS is a full-featured bulk SMS marketing platform. Teams manage 2,000+ contacts, build segmented campaigns and monitor delivery performance in real time, all from one interface.",
+    "WeAreSMS is a full-featured SMS and WhatsApp campaign platform used by 100+ businesses. Teams manage 2,000+ contacts, build segmented campaigns and monitor delivery performance in real time, all from one interface.",
     "The work covered end-to-end product design across every core module of the platform."
    ],
    "built": [
@@ -142,7 +142,7 @@
     }
    ],
    "approach": [
-    "A dark-first, data-dense interface that prioritises clarity and speed for people working in it all day."
+    "A data-dense interface built on a light/dark design system, designed dark-first for clarity and speed for people working in it all day."
    ],
    "links": [
     {
@@ -152,6 +152,12 @@
     {
      "l": "Original case study",
      "h": "https://faad.framer.ai/Works/wearesms"
+    }
+   ],
+   "outcome": [
+    {
+     "n": "100+",
+     "l": "businesses use the platform"
     }
    ]
   },
@@ -171,13 +177,13 @@
   "tags": [
    "mobile"
   ],
-  "desc": "An AI health guidance app for families. Covers onboarding, symptom chat, skin check, report analysis, health records, medicine reminders, doctor search and booking, and consultations, with profiles for every family member.",
+  "desc": "An AI health guidance app for families, with an admin dashboard (in development), built on a multi-mode token system. Covers onboarding, symptom chat, skin check, report analysis, health records, medicine reminders, doctor search and booking, and consultations, with profiles for every family member.",
   "meta": "Health app 2026",
   "ext": "",
   "cat": "Health app",
   "year": "2026",
-  "ctx": "IRINFOSYS",
-  "scope": "Mobile app, landing website",
+  "ctx": "Freelance",
+  "scope": "Mobile app, admin dashboard, landing website",
   "imgs": [
    "img/dokpro.jpg",
    "img/p/dokpro-2.jpg",
@@ -189,9 +195,10 @@
   "result": "",
   "caseStudy": {
    "lead": "AI health guidance for the whole family.",
-   "platform": "Mobile app + landing website",
+   "platform": "Mobile app + admin dashboard + landing website",
    "overview": [
-    "DokPro AI is a health guidance app for families: one place to ask about symptoms, understand reports, keep records and get to a doctor, with a profile for every family member."
+    "DokPro AI is a health guidance app for families: one place to ask about symptoms, understand reports, keep records and get to a doctor, with a profile for every family member.",
+    "The app and its admin dashboard are in development, built on a multi-mode token system."
    ],
    "built": [
     {
@@ -244,12 +251,12 @@
   "tags": [
    "product"
   ],
-  "desc": "The admin back office for Glafit's energy-sharing ecosystem: managing the e-bike and battery fleet, rentals and users, built on a shadcn-based style guide.",
+  "desc": "A live back-office dashboard for Glafit's e-bike and battery rental: contracts, charging stations and tracking, plus the rental, wallet and recharge journeys, built on a shadcn-based style guide.",
   "meta": "Energy-sharing platform 2026",
   "ext": "",
-  "cat": "Energy-sharing platform",
+  "cat": "E-bike & battery rental",
   "year": "2026",
-  "ctx": "IRINFOSYS",
+  "ctx": "Freelance",
   "scope": "Admin dashboard, style guide",
   "imgs": [
    "img/glafit.jpg",
@@ -262,12 +269,25 @@
   "role": "",
   "result": "",
   "caseStudy": {
-   "lead": "The admin back office for an energy-sharing ecosystem.",
+   "lead": "A live back-office dashboard for e-bike and battery rental.",
    "platform": "Web admin dashboard",
    "overview": [
-    "The Glafit admin panel runs the back office of an energy-sharing ecosystem: the e-bike and battery fleet, rentals and users."
+    "The Glafit dashboard runs the back office of an e-bike and battery rental service: contracts, charging stations, tracking, the fleet, rentals and users.",
+    "Alongside it, I designed the live rental, wallet and recharge journeys across the back office and the Glafit ES rider app."
    ],
    "built": [
+    {
+     "t": "Contracts",
+     "d": "Rental contracts and their status."
+    },
+    {
+     "t": "Charging stations",
+     "d": "Stations and battery charging across the network."
+    },
+    {
+     "t": "Tracking",
+     "d": "E-bikes and batteries tracked in real time."
+    },
     {
      "t": "Fleet management",
      "d": "E-bikes and batteries tracked across the network."
@@ -284,7 +304,8 @@
      "t": "Style guide",
      "d": "A shadcn-based style guide for consistent build."
     }
-   ]
+   ],
+   "client": "Glafit"
   },
   "thumb": {
    "src": "img/glafit.jpg",
@@ -552,13 +573,13 @@
   "tags": [
    "brand"
   ],
-  "desc": "A redesign of the IRINFOSYS company website, presenting energy, enterprise operations and intelligence as one connected system.",
+  "desc": "An end-to-end redesign of irinfosys.com that increased user engagement by 35%, presenting energy, enterprise operations and intelligence as one connected system, alongside a rebrand of the company identity.",
   "meta": "Web design 2026",
   "ext": "",
   "cat": "Company website",
   "year": "2026",
   "ctx": "IRINFOSYS",
-  "scope": "Website redesign",
+  "scope": "Website redesign, rebrand",
   "imgs": [
    "img/irsys.jpg",
    "img/p/irsys-2.jpg"
@@ -567,10 +588,17 @@
   "role": "",
   "result": "",
   "caseStudy": {
-   "lead": "A redesign of the IRINFOSYS company website.",
+   "lead": "An end-to-end redesign of the IRINFOSYS company website.",
    "platform": "Website",
    "overview": [
-    "The redesign presents energy, enterprise operations and intelligence as one connected system rather than separate technologies."
+    "The redesign presents energy, enterprise operations and intelligence as one connected system rather than separate technologies.",
+    "I also led the rebrand of the company identity, strengthening market recognition and positioning."
+   ],
+   "outcome": [
+    {
+     "n": "35%",
+     "l": "increase in user engagement"
+    }
    ]
   },
   "thumb": {
@@ -590,7 +618,7 @@
    "brand",
    "mobile"
   ],
-  "desc": "Branding for ChargeX: logo explorations, wordmarks and an app icon system.",
+  "desc": "An EV charging app with its brand and landing page: station discovery, scan & charge and payments, from logo explorations and wordmarks to an app icon system.",
   "meta": "Branding 2026",
   "ext": "",
   "cat": "Brand & product",
@@ -606,12 +634,24 @@
   "role": "",
   "result": "",
   "caseStudy": {
-   "lead": "Branding for an EV charging product.",
+   "lead": "An EV charging app, with its brand and landing page.",
    "platform": "Brand + landing + mobile app",
    "overview": [
-    "Brand work for ChargeX, from first logo explorations to an app icon system."
+    "ChargeX is an EV charging app: find a station, scan to charge and pay. The work covered the app, the landing page and the brand, from first logo explorations to an app icon system."
    ],
    "built": [
+    {
+     "t": "Station discovery",
+     "d": ""
+    },
+    {
+     "t": "Scan & charge",
+     "d": ""
+    },
+    {
+     "t": "Payments",
+     "d": ""
+    },
     {
      "t": "Logo explorations",
      "d": ""

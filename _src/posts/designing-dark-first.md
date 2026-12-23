@@ -10,7 +10,7 @@ coverCaption: TradeMind, an AI stock analysis app for SIMEC, designed dark-first
 
 Most teams treat dark mode as a finishing touch. Ship the light version, flip the colours, fix whatever looks broken, done. On two recent products I went the other way and started in the dark, and for this kind of work it made a real difference.
 
-Both were full of numbers. TradeMind is a stock analysis app for people who are new to investing. WeAreSMS is a bulk SMS marketing platform with a dashboard, a two-way inbox, campaigns and analytics. When a screen is that busy, the theme you start in shapes every decision after it.
+Both were full of numbers. TradeMind is a stock analysis app for people who are new to investing. WeAreSMS is an SMS and WhatsApp campaign platform with a dashboard, a two-way inbox, campaigns and analytics. When a screen is that busy, the theme you start in shapes every decision after it.
 
 ## Dark isn't light turned upside down
 
