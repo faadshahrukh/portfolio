@@ -148,7 +148,7 @@ ${body}
 </main>
 <footer class="foot">
   <p class="mono">Contact</p>
-  <button type="button" class="mail" data-note aria-haspopup="dialog">Drop a note.</button>
+  <button type="button" class="mail" data-note aria-haspopup="dialog">drop a note.</button>
   <p class="nsub">Or write to <a href="mailto:${cfg.email}">${cfg.email}</a></p>
   <nav aria-label="Elsewhere">
     <a href="${url('resume')}" data-cmd="/resume">Resume</a><a href="${url('now')}" data-cmd="/now">Now</a>
