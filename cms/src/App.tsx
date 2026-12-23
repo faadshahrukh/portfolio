@@ -17,7 +17,8 @@ import { GitHubRepo, LocalRepo, textToB64, type Repo, type GitHubAuth } from '@/
 import { fetchUsers, findUser, open as vaultOpen, seal, passwordProblem, USERS_PATH, type UsersFile } from '@/lib/vault'
 import { StoreProvider, useStore } from '@/lib/store'
 import { ProjectsEditor } from '@/editors/Projects'
-import { PlaygroundEditor, BlogEditor, NowEditor } from '@/editors/Content'
+import { PlaygroundEditor, NowEditor } from '@/editors/Content'
+import { BlogEditor } from '@/editors/Blog'
 import { ProfileEditor } from '@/editors/Profile'
 import { cn } from '@/lib/utils'
 

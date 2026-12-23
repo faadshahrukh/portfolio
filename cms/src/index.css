@@ -95,3 +95,14 @@
 .prose-cms pre { background: var(--muted); padding: 1em; border-radius: 8px; overflow-x: auto; }
 .prose-cms pre code { background: none; padding: 0; }
 .prose-cms img { max-width: 100%; border-radius: 8px; }
+
+.prose-cms figure { margin: 1.6em 0; }
+.prose-cms figure img { display: block; width: 100%; border: 1px solid var(--border); }
+.prose-cms figcaption { font-size: .8rem; color: var(--muted-foreground); margin-top: .5em; }
+.prose-cms hr { border: 0; height: 1px; background: var(--border); margin: 2em 0; }
+/* blog post preview: close to the site's post page */
+.prose-post { font-size: 16px; line-height: 1.75; }
+.prose-post h2, .prose-post h3 { font-family: Georgia, "Libre Baskerville", serif; font-weight: 400; font-size: 1.6rem; line-height: 1.25; margin-top: 1.8em; }
+.prose-post blockquote { border-left-color: var(--primary); color: var(--foreground); }
+.prose-post blockquote p { font-family: Georgia, "Libre Baskerville", serif; font-size: 1.3rem; line-height: 1.45; }
+.prose-post li::marker { color: var(--primary); }

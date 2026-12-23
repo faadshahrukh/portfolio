@@ -17,7 +17,7 @@ export function postToText(p: Post) {
 export function textToPost(slug: string, src: string): Post {
   const { meta, body } = parse(src)
   const { title = '', date = '', summary = '', draft = '', ...extra } = meta
-  return { slug, title, date, summary, draft: draft === 'true', body, extra }
+  return { slug, title, date, summary, draft: draft === 'true', body: body.replace(/^\n+/, ''), extra }
 }
 export function nowToText(n: Now) { return `---\nupdated: ${n.updated}\n---\n\n${n.body.replace(/^\n+/, '').replace(/\s*$/, '\n')}` }
 export function textToNow(src: string): Now { const { meta, body } = parse(src); return { updated: meta.updated || '', body } }
