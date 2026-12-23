@@ -333,6 +333,23 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(c
   const body=`${msg}\n\n— ${name}${from?' ('+from+')':''}`;flash('$ mail faadshahrukh@gmail.com','✓ opening your email app');
   setTimeout(()=>location.href=`mailto:faadshahrukh@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`,500)});
 
+/* ---------- Drop a note: a short enquiry form that hands off to email or WhatsApp ---------- */
+const note=$('#note'),nform=$('#noteForm');
+if(note&&nform){
+  const open=()=>{note.showModal();setTimeout(()=>nform.querySelector('[name=name]').focus(),60)};
+  document.addEventListener('click',e=>{if(e.target.closest('[data-note]')){e.preventDefault();open()}});
+  note.addEventListener('click',e=>{if(e.target===note||e.target.closest('[data-close]'))note.close()});
+  note.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();note.close()}});
+  const read=()=>{const d=new FormData(nform);return{topic:d.get('topic')||'',name:(d.get('name')||'').trim(),reach:(d.get('reach')||'').trim(),details:(d.get('details')||'').trim()}};
+  const ok=v=>{const good=v.name&&v.reach&&v.details;nform.querySelector('.nerr').hidden=!!good;if(!good)nform.querySelector(['[name=name]','[name=reach]','[name=details]'][[v.name,v.reach,v.details].findIndex(x=>!x)]).focus();return good};
+  const text=v=>`${v.details}\n\nTopic: ${v.topic}\nFrom: ${v.name}\nReach me at: ${v.reach}`;
+  nform.addEventListener('submit',e=>{e.preventDefault();const v=read();if(!ok(v))return;note.close();
+    location.href=`mailto:${SITE.email||'faadshahrukh@gmail.com'}?subject=${encodeURIComponent(v.topic+' · from '+v.name)}&body=${encodeURIComponent(text(v))}`});
+  nform.addEventListener('input',()=>{const v=read();if(v.name&&v.reach&&v.details)nform.querySelector('.nerr').hidden=true});
+  const wa=nform.querySelector('[data-wa]');
+  if(wa)wa.addEventListener('click',()=>{const v=read();if(!ok(v))return;note.close();window.open(`https://wa.me/${SITE.wa}?text=${encodeURIComponent('Hi Faad! '+text(v))}`,'_blank','noopener')});
+}
+
 /* ---------- 404: suggest the closest page ---------- */
 const nf=$('#nf');
 if(nf){const asked=short(location.pathname).replace(/^\//,'').replace(/\/$/,'')||'?';nf.querySelectorAll('.asked').forEach(e=>e.textContent=asked);
