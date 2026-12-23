@@ -8,12 +8,12 @@
   "tags": [
    "mobile"
   ],
-  "desc": "An AI-powered stock market analysis app for new-age investors, designed for SIMEC. It tackles data overload and finance screens that put off beginners, with AI-guided insights, clearer charts and a dark mode designed in from the start.",
+  "desc": "A concept for the second version of STOCKER, the stock analysis app I designed at SIMEC: an AI-powered market analysis app for new-age investors. It tackles data overload and finance screens that put off beginners, with AI-guided insights, clearer charts and a dark mode designed in from the start.",
   "meta": "Mobile app 2024",
   "ext": "https://faad.framer.ai/Works/trademind",
   "cat": "Mobile app",
   "year": "2024",
-  "ctx": "Client: SIMEC",
+  "ctx": "Client: SIMEC (concept)",
   "scope": "Branding, strategy, UX/UI",
   "imgs": [
    "img/p/trademind-1.jpg",
@@ -25,11 +25,11 @@
   "role": "",
   "result": "",
   "caseStudy": {
-   "lead": "An AI-powered stock market analysis app for new-age investors and traders.",
+   "lead": "A concept for STOCKER’s second version: an AI-powered stock market analysis app for new-age investors and traders.",
    "client": "SIMEC",
    "platform": "Mobile app",
    "overview": [
-    "TradeMind sets out to change how people interact with stock market data. It serves first-time and experienced investors alike, using AI to support trading and portfolio decisions.",
+    "TradeMind is a concept for the second version of STOCKER, the stock-trading app I designed at SIMEC. It sets out to change how people interact with stock market data, serving first-time and experienced investors alike and using AI to support trading and portfolio decisions.",
     "The product brings market insights, AI-based predictions and real-time data together in an interface designed dark-mode first."
    ],
    "challenge": [

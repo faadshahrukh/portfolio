@@ -71,6 +71,7 @@ const ICON = {
   sun: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
   arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  wa: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>',
   play: '<svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>',
 };
 const SOCIAL = [
@@ -79,6 +80,9 @@ const SOCIAL = [
 ];
 /* cache-busting: every asset link carries a hash of the sources, so a deploy is never mixed with cached files */
 const V = (await import('node:crypto')).createHash('md5').update(['assets/site.css', 'assets/pages.css', 'assets/site.js', 'assets/portrait.js', 'assets/howiwork.js', '_src/config.json', '_src/projects.json', '_src/playground.json'].map(f => fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f)) : '').join('|')).digest('hex').slice(0, 8);
+const WA = cfg.whatsapp ? `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent('Hi Faad, I saw your portfolio and wanted to get in touch.')}` : '';
+const WA_SHOW = cfg.whatsapp ? '+' + cfg.whatsapp.replace(/^(\d{3})(\d{4})(\d{3})(\d+)$/, '$1 $2 $3 $4') : '';
+const waBtn = (cls = 'btn ghost') => WA ? `<a class="${cls} wa" href="${WA}" target="_blank" rel="noopener">${ICON.wa}WhatsApp</a>` : '';
 const RESUME_PDF = BASE + 'assets/Faad_Shahrukh_Resume.pdf';
 
 function layout({ page, title, desc, path: p, body, og, head = '', scripts = '', bodyClass = '' }) {
@@ -147,10 +151,11 @@ ${body}
   <a class="mail" href="mailto:${cfg.email}">${cfg.email}</a>
   <nav aria-label="Elsewhere">
     <a href="${url('resume')}" data-cmd="/resume">Resume</a><a href="${url('now')}" data-cmd="/now">Now</a>
-    ${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}
+    ${WA ? `<a href="${WA}" target="_blank" rel="noopener">WhatsApp ↗</a>` : ''}${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}
     <a href="${BASE}rss.xml">RSS</a>
   </nav>
 </footer>
+${WA ? `<a class="wafab" href="${WA}" target="_blank" rel="noopener" aria-label="Chat with Faad on WhatsApp" title="WhatsApp ${WA_SHOW}">${ICON.wa}</a>` : ''}
 
 <div class="bar">
 <nav class="dock" aria-label="Sections">
@@ -373,7 +378,7 @@ ${head('whoami', 'Clean, user-first design, built to scale.', '')}
   <div class="s2"><div class="hd"><span>What I do</span><span>${pad2(cfg.skills.length)}</span></div><div class="chips">${cfg.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
   <div class="s2"><div class="hd"><span>Tools</span><span>${pad2(cfg.tools.length)}</span></div><div class="chips">${cfg.tools.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
   <div class="s4"><div class="hd"><span>Education</span><span>Institution &amp; program</span></div>${cfg.education.map(e => `<div class="row"><span class="yr">${esc(e.when)}</span><span>${esc(e.where)}<b>${esc(e.what)}</b></span></div>`).join('')}</div>
-  <div class="s4 soc">${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${l}</span><span>↗</span></a>`).join('')}<a href="${url('resume')}" data-cmd="/resume"><span>Resume</span><span>→</span></a></div>
+  <div class="s4 soc">${WA ? `<a href="${WA}" target="_blank" rel="noopener"><span>WhatsApp</span><span>↗</span></a>` : ''}${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${l}</span><span>↗</span></a>`).join('')}<a href="${url('resume')}" data-cmd="/resume"><span>Resume</span><span>→</span></a></div>
 </div>
 </div>`
 }));
@@ -391,7 +396,7 @@ ${head('mail faadshahrukh@gmail.com', 'Say hello.', 'Projects, roles or a quick 
   <label class="ta"><span>message:</span><textarea name="message" required aria-label="Message"></textarea></label>
   <div class="act"><button class="btn" type="submit">Send ↵</button><span class="mono">Opens your email app</span></div>
 </div></form>
-<div class="direct"><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${SOCIAL.slice(0, 1).map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}<a class="btn ghost" href="${url('resume')}" data-cmd="/resume">Resume</a></div>
+<div class="direct">${waBtn('btn')}<a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${SOCIAL.slice(0, 1).map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}<a class="btn ghost" href="${url('resume')}" data-cmd="/resume">Resume</a></div>
 </div>`
 }));
 
@@ -401,7 +406,7 @@ add('resume/index.html', layout({
   page: 'resume', path: url('resume'), title: 'Resume · Faad Shahrukh', desc: 'Resume of Faad Shahrukh, Senior Product Designer.',
   body: `<div class="page cv">
 ${head('cat resume.md', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
-<div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a><a class="btn ghost" href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">linkedin.com/in/faadshahrukh ↗</a></div>
+<div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${waBtn()}<a class="btn ghost" href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">linkedin.com/in/faadshahrukh ↗</a></div>
 <section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
 <section><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
 ${R.strengths ? `<section><h2>Core strengths</h2><ul class="kp">${R.strengths.map(x => `<li><b>${esc(x.k)}</b>: ${esc(x.v)}</li>`).join('')}</ul></section>` : ''}
