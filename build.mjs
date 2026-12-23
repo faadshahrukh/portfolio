@@ -365,22 +365,61 @@ ${posts.length > 1 ? `<a class="next" href="${nx.url}" data-cmd="/blog/${nx.slug
 /* About */
 add('about/index.html', layout({
   page: 'about', path: url('about'), title: 'About · Faad Shahrukh', desc: 'About Faad Shahrukh: Senior Product Designer in Dhaka with 7+ years of experience, freelance since 2018 and in-house since 2022.',
-  body: `<div class="page">
-${head('whoami', 'Clean, user-first design, built to scale.', '')}
-<div class="ab">
-  <div class="s2 photo"><img src="${img('portrait.jpg')}" alt="Faad Shahrukh, black-and-white portrait"><div class="cap"><span>Senior Product Designer · Dhaka</span><span>7+ years</span></div></div>
-  <div class="s2 loc"><div class="hd"><span>Based in</span><span>23.81° N · 90.41° E</span></div><p class="clk" data-clock>--:--</p><div class="hd" style="margin:0"><span>Dhaka, Bangladesh</span><span>GMT+6</span></div></div>
-  <div class="s2"><p class="big">Since 2018, first freelance and in-house since 2022, I've owned UI/UX and end-to-end customer journeys for apps, web platforms and in-store tools across fintech, telecom messaging, mobility, HealthTech and government. My approach is <em>clean, user-first design</em>: I take products from discovery and MVP definition through launch and iteration, working closely with Product and IT teams, and build tokenised Figma design systems so they stay consistent as they grow.</p></div>
-  <div class="s2"><div class="hd"><span>Experience</span><span>Company &amp; title</span></div>
-    ${cfg.experience.map(x => `<div class="row"><span class="yr">${esc(x.when)}</span><span>${esc(x.co)}<b>${esc(x.title)}${x.tag ? `<em class="tg">${esc(x.tag)}</em>` : ''}</b></span></div>`).join('')}</div>
-  <div class="s4 now"><i></i>Now: Senior Product Designer at IRINFOSYS, leading product design and mentoring a small design team for IoT, AI and machine-learning products. <a href="${url('now')}" data-cmd="/now" style="color:var(--accent-text);margin-left:auto">/now →</a></div>
-  ${cfg.stats.map(s => `<div class="stat"><b>${esc(s.n)}</b><span>${esc(s.l)}</span></div>`).join('')}
-  <div class="s2"><div class="hd"><span>What I do</span><span>${pad2(cfg.skills.length)}</span></div><div class="chips">${cfg.skills.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
-  <div class="s2"><div class="hd"><span>Tools</span><span>${pad2(cfg.tools.length)}</span></div><div class="chips">${cfg.tools.map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
-  <div class="s4"><div class="hd"><span>Education</span><span>Institution &amp; program</span></div>${cfg.education.map(e => `<div class="row"><span class="yr">${esc(e.when)}</span><span>${esc(e.where)}<b>${esc(e.what)}</b></span></div>`).join('')}</div>
-  <div class="s4 soc">${WA ? `<a href="${WA}" target="_blank" rel="noopener"><span>WhatsApp</span><span>↗</span></a>` : ''}${SOCIAL.map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener"><span>${l}</span><span>↗</span></a>`).join('')}<a href="${url('resume')}" data-cmd="/resume"><span>Resume</span><span>→</span></a></div>
-</div>
-</div>`
+  body: (() => { const R = cfg.resume || {}; const roles = R.roles || []; const cur = roles.filter(r => /present/i.test(r.when)).length;
+  return `<div class="page about">
+<section class="ahero">
+  <div class="aintro">
+    <p class="prompt-line"><b>$</b> whoami</p>
+    <h1>I design products that <em>cut friction</em> and scale.</h1>
+    <p class="lead">I'm Faad, a Senior Product Designer in Dhaka. Since 2018, first freelance and in-house since 2022, I've owned UI/UX and end-to-end customer journeys for apps, web platforms and in-store tools across fintech, telecom messaging, mobility, HealthTech and government.</p>
+    <p class="lead">I take products from discovery and MVP definition through launch and iteration, working closely with Product and IT teams, and build tokenised Figma design systems so they stay consistent as they grow.</p>
+    <div class="acta">${waBtn('btn')}<a class="btn ghost" href="mailto:${cfg.email}">Email me</a><a class="btn ghost" href="${url('resume')}" data-cmd="/resume">Resume ${ICON.arrow}</a></div>
+  </div>
+  <figure class="acard">
+    <div class="aimg"><img src="${img('portrait.jpg')}" alt="Faad Shahrukh, black-and-white portrait"></div>
+    <figcaption>
+      <div><b>Faad Shahrukh</b><span>Senior Product Designer</span></div>
+      <div class="aloc"><span class="mono">Dhaka, Bangladesh</span><span class="mono"><i class="live"></i><span data-clock>--:--</span> · GMT+6</span></div>
+    </figcaption>
+  </figure>
+</section>
+
+<div class="anow reveal"><i class="live"></i><p><b>Now</b> Senior Product Designer at IRINFOSYS, leading product design and mentoring a small design team for IoT, AI and machine-learning products, and taking on freelance work alongside.</p><a href="${url('now')}" data-cmd="/now">/now ${ICON.arrow}</a></div>
+
+<nav class="ajump scroll" aria-label="On this page"><a href="#experience">Experience</a><a href="#strengths">What I bring</a><a href="#skills">Skills &amp; tools</a><a href="#education">Education</a></nav>
+
+<section class="astats reveal" aria-label="At a glance">${cfg.stats.map(x => `<div><b>${esc(x.n)}</b><span>${esc(x.l)}</span></div>`).join('')}</section>
+
+<section class="asec" id="experience" aria-labelledby="xp-h">
+  <div class="aside"><p class="mono">Experience</p><h2 id="xp-h">Where I've worked</h2><p>${roles.length} roles${cur ? `, ${cur} current` : ''}. Open one for the details.</p></div>
+  <ol class="tl">${roles.map((r, i) => { const live = /present/i.test(r.when); const contract = /contract/i.test(r.title); return `<li class="reveal${live ? ' cur' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="dot" aria-hidden="true"></span><span class="when mono">${esc(r.when)}</span><span class="who"><b>${esc(r.title.replace(/\s*\(contract\)/i, ''))}</b><span>${esc(r.co)}</span></span><span class="tags">${live ? '<em class="tg on">Current</em>' : ''}${contract ? '<em class="tg">Contract</em>' : ''}</span><span class="chev" aria-hidden="true"></span></summary><ul>${(r.points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`; }).join('')}</ol>
+</section>
+
+<section class="asec" id="strengths" aria-labelledby="st-h">
+  <div class="aside"><p class="mono">What I bring</p><h2 id="st-h">Five things I'm good at</h2></div>
+  <div class="cards">${(R.strengths || []).map((x, i) => `<div class="card reveal"><span class="mono">${pad2(i + 1)}</span><h3>${esc(x.k)}</h3><p>${esc(x.v)}</p></div>`).join('')}</div>
+</section>
+
+<section class="asec" id="skills" aria-labelledby="sk-h">
+  <div class="aside"><p class="mono">Skills &amp; tools</p><h2 id="sk-h">How I work, and with what</h2></div>
+  <div class="sk">
+    <div class="reveal"><h3>Design expertise <span class="mono">${cfg.skills.length}</span></h3><div class="chips">${cfg.skills.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+    <div class="reveal"><h3>Tools <span class="mono">${cfg.tools.length}</span></h3><div class="chips">${cfg.tools.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>
+    ${R.languages ? `<div class="reveal"><h3>Languages</h3><div class="chips">${R.languages.map(x => `<span>${esc(x)}</span>`).join('')}</div></div>` : ''}
+  </div>
+</section>
+
+<section class="asec" id="education" aria-labelledby="ed-h">
+  <div class="aside"><p class="mono">Education</p><h2 id="ed-h">Learning, then and now</h2></div>
+  <div class="edu">${cfg.education.map(x => `<div class="card reveal"><span class="mono">${esc(x.when)}</span><h3>${esc(x.where)}</h3><p>${esc(x.what)}</p></div>`).join('')}
+    ${(R.achievements || []).length ? `<div class="card reveal ach"><span class="mono">Also</span><ul>${R.achievements.map(x => `<li>${esc(x.replace(/\.$/, ''))}</li>`).join('')}</ul></div>` : ''}</div>
+</section>
+
+<section class="acta-band reveal" aria-labelledby="cta-h">
+  <div><p class="mono">Get in touch</p><h2 id="cta-h">Have a product that needs untangling?</h2><p>Projects, roles or a quick question.</p></div>
+  <div class="acta">${waBtn('btn')}<a class="btn ghost" href="mailto:${cfg.email}">${esc(cfg.email)}</a>${SOCIAL.map(([l, u]) => `<a class="btn ghost" href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('')}</div>
+</section>
+</div>`; })()
 }));
 
 /* Contact */

@@ -258,6 +258,13 @@ if(peek&&matchMedia('(hover:hover) and (pointer:fine)').matches){const pim=peek.
   document.addEventListener('mouseover',e=>{const a=e.target.closest('.rows a[data-img]');if(a){if(!peek.classList.contains('on')){kx=px;ky=py}if(pim.getAttribute('src')!==a.dataset.img)pim.src=a.dataset.img}peek.classList.toggle('on',!!a);if(!run)run=requestAnimationFrame(step)});
   addEventListener('scroll',()=>peek.classList.remove('on'),{passive:true})}
 
+/* ---------- about: highlight the section you're reading in the jump links ---------- */
+const jump=$('.ajump');
+if(jump){const links=[...jump.querySelectorAll('a')],secs=links.map(a=>document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const spy=()=>{let k=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k))};
+  addEventListener('scroll',spy,{passive:true});spy();
+  jump.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const t=document.getElementById(a.hash.slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:still?'auto':'smooth'});history.replaceState(null,'',a.hash)})}
+
 /* ---------- lightbox ---------- */
 const box=$('#box');let lbList=[],lbI=0,lbLast=null;
 function lbRender(){const it=lbList[lbI],m=box.querySelector('.st .md');
