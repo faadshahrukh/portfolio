@@ -586,3 +586,11 @@
 @media (prefers-reduced-motion:reduce){.live{animation:none}}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:14px}
+
+/* featured: on wide screens one fixed stage holds the three images; the next is revealed by a wipe whose edge turns to binary */
+.fover .fstage{pointer-events:none}
+.fstage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;clip-path:inset(0 100% 0 0)}
+.fstage img:first-child{clip-path:none}
+.fstage .wipe{position:absolute;inset:0;width:100%;height:100%;z-index:9}
+.fstage .edge{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;z-index:10;background:var(--accent-text);box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent-text) 60%,transparent);opacity:0}
+@media (max-width:900px){.fstage{display:none}}

@@ -11,7 +11,8 @@ const lite=()=>document.documentElement.dataset.fx==='lite';
 const FEAT=SITE.featured;
 let LIGHT=true,INK='#32404f',ACC='#0044ff',INKRGB=[50,64,79],ACCRGB=[0,68,255];
 const hex=h=>{h=h.trim().replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
-function readTheme(){const cs=getComputedStyle(document.documentElement);const was=LIGHT;
+let BG='#f4f4f1';
+function readTheme(){const cs=getComputedStyle(document.documentElement);const was=LIGHT;BG=cs.getPropertyValue('--bg').trim()||BG;
   LIGHT=document.documentElement.dataset.theme!=='dark';INK=cs.getPropertyValue('--fg').trim()||INK;ACC=cs.getPropertyValue('--accent-text').trim()||ACC;
   INKRGB=hex(INK);ACCRGB=hex(ACC);if(was!==LIGHT||!CELLS.length){built=0;for(const k in atlas)delete atlas[k]}}
 let intro=window.__bootPending&&!calm?0:1;
@@ -172,15 +173,23 @@ function rest(y){
     const q=A.t[s.n],g=sprite(P[s.n].ch,INK,q.s*1.25);x.globalAlpha=Math.sin(s.t/40*Math.PI)*Math.min(1,q.a*1.4);x.drawImage(g.img,q.x-g.w/2,q.y-y-g.w/2,g.w,g.w)}
   x.globalAlpha=1;
 }
+let FA=[];
 function layout(){
   if(!photo.complete||!photo.naturalWidth)return;
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  const PS=portraitState();SCATTER=scatterState();states=[PS,SCATTER,...feats.map((_,i)=>imageState(i))];if(feats.length)states.push(outroState());layer=null;
+  WIPE=!!stage&&!still&&innerWidth>900&&feats.length>1;
+  const PS=portraitState();SCATTER=scatterState();
+  /* wide screens: digits build the first image, then the stage wipes between projects while the digits wait out of sight,
+     reappearing as the last image when it dissolves at the end. Narrow screens: digits fly from image to image. */
+  states=WIPE?[PS,SCATTER,imageState(0),imageState(feats.length-1)]:[PS,SCATTER,...feats.map((_,i)=>imageState(i))];
+  if(feats.length)states.push(outroState());layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
-  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05])];
+  FA=feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05]);
+  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...(WIPE?[[FA[0][0],FA[FA.length-1][0]],FA[FA.length-1]]:FA)];
+  if(WIPE)buildGrids();
   /* after the last project the digits burst across the whole screen and fade out */
   if(feats.length){const e=anchors[anchors.length-1][1]+vh*.95;anchors.push([e,e])}
   dirty=true;
@@ -198,26 +207,71 @@ for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.point
 document.addEventListener('focusin',e=>{const i=feats.indexOf(e.target.closest('.feat'));if(i>=0&&!still&&e.target.matches(':focus-visible'))scrollTo({top:anchors[i+2][0]+innerHeight*.5,behavior:'instant'})});
 addEventListener('pointerdown',e=>{energy=120;for(const p of P){const dx=(p.sx||0)-e.clientX,dy=(p.sy||0)-e.clientY,d=Math.hypot(dx,dy)||1;if(d<140){p.vx+=dx/d*(1-d/140)*16;p.vy+=dy/d*(1-d/140)*16}}},{passive:true});
 
-const fover=$('.fover'),fnames=fover?[...fover.querySelectorAll('.names li')]:[],fcnt=fover&&fover.querySelector('.cnt');let fact=0;
+const fover=$('.fover'),stage=fover&&fover.querySelector('.fstage'),sImgs=stage?[...stage.querySelectorAll('img')]:[],wc=stage&&stage.querySelector('.wipe'),wx=wc&&wc.getContext('2d'),edge=stage&&stage.querySelector('.edge');let WIPE=false,grids=[],wcs=0,wipeDrawn=false;
+const fnames=fover?[...fover.querySelectorAll('.names li')]:[],fcnt=fover&&fover.querySelector('.cnt');let fact=0;
+/* ---------- binary wipe between featured projects ---------- */
+function buildGrids(){
+  const r=stage.getBoundingClientRect();if(!r.width)return;
+  wc.width=Math.round(r.width*dpr);wc.height=Math.round(r.height*dpr);
+  wcs=lite()?11:8;const cols=Math.ceil(r.width/wcs),rows=Math.ceil(r.height/wcs);
+  grids=imgs.map(im=>{if(!im.complete||!im.naturalWidth)return null;
+    const o=document.createElement('canvas');o.width=cols;o.height=rows;const g=o.getContext('2d',{willReadFrequently:true});
+    const k=Math.max(cols/im.naturalWidth,rows/im.naturalHeight),sw=cols/k,sh=rows/k;
+    g.drawImage(im,(im.naturalWidth-sw)/2,(im.naturalHeight-sh)/2,sw,sh,0,0,cols,rows);
+    return{cols,rows,d:g.getImageData(0,0,cols,rows).data}});
+  wipeDrawn=true;
+}
+function wipeUI(y,vh){
+  const n=FA.length,S=smooth(Math.min(clamp((y-FA[0][0])/(vh*.32)),clamp((FA[n-1][1]+vh*.04-y)/(vh*.16))));
+  stage.style.opacity=S;
+  let band=-1,bp=0;
+  for(let j=1;j<n;j++){const s=FA[j-1][1],e=FA[j][0],p=smooth(clamp((y-s)/(e-s||1)));
+    sImgs[j].style.clipPath=p>=1?'none':`inset(0 ${((1-p)*100).toFixed(2)}% 0 0)`;
+    if(p>0&&p<1){band=j;bp=p}}
+  drawWipe(band,bp);
+  return S;
+}
+function drawWipe(j,p){
+  const W2=wc.width/dpr,H2=wc.height/dpr;
+  if(j<0||!grids[j]||!grids[j-1]){if(wipeDrawn){wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wc.width,wc.height);wipeDrawn=false}edge.style.opacity=0;return}
+  wipeDrawn=true;
+  wx.setTransform(dpr,0,0,dpr,0,0);wx.clearRect(0,0,W2,H2);
+  const ex=p*W2,B=Math.min(110,W2*.16),G1=grids[j],G0=grids[j-1],cols=G1.cols,rows=G1.rows;
+  edge.style.opacity=Math.sin(p*Math.PI);edge.style.transform=`translateX(${ex.toFixed(1)}px)`;
+  wx.font=`700 ${wcs+1}px "Geist Mono",monospace`;wx.textAlign='center';wx.textBaseline='middle';
+  const c0=Math.max(0,Math.floor((ex-B)/wcs)),c1=Math.min(cols-1,Math.ceil((ex+B)/wcs)),t0=performance.now()/90|0;
+  const runs=new Map();
+  for(let c=c0;c<=c1;c++){const cx=(c+.5)*wcs,d=cx-ex,t=1-Math.abs(d)/B;if(t<=0)continue;
+    const G=d<0?G1:G0,keep=t*t;
+    for(let r=0;r<rows;r++){const h=((c*73856093)^(r*19349663)^t0)>>>0;if((h%1000)/1000>keep*1.15)continue;
+      const q=(r*cols+c)*4,col=(G.d[q]&224)<<16|(G.d[q+1]&224)<<8|(G.d[q+2]&224);
+      let a=runs.get(col);if(!a){a=[];runs.set(col,a)}a.push(cx,(r+.5)*wcs,Math.min(1,t*1.25),h&1)}}
+  /* behind the digits, the band is blanked to the page colour so it reads as data rather than image */
+  const gr=wx.createLinearGradient(ex-B,0,ex+B,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.5,BG);gr.addColorStop(1,'rgba(0,0,0,0)');
+  wx.globalAlpha=.85;wx.fillStyle=gr;wx.fillRect(ex-B,0,B*2,H2);
+  for(const[col,a]of runs){wx.fillStyle='#'+col.toString(16).padStart(6,'0');for(let k=0;k<a.length;k+=4){wx.globalAlpha=a[k+2];wx.fillText(a[k+3]?'1':'0',a[k],a[k+1])}}
+  wx.globalAlpha=1;
+}
 function ui(y){
   const vh=innerHeight;
   const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
   if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0,act=0;
   feats.forEach((f,i)=>{
-    const[a,b]=anchors[i+2],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');
+    const[a,b]=FA[i],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');
     if(still)return;
     const inT=clamp((y-(a-vh*.25))/(vh*.3)),outT=clamp((b+vh*.3-y)/(vh*.3));
     const o=smooth(Math.min(inT,outT));
     const r=smooth(Math.min(clamp((y-a)/(vh*.32)),clamp((b+vh*.04-y)/(vh*.16))));
     /* details rise from behind their masks once the section is in; they sink back as it leaves */
-    txt.classList.toggle('in',o>.5);img.style.opacity=r;
+    txt.classList.toggle('in',o>.5);img.style.opacity=WIPE?0:r;
     f.querySelector('.stick').style.pointerEvents=o>.5?'':'none';
     if(y>=a-vh*.5)act=i;
-    solid=Math.max(solid,r);
+    if(!WIPE)solid=Math.max(solid,r);
   });
+  if(WIPE&&!still)solid=wipeUI(y,vh);
   /* the project list stays where it is; only the highlight moves to the current project */
-  if(fover&&!still&&feats.length){const a=anchors[2][0],b=anchors[feats.length+1][1];
+  if(fover&&!still&&feats.length){const a=FA[0][0],b=FA[FA.length-1][1];
     fover.style.opacity=smooth(Math.min(clamp((y-(a-vh*.25))/(vh*.3)),clamp((b+vh*.3-y)/(vh*.3))));
     if(act!==fact){fact=act;fnames.forEach((li,j)=>li.classList.toggle('on',j===act));fcnt.textContent=act+1}}
   return solid;

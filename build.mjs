@@ -261,7 +261,7 @@ add('index.html', layout({
   <p class="big">Tokenised design systems, built to keep products consistent as they grow.</p>
 </div></section>
 <div id="work" aria-label="Featured work">
-<div class="fover" aria-hidden="true"><div class="stick"><div class="txt"><p class="mono">Featured <span class="cnt">1</span> / ${featured.length}</p><ul class="names">${featured.map((q, j) => `<li${j ? '' : ' class="on"'}>${esc(q.name)}</li>`).join('')}</ul><div class="det"></div></div></div></div>
+<div class="fover" aria-hidden="true"><div class="stick"><div class="txt"><p class="mono">Featured <span class="cnt">1</span> / ${featured.length}</p><ul class="names">${featured.map((q, j) => `<li${j ? '' : ' class="on"'}>${esc(q.name)}</li>`).join('')}</ul><div class="det"></div></div><div class="shot fstage">${featured.map((p, i) => `<img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt="" style="z-index:${i + 1}">`).join('')}<canvas class="wipe"></canvas><i class="edge"></i></div></div></div>
 ${featured.map((p, i) => { let k = 0; const rv = h => `<div class="rv" style="--k:${k++}">${h}</div>`; return `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
   <div class="txt">${rv(`<p class="mono">Featured ${i + 1} / ${featured.length}</p>`)}
     ${rv(`<ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>`)}
