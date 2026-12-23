@@ -365,7 +365,7 @@ ${posts.length > 1 ? `<a class="next" href="${nx.url}" data-cmd="/blog/${nx.slug
 /* About */
 add('about/index.html', layout({
   page: 'about', path: url('about'), title: 'About · Faad Shahrukh', desc: 'About Faad Shahrukh: Senior Product Designer in Dhaka with 7+ years of experience, freelance since 2018 and in-house since 2022.',
-  body: (() => { const R = cfg.resume || {}; const roles = R.roles || []; const cur = roles.filter(r => /present/i.test(r.when)).length;
+  body: (() => { const R = cfg.resume || {}; const roles = R.roles || []; const isFree = r => /freelance|self-employed/i.test(r.title + ' ' + r.co); const cur = roles.filter(r => /present/i.test(r.when) && !isFree(r)).length; const ong = roles.filter(r => /present/i.test(r.when) && isFree(r)).length;
   return `<div class="page about">
 <section class="ahero">
   <div class="aintro">
@@ -391,8 +391,8 @@ add('about/index.html', layout({
 <section class="astats reveal" aria-label="At a glance">${cfg.stats.map(x => `<div><b>${esc(x.n)}</b><span>${esc(x.l)}</span></div>`).join('')}</section>
 
 <section class="asec" id="experience" aria-labelledby="xp-h">
-  <div class="aside"><p class="mono">Experience</p><h2 id="xp-h">Where I've worked</h2><p>${roles.length} roles${cur ? `, ${cur} current` : ''}. Open one for the details.</p></div>
-  <ol class="tl">${roles.map((r, i) => { const live = /present/i.test(r.when); const contract = /contract/i.test(r.title); return `<li class="reveal${live ? ' cur' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="dot" aria-hidden="true"></span><span class="when mono">${esc(r.when)}</span><span class="who"><b>${esc(r.title.replace(/\s*\(contract\)/i, ''))}</b><span>${esc(r.co)}</span></span><span class="tags">${live ? '<em class="tg on">Current</em>' : ''}${contract ? '<em class="tg">Contract</em>' : ''}</span><span class="chev" aria-hidden="true"></span></summary><ul>${(r.points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`; }).join('')}</ol>
+  <div class="aside"><p class="mono">Experience</p><h2 id="xp-h">Where I've worked</h2><p>${roles.length} roles${cur ? `, ${cur} current` : ''}${ong ? `, ${ong} ongoing` : ''}. Open one for the details.</p></div>
+  <ol class="tl">${roles.map((r, i) => { const live = /present/i.test(r.when) && !isFree(r); const going = /present/i.test(r.when) && isFree(r); const contract = /contract/i.test(r.title); return `<li class="reveal${live ? ' cur' : going ? ' ong' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="dot" aria-hidden="true"></span><span class="when mono">${esc(r.when)}</span><span class="who"><b>${esc(r.title.replace(/\s*\(contract\)/i, ''))}</b><span>${esc(r.co)}</span></span><span class="tags">${live ? '<em class="tg on">Current</em>' : ''}${going ? '<em class="tg go">Ongoing</em>' : ''}${contract ? '<em class="tg">Contract</em>' : ''}</span><span class="chev" aria-hidden="true"></span></summary><ul>${(r.points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`; }).join('')}</ol>
 </section>
 
 <section class="asec" id="strengths" aria-labelledby="st-h">
