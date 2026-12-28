@@ -439,136 +439,10 @@
   }
  },
  {
-  "key": "IRCARE",
-  "name": "IRCARE",
-  "slug": "ircare",
-  "n": 7,
-  "featured": false,
-  "tags": [
-   "brand"
-  ],
-  "desc": "A recommended brand system for a medical procurement partner: strategy, logo, colour, typography, components and voice, built around the idea of calm, precise proof.",
-  "meta": "Brand system 2026",
-  "ext": "",
-  "cat": "Brand system",
-  "year": "2026",
-  "ctx": "IRINFOSYS",
-  "scope": "Strategy, logo, colour",
-  "imgs": [
-   "img/ircare.jpg",
-   "img/p/ircare-2.jpg",
-   "img/p/ircare-3.jpg",
-   "img/p/ircare-4.jpg"
-  ],
-  "crop": null,
-  "role": "",
-  "result": "",
-  "caseStudy": {
-   "lead": "A recommended brand system for a medical procurement partner.",
-   "platform": "Brand identity",
-   "overview": [
-    "A brand system for IRCARE built around one idea: calm, precise proof."
-   ],
-   "built": [
-    {
-     "t": "Strategy",
-     "d": ""
-    },
-    {
-     "t": "Logo",
-     "d": ""
-    },
-    {
-     "t": "Colour",
-     "d": ""
-    },
-    {
-     "t": "Typography",
-     "d": ""
-    },
-    {
-     "t": "Components",
-     "d": ""
-    },
-    {
-     "t": "Voice",
-     "d": ""
-    }
-   ]
-  },
-  "thumb": {
-   "src": "img/ircare.jpg",
-   "alt": "IRCARE recommended brand system cover",
-   "bg": "#07343a",
-   "fill": false
-  }
- },
- {
-  "key": "IR Construction",
-  "name": "IR Construction",
-  "slug": "ir-construction",
-  "n": 8,
-  "featured": false,
-  "tags": [
-   "brand"
-  ],
-  "desc": "Brand guidelines and design system for IR Construction: logo, colour, type and components under the line “Built right. Built to last.”",
-  "meta": "Brand guidelines 2026",
-  "ext": "",
-  "cat": "Brand & website",
-  "year": "2026",
-  "ctx": "IRINFOSYS",
-  "scope": "Brand guidelines, landing page",
-  "imgs": [
-   "img/ircon.jpg",
-   "img/p/ircon-2.jpg",
-   "img/p/ircon-3.jpg",
-   "img/p/ircon-4.jpg"
-  ],
-  "crop": null,
-  "role": "",
-  "result": "",
-  "caseStudy": {
-   "lead": "Brand guidelines and design system for IR Construction.",
-   "platform": "Brand + landing page",
-   "overview": [
-    "Brand guidelines and a design system for IR Construction, written under the line “Built right. Built to last.”"
-   ],
-   "built": [
-    {
-     "t": "Logo",
-     "d": ""
-    },
-    {
-     "t": "Colour",
-     "d": ""
-    },
-    {
-     "t": "Type",
-     "d": ""
-    },
-    {
-     "t": "Components",
-     "d": ""
-    },
-    {
-     "t": "Landing page",
-     "d": ""
-    }
-   ]
-  },
-  "thumb": {
-   "src": "img/ircon.jpg",
-   "alt": "IR Construction brand guidelines cover",
-   "bg": "#262626",
-   "fill": false
-  }
- },
- {
   "key": "IRINFOSYS",
   "name": "IRINFOSYS Website",
   "slug": "irinfosys-website",
-  "n": 9,
+  "n": 7,
   "featured": false,
   "tags": [
    "brand"
@@ -612,7 +486,7 @@
   "key": "ChargeX",
   "name": "ChargeX",
   "slug": "chargex",
-  "n": 10,
+  "n": 8,
   "featured": false,
   "tags": [
    "brand",
@@ -677,7 +551,7 @@
   "key": "Ethereal",
   "name": "Ethereal Design System",
   "slug": "ethereal-design-system",
-  "n": 11,
+  "n": 9,
   "featured": false,
   "tags": [
    "product"
