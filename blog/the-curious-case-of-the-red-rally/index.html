@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Curious Case of the Red Rally · Faad Shahrukh</title>
+<meta name="description" content="In New York a rising stock is green. In Shanghai it's red. The usual explanation is culture, but Hong Kong spoils it.">
+<link rel="canonical" href="/blog/the-curious-case-of-the-red-rally/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Curious Case of the Red Rally · Faad Shahrukh">
+<meta property="og:description" content="In New York a rising stock is green. In Shanghai it's red. The usual explanation is culture, but Hong Kong spoils it.">
+<meta property="og:url" content="/blog/the-curious-case-of-the-red-rally/">
+<meta property="og:image" content="/img/portrait.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#07090c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" title="Faad Shahrukh · Blog" href="/rss.xml">
+<script>
+(()=>{const r=document.documentElement;let m='system';try{m=localStorage.getItem('theme')||'system'}catch(e){}
+r.dataset.theme=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+/* device tiers: full (new devices), lite (low memory or few cores: a lighter portrait), off (browsers too old
+   for the scripts: a static page). Reduced motion ("calm") keeps the loader and portrait, with fades instead of motion. */
+let old=false;try{new Function('a','return a?.b??1')}catch(e){old=true}
+if(!('IntersectionObserver' in window)||!window.CSS||!CSS.supports('display','grid')||!window.requestAnimationFrame)old=true;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;if(calm)r.classList.add('calm');
+const still=old||/[?&]still/.test(location.search);if(still)r.classList.add('still');
+const mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||8;
+r.dataset.fx=old?'off':/[?&]lite/.test(location.search)||mem<=2||cpu<=2?'lite':'full';
+let nt='navigate';try{nt=(performance.getEntriesByType('navigation')[0]||{}).type||nt}catch(e){}
+let inside=false;try{const a=JSON.parse(sessionStorage.getItem('arrive')||'null');inside=!!a&&Date.now()-a.t<8000}catch(e){}
+if(inside&&nt!=='reload'&&nt!=='back_forward'&&!still)r.classList.add('arriving');
+/* the terminal runs on every fresh load and every reload; page changes inside the site and back/forward skip it */
+window.__bootPending=!still&&!/[?&]noboot/.test(location.search)&&(nt==='reload'||(nt!=='back_forward'&&!inside));if(!window.__bootPending)r.classList.add('noboot');
+/* safety net: if the scripts never start the loader, never leave a blank terminal over the page */
+if(window.__bootPending)setTimeout(()=>{if(!window.__bootStarted){r.classList.add('noboot');window.__bootPending=false}},6000)})();
+for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.viewTransition;if(v)for(const k of ['ready','finished','updateCallbackDone'])v[k]&&v[k].catch(()=>{})});
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/site.css?v=5689bc8a">
+<link rel="stylesheet" href="/assets/pages.css?v=5689bc8a">
+</head>
+<body data-page="post">
+<a class="skip" href="#main">Skip to content</a>
+<div id="boot" role="dialog" aria-modal="true" aria-label="Loading the portfolio"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
+<header class="top">
+  <a class="mono" href="/" data-cmd="/home">Faad Shahrukh</a>
+  <span class="mono">Dhaka <span data-clock></span></span>
+</header>
+<main id="main">
+<article class="page post">
+<div class="cbar mono"><a href="/blog/" data-cmd="/blog">← All posts</a><span>Curious Cases · No. 02 · 3 min read</span></div>
+<header class="phead"><p class="mono pmeta"><time datetime="2026-12-28">28 Dec 2026</time> · Faad Shahrukh</p><h1>The Curious Case of the Red Rally</h1><p class="lead">In New York a rising stock is green. In Shanghai it's red. The usual explanation is culture, but Hong Kong spoils it.</p></header>
+<figure class="cover"><img src="/img/blog/curious-red-rally.jpg" alt="Two identical rising stock cards, the New York one in green and the Shanghai one in red"><figcaption>Same company, same day, same gain. Illustrative figures.</figcaption></figure>
+<div class="body"><p>Open the emoji keyboard on your phone and find the chart going up. The line is almost certainly red.</p>
+<p>If you grew up with green for gains, that looks like a mistake. It isn't. It's a clue.</p>
+<h3>The case</h3>
+<p>In the US and much of the world, green means a price went up and red means it went down. In mainland China, Japan and Taiwan it's the other way round: red is a good day and green is a bad one. South Korea also uses red for up, but blue for down.</p>
+<p>Same data, opposite colours. A trader looking at the wrong screen could read a rally as a crash.</p>
+<h3>The evidence</h3>
+<p>The emoji is the most charming exhibit. The early versions came from Japanese phone carriers, who drew the rising line in red because that's how rising prices look in Japan. When emoji went global, the red line went with them. Microsoft tried a green one in 2016 and switched to red two years later.</p>
+<p>There's also evidence that these colours change behaviour, not just decoration. In US research on investors, showing losses in red instead of black made people less willing to take risks. The effect was muted in China, and it didn't appear in people who are colour blind.</p>
+<h3>The suspects</h3>
+<p><strong>Lucky red.</strong> This is the explanation you'll hear most. In Chinese culture red stands for luck and prosperity, so of course it marks a gain. In the West, red is for warnings and for debt, as in being &quot;in the red&quot;.</p>
+<p><strong>Old trading floors.</strong> Other stories point to Japanese order slips, or to rice merchants in Osaka in the 1600s. They're repeated a lot online, but I couldn't find solid proof for any of them.</p>
+<p><strong>Hong Kong.</strong> This is the witness that spoils the easy answer. Red is lucky in Hong Kong too, yet its stock market uses green for up and red for down.</p>
+<p>If culture decided the colour, Hong Kong should match Shanghai. It doesn't.</p>
+<h3>The verdict: myth</h3>
+<p>The myth is that red and green carry a fixed meaning, whether that meaning is danger or luck. Culture probably nudged each market in a direction, but what people actually read is the local convention. They learned it from the screens around them.</p>
+<blockquote><p>Colour doesn't tell you what happened. It reminds you of what you were taught.</p></blockquote>
+<p>That matters if you design anything with money in it. When I designed TradeMind, a stock analysis concept that shows Dhaka market data, gainers were green and losers were red. For that audience it's the expected choice. Ship the same screen in Shanghai and every number would be telling the wrong story.</p>
+<h3>Case reopened</h3>
+<p>There's a second problem hiding here. Around 1 in 12 men have some form of colour blindness, and red and green are the classic pair to confuse. So even in one country, colour alone isn't enough.</p>
+<p>If I were designing a market screen from scratch today:</p>
+<ol><li><strong>Say it without colour first.</strong> An arrow, a plus or minus sign, then colour on top. The screen should survive being printed in black and white.</li><li><strong>Name colours by job.</strong> Call them &quot;gain&quot; and &quot;loss&quot; in the design system, never &quot;green&quot; and &quot;red&quot;. Switching markets then means changing two values, not every screen.</li><li><strong>Let people choose.</strong> Start with the convention of the user's market and put the switch where they can find it.</li></ol>
+<figure><img src="/img/blog/curious-red-rally-setting.jpg" alt="A market colours setting shown twice, once with green for gains and once with red for gains" loading="lazy"><figcaption>A small concept: one setting swaps the colours, while the arrows and signs stay put.</figcaption></figure>
+<p>Notice that you can read both versions correctly, even the one that feels wrong to you. That's the arrows and signs doing their job.</p>
+<hr>
+<p><strong>Sources:</strong> <a href="https://blog.emojipedia.org/why-does-the-chart-increasing-emoji-show-in-red/">Why the chart increasing emoji is red</a>, Emojipedia. <a href="https://www.benzinga.com/general/education/21/10/23258001/did-you-know-you-dont-want-to-be-in-the-green-if-youre-trading-in-china-japan-or-taiwan">Stock colours in China, Japan and Taiwan</a>, Benzinga. <a href="https://www.annakoh.com/blog/the-meaning-of-colors-in-the-stock-market">Stock market colours in Korea</a>, Myungja Anna Koh. <a href="https://behavioraleconomics.com/when-red-means-go">When red means go</a>, on Hong Kong and mainland China. <a href="https://www.smu.edu/cox/coxtoday-magazine/2020-12-09-visual-finance-101">Visual Finance 101</a>, SMU Cox. <a href="https://www.section508.gov/create/making-color-usage-accessible/">Making colour usage accessible</a>, Section508.gov.</p></div>
+<footer class="pfoot"><div class="by"><img src="/img/portrait.jpg" alt="" width="56" height="56"><div><b>Faad Shahrukh</b><span>Senior Product Designer at IRINFOSYS, Dhaka. Questions or thoughts? <a href="mailto:faadshahrukh@gmail.com">faadshahrukh@gmail.com</a></span></div></div>
+<a class="next" href="/blog/the-curious-case-of-the-tilted-cursor/" data-cmd="/blog/the-curious-case-of-the-tilted-cursor"><span class="mono">Next post</span><strong>The Curious Case of the Tilted Cursor →</strong></a></footer>
+</article>
+</main>
+<footer class="foot">
+  <p class="mono">Contact</p>
+  <button type="button" class="mail" data-note aria-haspopup="dialog">drop a note.</button>
+  <p class="nsub">Or write to <a href="mailto:faadshahrukh@gmail.com">faadshahrukh@gmail.com</a></p>
+  <nav aria-label="Elsewhere">
+    <a href="/resume/" data-cmd="/resume">Resume</a><a href="/now/" data-cmd="/now">Now</a>
+    <a href="https://wa.me/8801789377055?text=Hi%20Faad%2C%20I%20saw%20your%20portfolio%20and%20wanted%20to%20get%20in%20touch." target="_blank" rel="noopener">WhatsApp ↗</a><a href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">LinkedIn ↗</a><a href="http://behance.net/faadshahrukh" target="_blank" rel="noopener">Behance ↗</a><a href="https://dribbble.com/faadshahrukh" target="_blank" rel="noopener">Dribbble ↗</a><a href="https://www.instagram.com/theluciifer/" target="_blank" rel="noopener">Instagram ↗</a>
+    <a href="/rss.xml">RSS</a>
+  </nav>
+</footer>
+<dialog class="note" id="note" aria-labelledby="note-h">
+  <form method="dialog" class="nf" id="noteForm" novalidate>
+    <div class="nh"><div><p class="mono">Drop a note</p><h2 id="note-h">What can I help with?</h2></div><button type="button" class="nx" data-close aria-label="Close">✕</button></div>
+    <fieldset class="topics"><legend>It's about</legend><label><input type="radio" name="topic" value="A new project" checked><span>A new project</span></label><label><input type="radio" name="topic" value="Product design"><span>Product design</span></label><label><input type="radio" name="topic" value="Design system"><span>Design system</span></label><label><input type="radio" name="topic" value="Freelance or contract"><span>Freelance or contract</span></label><label><input type="radio" name="topic" value="Just saying hi"><span>Just saying hi</span></label></fieldset>
+    <div class="two"><label class="fld"><span>Your name</span><input name="name" autocomplete="name" required placeholder="Jane Doe"></label>
+    <label class="fld"><span>Email or WhatsApp</span><input name="reach" autocomplete="email" required placeholder="you@company.com"></label></div>
+    <label class="fld"><span>Short details</span><textarea name="details" rows="4" required maxlength="1200" placeholder="A line or two on the product, the problem and your timing."></textarea></label>
+    <p class="nerr" role="alert" hidden>Add your name, how to reach you and a few words of detail.</p>
+    <div class="nfoot"><span class="mono">Drop opens your email app with this filled in</span><div class="nb"><button type="button" class="btn ghost wa" data-wa><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg>WhatsApp</button><button class="btn" value="drop">Drop <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>
+  </form>
+</dialog>
+<a class="wafab" href="https://wa.me/8801789377055?text=Hi%20Faad%2C%20I%20saw%20your%20portfolio%20and%20wanted%20to%20get%20in%20touch." target="_blank" rel="noopener" aria-label="Chat with Faad on WhatsApp" title="WhatsApp +880 1789 377 055"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.12-1.47-.72-1.69-.8-.23-.09-.39-.13-.56.12-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28z"/></svg></a>
+
+<div class="bar">
+<nav class="dock" aria-label="Sections">
+  <a href="/" data-cmd="/home">Home</a><a href="/work/" data-cmd="/work">Work</a><a href="/process/" data-cmd="/process">Process</a><a href="/playground/" data-cmd="/playground">Playground</a><a href="/blog/" class="on" aria-current="page" data-cmd="/blog">Blog</a><a href="/about/" data-cmd="/about">About</a><a href="/contact/" class="cta" data-cmd="/contact">Contact</a>
+  <button type="button" class="tool" data-theme-toggle aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+  <button type="button" class="menu" id="menuBtn" aria-expanded="false" aria-controls="sheet"><span>Blog</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button type="button" class="burger" id="navBtn" aria-label="Close and show navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+<div class="composer glass">
+  <button type="button" id="askBtn" aria-controls="ask" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-5-6-5"/><path class="caret" d="M12 19h8"/></g></svg><span>Ask Faad</span><span class="k">⌘K</span></button>
+  <form id="form" inert><span class="ps" aria-hidden="true">&gt;</span><input id="q" aria-label="Ask Faad a question, or type a command starting with /" placeholder="Ask anything, or type /help" data-short="Ask, or type /help" autocomplete="off" spellcheck="false"><button aria-label="Send">↑</button></form>
+</div>
+</div>
+<nav id="sheet" aria-label="All pages">
+  <a href="/" data-cmd="/home"><span>Home</span></a><a href="/work/" data-cmd="/work"><span>Work</span></a><a href="/process/" data-cmd="/process"><span>Process</span></a><a href="/playground/" data-cmd="/playground"><span>Playground</span></a><a href="/blog/" class="on" aria-current="page" data-cmd="/blog"><span>Blog</span></a><a href="/about/" data-cmd="/about"><span>About</span></a><a href="/contact/" data-cmd="/contact"><span>Contact</span></a><a href="/resume/" data-cmd="/resume"><span>Resume</span></a><a href="/now/" data-cmd="/now"><span>Now</span></a>
+  <div class="row"><span class="mono">Dhaka <span data-clock></span></span><button type="button" data-theme-toggle>Theme</button></div>
+</nav>
+<aside id="ask" aria-label="Ask Faad and terminal" inert>
+  <header><span>Ask Faad</span><span><button type="button" id="reset" aria-label="Reset">↺</button><button type="button" id="close" aria-label="Close">✕</button></span></header>
+  <div class="thread" id="thread" aria-live="polite"><div class="inner" id="inner">
+    <p class="hello">Hey, ask away.</p>
+    <p class="hint">Plain text asks Faad. Start with / for commands: /help, /ls projects, /open trademind.</p>
+    <div class="sugs" id="sugs">
+      <button type="button">What does your design process look like?</button>
+      <button type="button">Tell me about TradeMind</button>
+      <button type="button" class="c" data-cmd="/ls projects">/ls projects</button>
+      <button type="button" class="c" data-cmd="/help">/help</button>
+    </div>
+  </div></div>
+</aside>
+<div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
+<div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
+<div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
+<div id="cur" aria-hidden="true"><i></i></div>
+<script src="/assets/data.js?v=5689bc8a"></script>
+<script src="/assets/site.js?v=5689bc8a"></script>
+</body>
+</html>
