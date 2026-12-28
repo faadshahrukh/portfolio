@@ -484,6 +484,10 @@ add('404.html', layout({
 }));
 
 /* ---------- write ---------- */
+/* remove pages left over from projects or posts that were deleted (e.g. in the CMS), so they don't stay online */
+const keep = new Set(pages.map(([rel]) => rel));
+for (const sec of ['work', 'blog']) { const d = path.join(DIR, sec); if (!fs.existsSync(d)) continue;
+  for (const e of fs.readdirSync(d, { withFileTypes: true })) if (e.isDirectory() && !keep.has(`${sec}/${e.name}/index.html`)) { fs.rmSync(path.join(d, e.name), { recursive: true, force: true }); console.log(`removed old page ${sec}/${e.name}/`); } }
 for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); }
 /* the 404 page shows the asked path in both "asked" spans */
 
