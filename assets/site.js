@@ -161,6 +161,8 @@ const pbar=(p,w=22)=>{const n=Math.round(p*w);return '['+'■'.repeat(n)+'·'.re
 const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/ms);fn(k);k<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
 async function go(url,label){
   const to=pathOf(url);if(going)return;
+  /* a link to a section of this page (e.g. Work on the home page) just scrolls there */
+  if(to===location.pathname&&url.includes('#')){const t=document.getElementById(url.split('#')[1]);if(t){openSheet(false);toggleChat(false);t.scrollIntoView({behavior:still?'auto':'smooth'});history.replaceState(null,'','#'+t.id);return}}
   if(to===location.pathname&&!url.includes('#')){flash(`$ open ${short(to)}`,'✓ already here');return}
   going=true;openSheet(false);toggleChat(false);prefetch(to);
   const steps=[{c:`open ${label?label.replace(/^\//,''):short(to)}`,o:''},...(SITE.routes[to]||[]).map(([c,o])=>({c,o}))];
@@ -232,7 +234,7 @@ let gPending=0;
 addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='g'){gPending=Date.now();return}
-  if(Date.now()-gPending<900){const m={h:'',w:'work',p:'process',y:'playground',b:'blog',a:'about',c:'contact',r:'resume',n:'now'}[e.key];gPending=0;
+  if(Date.now()-gPending<900){const m={h:'',w:'#work',p:'process',y:'playground',b:'blog',a:'about',c:'contact',r:'resume',n:'now'}[e.key];gPending=0;
     if(m!==undefined){e.preventDefault();go(m?SITE.url(m):B,m?'/'+m:'/')}}
   if(e.key==='/'&&!panel.classList.contains('open')){e.preventDefault();toggleChat(true);setTimeout(()=>{input.value='/';input.classList.add('cmd')},130)}
 });
@@ -356,7 +358,7 @@ if(note&&nform){
 /* ---------- 404: suggest the closest page ---------- */
 const nf=$('#nf');
 if(nf){const asked=short(location.pathname).replace(/^\//,'').replace(/\/$/,'')||'?';nf.querySelectorAll('.asked').forEach(e=>e.textContent=asked);
-  const n=nearest(asked.split('/').pop());nf.querySelector('.sug').innerHTML=n?`Did you mean <a href="${n.url}">${esc(n.label)}</a>?`:`Try <a href="${SITE.url('work')}">/work</a> or <a href="${B}">/home</a>.`}
+  const n=nearest(asked.split('/').pop());nf.querySelector('.sug').innerHTML=n?`Did you mean <a href="${n.url}">${esc(n.label)}</a>?`:`Try <a href="${SITE.url('#work')}">/work</a> or <a href="${B}">/home</a>.`}
 
 /* ---------- first-visit loader ----------
    Types the "run" at a readable pace, then waits for the visitor to start.

@@ -17,7 +17,7 @@ const play = JSON.parse(read('playground.json'));
 const cfg = JSON.parse(read('config.json'));
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const img = p => IMG + String(p).replace(/^img\//, '');
-const url = id => id ? `${BASE}${id}/` : BASE;
+const url = id => !id ? BASE : id.startsWith('#') ? BASE + id : `${BASE}${id}/`;
 const pad2 = n => String(n).padStart(2, '0');
 const N = projects.length;
 projects.forEach(p => { p.url = `${BASE}work/${p.slug}/`; });
@@ -62,7 +62,7 @@ const posts = (fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [])
 
 /* ---------- shared layout ---------- */
 const PAGES = [
-  ['home', 'Home', ''], ['work', 'Work', 'work'], ['process', 'Process', 'process'], ['playground', 'Playground', 'playground'],
+  ['home', 'Home', ''], ['work', 'Work', '#work'], ['process', 'Process', 'process'], ['playground', 'Playground', 'playground'],
   ['blog', 'Blog', 'blog'], ['about', 'About', 'about'], ['contact', 'Contact', 'contact'],
 ];
 const EXTRA = [['resume', 'Resume', 'resume'], ['now', 'Now', 'now']];
@@ -236,16 +236,11 @@ const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product
 const workList = () => `<div class="filt" data-filter="#rows" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${N} projects">${N} projects</span></div>
 <ul class="rows" id="rows">${projects.map((p, i) => { const im = img(p.thumb?.src || p.imgs[0]); return `<li data-tags="${p.tags.join(' ')}"><a href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-img="${im}"><img src="${im}" alt="" loading="lazy"><span class="mono no">${pad2(i + 1)}</span><span class="n">${esc(p.name)}</span><span class="mono cat">${esc(p.cat)}</span><span class="mono yr">${esc(p.year || '')}</span></a></li>`; }).join('\n')}</ul>
 <div id="peek" aria-hidden="true"><img alt=""></div>`;
-add('work/index.html', layout({
-  page: 'work', path: url('work'), title: 'Work · Faad Shahrukh',
-  desc: `${N} projects by Faad Shahrukh: mobile apps, SaaS platforms, dashboards, brand systems and websites.`,
-  body: `<div class="page">
-${head('ls projects --sort strongest', 'Work', `${N} projects across fintech, messaging, mobility, health and government, strongest first.`)}
-${workList()}
-</div>`
-}));
+
 
 /* Home */
+/* the Work page now lives on the home page; old /work/ links are sent there */
+add('work/index.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Work · Faad Shahrukh</title><meta name="robots" content="noindex"><link rel="canonical" href="${BASE}#work"><meta http-equiv="refresh" content="0; url=${BASE}#work"><script>location.replace(${JSON.stringify(BASE + '#work')})</script></head><body><a href="${BASE}#work">See the work</a></body></html>`);
 add('index.html', layout({
   page: 'home', bodyClass: 'home', path: BASE, title: 'Faad Shahrukh · Product Designer',
   desc: 'Faad Shahrukh designs products that cut friction and scale. Senior Product Designer at IRINFOSYS, Dhaka. 7+ years across fintech, telecom messaging, mobility, HealthTech and government.',
@@ -261,11 +256,11 @@ add('index.html', layout({
   <p class="big">Tokenised design systems, built to keep products consistent as they grow.</p>
 </div></section>
 <section class="hworks" id="work" aria-labelledby="hw-h">
-  <div class="wh"><div><p class="mono">Work</p><h2 id="hw-h">Selected projects, strongest first</h2></div><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></div>
+  <div class="wh"><div><p class="mono">Work</p><h2 id="hw-h">Selected projects, strongest first</h2></div><span class="mono">${N} projects</span></div>
   ${workList()}
 </section>
 ${posts.length ? `<section class="writing" aria-labelledby="wr-h">
-  <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">Notes on design, systems and shipping</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
+  <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">My thoughts, written down</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
   <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}">${p.cover ? `<span class="cv"><img src="${img(p.cover)}" alt="" loading="lazy"></span>` : ''}<time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
 </section>` : ''}
 <section class="more one">
@@ -281,7 +276,7 @@ projects.forEach((p, i) => {
   const fig = (src, j) => `<figure class="fig" data-fig="${img(src)}" data-title="${esc(p.name)} · Fig. ${pad2(j + 1)}" data-view="Enlarge" tabindex="0" role="button" aria-label="Enlarge image ${j + 1}"><img src="${img(src)}" alt="${esc(p.name)}, image ${j + 1}" loading="${j ? 'lazy' : 'eager'}"><figcaption><span>Fig. ${pad2(j + 1)}</span><span>${esc(p.name)}</span></figcaption></figure>`;
   const meta = [c.client || /^Client:/.test(p.ctx) ? ['Client', c.client || p.ctx.replace(/^Client:\s*/, '')] : ['Context', p.ctx], ['Year', p.year], ['Platform', c.platform || p.cat], ['Scope', p.scope], c.role ? ['Role', c.role] : null].filter(x => x && x[1] && x[1] !== '—');
   let body = `<article class="page case">
-<div class="cbar mono"><a href="${url('work')}" data-cmd="/work">← All work</a><span><b>${pad2(p.n)}</b> / ${pad2(N)} · ${esc(p.cat)}</span></div>
+<div class="cbar mono"><a href="${url('#work')}" data-cmd="/work">← All work</a><span><b>${pad2(p.n)}</b> / ${pad2(N)} · ${esc(p.cat)}</span></div>
 <p class="prompt-line"><b>$</b> open /work/${esc(p.slug)}</p>
 <h1>${esc(p.name)}</h1>
 <p class="lead">${esc(c.lead || p.desc)}</p>
@@ -347,9 +342,9 @@ ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tes
 
 /* Blog */
 add('blog/index.html', layout({
-  page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Notes on product design, design systems and shipping, by Faad Shahrukh.',
+  page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Faad Shahrukh’s thoughts on design, the products he builds and the small details he can’t stop noticing.',
   body: `<div class="page">
-${head('ls posts', 'Blog', 'Notes on product design, design systems and shipping.')}
+${head('ls posts', 'Blog', 'My thoughts on design, the products I build and the small details I can’t stop noticing.')}
 ${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>`
       : `<div class="empty term"><div class="tx"><span class="p">$</span> ls posts\n<span class="dim">0 posts · first one coming soon</span></div></div>`}
 </div>`
@@ -479,7 +474,7 @@ add('404.html', layout({
 <div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"><span class="p">$</span> open /<span class="asked"></span>
 <span class="dim">zsh: command not found: /<span class="asked"></span></span>
 <span class="sug"></span></div></div>
-<div class="direct"><a class="btn" href="${BASE}" data-cmd="/home">Go home</a><a class="btn ghost" href="${url('work')}" data-cmd="/work">See the work</a></div>
+<div class="direct"><a class="btn" href="${BASE}" data-cmd="/home">Go home</a><a class="btn ghost" href="${url('#work')}" data-cmd="/work">See the work</a></div>
 </div>`
 }));
 
@@ -496,7 +491,6 @@ for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(p
 const RS = cfg.resume;
 const routes = {
   [BASE]: [['portfolio --home', `portrait ready · ${featured.length} featured projects`]],
-  [url('work')]: [['ls projects --sort strongest', `${N} projects · ${featured.length} featured · ${N - featured.length} more`]],
   [url('playground')]: [['ls playground', `${play.length} items · stills and motion`]],
   [url('process')]: [['cat process.md', `${cfg.process.length} steps`], ['play --website --web-app --mobile-app', 'example projects ready']],
   [url('blog')]: [['ls posts', posts.length ? `${posts.length} post${posts.length > 1 ? 's' : ''}` : '0 posts · first one coming soon']],
@@ -517,14 +511,14 @@ const client = {
 };
 fs.writeFileSync(path.join(DIR, 'assets/data.js'), `/* generated by build.mjs: do not edit */
 window.SITE=${JSON.stringify(client)};
-SITE.url=id=>id?SITE.base+id+'/':SITE.base;
+SITE.url=id=>!id?SITE.base:id[0]==='#'?SITE.base+id:SITE.base+id+'/';
 SITE.fallback=t=>{const F=${JSON.stringify(cfg.fallback)};return /process|approach|how do you/i.test(t)?F.process:/trade/i.test(t)?F.trade:/work|open|hire|irinfosys|job/i.test(t)?F.work:F.def};
 `);
 
 /* sitemap, rss, robots */
 const abs = p => (SITEURL || '') + p;
-const allUrls = [BASE, ...[...PAGES.slice(1), ...EXTRA].map(([, , u]) => url(u)), ...projects.map(p => p.url), ...posts.map(p => p.url)];
+const allUrls = [BASE, ...[...PAGES.slice(1), ...EXTRA].filter(([, , u]) => !u.startsWith('#')).map(([, , u]) => url(u)), ...projects.map(p => p.url), ...posts.map(p => p.url)];
 fs.writeFileSync(path.join(DIR, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${allUrls.map(u => `  <url><loc>${esc(abs(u))}</loc></url>`).join('\n')}\n</urlset>\n`);
-fs.writeFileSync(path.join(DIR, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Faad Shahrukh · Blog</title><link>${esc(abs(url('blog')))}</link><description>Notes on product design, design systems and shipping.</description>\n${posts.map(p => `<item><title>${esc(p.title)}</title><link>${esc(abs(p.url))}</link><guid>${esc(abs(p.url))}</guid>${p.date ? `<pubDate>${new Date(p.date).toUTCString()}</pubDate>` : ''}<description>${esc(p.summary || '')}</description></item>`).join('\n')}\n</channel></rss>\n`);
+fs.writeFileSync(path.join(DIR, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Faad Shahrukh · Blog</title><link>${esc(abs(url('blog')))}</link><description>Faad Shahrukh’s thoughts on design, the products he builds and the small details he can’t stop noticing.</description>\n${posts.map(p => `<item><title>${esc(p.title)}</title><link>${esc(abs(p.url))}</link><guid>${esc(abs(p.url))}</guid>${p.date ? `<pubDate>${new Date(p.date).toUTCString()}</pubDate>` : ''}<description>${esc(p.summary || '')}</description></item>`).join('\n')}\n</channel></rss>\n`);
 fs.writeFileSync(path.join(DIR, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: ${BASE}admin/\n${SITEURL ? `Sitemap: ${SITEURL}${BASE}sitemap.xml\n` : ''}`);
 console.log(`built ${pages.length} pages · ${projects.length} case studies · ${posts.length} posts · base ${BASE}`);
