@@ -62,7 +62,7 @@ const posts = (fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [])
 
 /* ---------- shared layout ---------- */
 const PAGES = [
-  ['home', 'Home', ''], ['work', 'Work', '#work'], ['process', 'Process', 'process'], ['playground', 'Playground', 'playground'],
+  ['home', 'Home', ''], ['process', 'Process', 'process'], ['lab', 'Lab', 'lab'],
   ['blog', 'Blog', 'blog'], ['about', 'About', 'about'], ['contact', 'Contact', 'contact'],
 ];
 const EXTRA = [['resume', 'Resume', 'resume'], ['now', 'Now', 'now']];
@@ -300,14 +300,15 @@ ${p.imgs[0] ? fig(p.imgs[0], 0) : ''}`;
   add(`work/${p.slug}/index.html`, layout({ page: 'case', path: p.url, title: `${p.name} · Faad Shahrukh`, desc: c.lead || p.desc, og: img(p.imgs[0] || p.thumb?.src), body }));
 });
 
-/* Playground */
+/* Lab (formerly Playground) */
 const isMotion = it => it.k !== 'img';
-add('playground/index.html', layout({
-  page: 'playground', path: url('playground'), title: 'Playground · Faad Shahrukh',
+add('playground/index.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Lab · Faad Shahrukh</title><meta name="robots" content="noindex"><link rel="canonical" href="${url('lab')}"><meta http-equiv="refresh" content="0; url=${url('lab')}"><script>location.replace(${JSON.stringify(url('lab'))})</script></head><body><a href="${url('lab')}">The Lab has moved here</a></body></html>`);
+add('lab/index.html', layout({
+  page: 'lab', path: url('lab'), title: 'Lab · Faad Shahrukh',
   desc: 'UI studies, visual details and micro-interactions by Faad Shahrukh.',
   body: `<div class="page">
-${head('ls ./playground', 'Playground', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
-<div class="filt" data-filter="#pgal" role="group" aria-label="Filter playground">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
+${head('ls ./lab', 'Lab', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
+<div class="filt" data-filter="#pgal" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
 <div class="pgal bp" id="pgal">${play.map((it, j) => {
     const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
     const media = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
@@ -491,7 +492,7 @@ for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(p
 const RS = cfg.resume;
 const routes = {
   [BASE]: [['portfolio --home', `portrait ready · ${featured.length} featured projects`]],
-  [url('playground')]: [['ls playground', `${play.length} items · stills and motion`]],
+  [url('lab')]: [['ls lab', `${play.length} items · stills and motion`]],
   [url('process')]: [['cat process.md', `${cfg.process.length} steps`], ['play --website --web-app --mobile-app', 'example projects ready']],
   [url('blog')]: [['ls posts', posts.length ? `${posts.length} post${posts.length > 1 ? 's' : ''}` : '0 posts · first one coming soon']],
   [url('about')]: [['whoami', 'Senior Product Designer · Dhaka']],

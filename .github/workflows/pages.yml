@@ -33,7 +33,7 @@ jobs:
           if [ "$REPO" = "${GITHUB_REPOSITORY_OWNER}.github.io" ]; then B=/; else B=/$REPO/; fi
           node build.mjs --base=$B --img=${B}img/ --site=https://${GITHUB_REPOSITORY_OWNER}.github.io
           mkdir _site
-          cp -r index.html 404.html about blog contact now playground process resume work assets img robots.txt rss.xml sitemap.xml _site/
+          cp -r index.html 404.html about blog contact now lab playground process resume work assets img robots.txt rss.xml sitemap.xml _site/
           touch _site/.nojekyll
           echo "B=$B" >> "$GITHUB_ENV"
       - name: Build the CMS (served at /admin/)

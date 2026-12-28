@@ -70,7 +70,9 @@ const norm=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'');
 function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
 function resolve(arg){
   const a=norm(arg.replace(/^\/+|\/+$/g,'').replace(/^work\//,''));if(!a)return null;
-  const pg=PAGES.find(p=>norm(p.id)===a||norm(p.label)===a);if(pg)return{url:pg.url,label:'/'+pg.id};
+  if(/^(work|works|projects)$/.test(a))return{url:SITE.url('#work'),label:'/work'};
+  const al={playground:'lab'}[a]||a;
+  const pg=PAGES.find(p=>norm(p.id)===al||norm(p.label)===al);if(pg)return{url:pg.url,label:'/'+pg.id};
   const pr=P.find(p=>norm(p.slug)===a||norm(p.name)===a||norm(p.key)===a)||P.find(p=>norm(p.name).startsWith(a)||norm(p.key).startsWith(a));
   if(pr)return{url:pr.url,label:'/work/'+pr.slug};
   const po=SITE.posts.find(p=>norm(p.slug)===a);if(po)return{url:po.url,label:'/blog/'+po.slug};
@@ -234,7 +236,7 @@ let gPending=0;
 addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='g'){gPending=Date.now();return}
-  if(Date.now()-gPending<900){const m={h:'',w:'#work',p:'process',y:'playground',b:'blog',a:'about',c:'contact',r:'resume',n:'now'}[e.key];gPending=0;
+  if(Date.now()-gPending<900){const m={h:'',w:'#work',p:'process',y:'lab',l:'lab',b:'blog',a:'about',c:'contact',r:'resume',n:'now'}[e.key];gPending=0;
     if(m!==undefined){e.preventDefault();go(m?SITE.url(m):B,m?'/'+m:'/')}}
   if(e.key==='/'&&!panel.classList.contains('open')){e.preventDefault();toggleChat(true);setTimeout(()=>{input.value='/';input.classList.add('cmd')},130)}
 });
@@ -307,7 +309,7 @@ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastPt=[e.c
 addEventListener('scroll',()=>{if(lastPt&&!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;hoverAt()})},{passive:true});
 root.addEventListener('mouseleave',()=>{lastPt=null;setHover(null)});
 
-/* ---------- playground grid ---------- */
+/* ---------- lab grid ---------- */
 const pgal=$('#pgal');
 if(pgal){
   const vidIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.3});
@@ -408,7 +410,7 @@ async function boot(){
   [...shots.children].forEach((s,i)=>fast?s.classList.add('sharp'):setTimeout(()=>s.classList.add('sharp'),i*260));
   await pause(1300);
   await line(null,'portfolio.build --theme '+(root.dataset.theme)+' --accent #0044FF');await pause(450);
-  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ playground  ✓ blog  ✓ portrait</span>`);await pause(600);
+  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ lab  ✓ blog  ✓ portrait</span>`);await pause(600);
   if(done)return;
   /* wait for the visitor */
   ready=true;skipb.hidden=true;

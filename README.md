@@ -19,7 +19,7 @@ npm run build
 ```
 
 - `_src/projects.json`: the 12 projects and their case-study pages
-- `_src/playground.json`: Playground gallery items
+- `_src/playground.json`: Lab gallery items (the page at /lab/; the file keeps its old name)
 - `_src/config.json`: profile, experience, process, resume, Ask Faad answers
 - `_src/posts/*.md`: blog posts (front matter: `title`, `date`, `summary`; files starting with `_` or marked `draft: true` are skipped)
 - `_src/now.md` (optional): the Now page
@@ -35,7 +35,7 @@ With the dev server running: `python tests/check.py` (Playwright). It screenshot
 A content editor built with React, Tailwind and shadcn/ui lives in `cms/` and is deployed at **/admin/** (for example https://faadshahrukh.github.io/portfolio/admin/). It edits the same files the site is built from (`_src/projects.json`, `_src/playground.json`, `_src/config.json`, `_src/posts/*.md`, `_src/now.md`) and uploads images to `img/`. Publishing makes one commit to `main`, and the Pages workflow rebuilds the site.
 
 - **Sign in** with a username and password. First time (or to add a person or change a password): "Add or change a user" → paste a GitHub fine-grained token for this repository only (*Contents: Read and write*, *Actions: Read*) and choose a username and password. The token is encrypted in the browser with a key derived from the password (PBKDF2-SHA256, 600,000 rounds, AES-256-GCM) and only the encrypted copy is saved, in `cms/public/users.json`. The password is never stored. Because that file is public, use a strong password (the CMS asks for 12+ characters). When the token expires, set the user up again with a new one.
-- **Sections:** Projects (order, featured, filters, details, images, tile, case study), Playground (stills, MP4 loops, Vimeo), Blog (Markdown with preview, drafts), Now, Profile & resume (About numbers, experience, education, skills, resume, process steps, Ask Faad answers).
+- **Sections:** Projects (order, featured, filters, details, images, tile, case study), Lab (stills, MP4 loops, Vimeo), Blog (Markdown with preview, drafts), Now, Profile & resume (About numbers, experience, education, skills, resume, process steps, Ask Faad answers).
 - **Safety:** nothing goes live until you press Publish; Discard reverts everything unpublished; if a file was changed on GitHub since you opened the CMS, publishing stops instead of overwriting it.
 - **Local editing:** `cd cms && npm install && npm run dev`, then open http://localhost:5175/portfolio/admin/?local to edit your working copy on disk, and run `npm run build` in the repo root to see it.
 - The public site stays dependency-free; React and the rest are only in `cms/`.

@@ -163,7 +163,7 @@ function Setup({ users, onDone, onBack }: { users: UsersFile; onDone: (a: GitHub
 /* ---------- app shell ---------- */
 const NAV = [
   { id: 'projects', label: 'Projects', icon: Briefcase },
-  { id: 'playground', label: 'Playground', icon: Sparkles },
+  { id: 'playground', label: 'Lab', icon: Sparkles },
   { id: 'blog', label: 'Blog', icon: BookOpen },
   { id: 'now', label: 'Now', icon: FileClock },
   { id: 'profile', label: 'Profile & resume', icon: User },
@@ -256,7 +256,7 @@ function DeployBadge() {
   return <Badge variant="outline" className="gap-1"><CircleDashed className="animate-spin" />{deploy.status === 'in_progress' ? 'Deploying…' : 'Queued…'}</Badge>
 }
 
-const NAMES: Record<string, string> = { '_src/projects.json': 'Projects', '_src/playground.json': 'Playground', '_src/config.json': 'Profile & resume', '_src/now.md': 'Now page' }
+const NAMES: Record<string, string> = { '_src/projects.json': 'Projects', '_src/playground.json': 'Lab', '_src/config.json': 'Profile & resume', '_src/now.md': 'Now page' }
 const nice = (p: string) => NAMES[p] || (p.startsWith('_src/posts/') ? `Post: ${p.slice(11, -3)}` : p.startsWith('img/') ? `Image: ${p.slice(4)}` : p)
 
 function PublishDialog({ open, onOpenChange, site }: { open: boolean; onOpenChange: (o: boolean) => void; site: string }) {
