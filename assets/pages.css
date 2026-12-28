@@ -13,7 +13,7 @@
 .say{height:230vh}
 .say .stick{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:32px;text-align:center;padding:0 var(--pad)}
 .say p.big{font:400 clamp(25px,3.4vw,46px)/1.34 var(--sans);letter-spacing:-.015em;max-width:21em;text-wrap:balance}
-.say .w{opacity:.2;transition:opacity .25s linear}
+.say .w{opacity:0;transition:opacity .45s linear}
 .say .w.on{opacity:1}
 .feat{height:220vh}
 .feat .stick{position:sticky;top:0;height:100vh;height:100svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,64px);align-items:center;padding:56px var(--pad) 96px}
@@ -594,3 +594,9 @@
 .fstage .wipe{position:absolute;inset:0;width:100%;height:100%;z-index:9}
 .fstage .edge{position:absolute;top:0;bottom:0;left:0;width:2px;margin-left:-1px;z-index:10;background:var(--accent-text);box-shadow:0 0 18px 2px color-mix(in srgb,var(--accent-text) 60%,transparent);opacity:0}
 @media (max-width:900px){.fstage{display:none}}
+
+/* home: the work index sits right after the statement */
+.hworks{position:relative;max-width:1180px;margin:0 auto;padding:40px var(--pad) 0;scroll-margin-top:40px}
+.hworks .wh{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.hworks h2{font:400 clamp(28px,3.4vw,46px)/1.2 var(--serif);letter-spacing:-.015em;margin-top:10px}
+.hworks .rows{background:color-mix(in srgb,var(--bg) 86%,transparent)}

@@ -173,22 +173,23 @@ function rest(y){
     const q=A.t[s.n],g=sprite(P[s.n].ch,INK,q.s*1.25);x.globalAlpha=Math.sin(s.t/40*Math.PI)*Math.min(1,q.a*1.4);x.drawImage(g.img,q.x-g.w/2,q.y-y-g.w/2,g.w,g.w)}
   x.globalAlpha=1;
 }
-let FA=[];
+let FA=[],TX=[0,1];
 function layout(){
   if(!photo.complete||!photo.naturalWidth)return;
   readTheme();
   W=document.documentElement.clientWidth;H=cv.clientHeight;dpr=Math.min(2,devicePixelRatio||1);
   cv.width=W*dpr;cv.height=H*dpr;
-  WIPE=!!stage&&!still&&innerWidth>900&&feats.length>1;
+  WIPE=false;
   const PS=portraitState();SCATTER=scatterState();
-  /* wide screens: digits build the first image, then the stage wipes between projects while the digits wait out of sight,
-     reappearing as the last image when it dissolves at the end. Narrow screens: digits fly from image to image. */
-  states=WIPE?[PS,SCATTER,imageState(0),imageState(feats.length-1)]:[PS,SCATTER,...feats.map((_,i)=>imageState(i))];
+  /* home: the portrait scatters as the hero scrolls away, then the digits gather word by word into the statement */
+  states=feats.length?[PS,SCATTER,...feats.map((_,i)=>imageState(i))]:[PS,SCATTER,textState(PS)];
   if(feats.length)states.push(outroState());layer=null;
   const top=e=>e.getBoundingClientRect().top+scrollY,vh=innerHeight;
   /* each state holds between two scroll positions; digits travel in between */
   FA=feats.map(f=>[top(f)+vh*.05,top(f)+vh*1.05]);
-  anchors=[[0,vh*.08],[top(say),top(say)+say.offsetHeight-vh*1.15],...(WIPE?[[FA[0][0],FA[FA.length-1][0]],FA[FA.length-1]]:FA)];
+  const sT=top(say),sH=say.offsetHeight;
+  TX=[sT+vh*.02,sT+sH-vh*1.3];
+  anchors=feats.length?[[0,vh*.08],[sT,sT+sH-vh*1.15],...FA]:[[0,vh*.08],[vh*.62,TX[0]],[TX[1],sT+sH-vh*1.02]];
   if(WIPE)buildGrids();
   /* after the last project the digits burst across the whole screen and fade out */
   if(feats.length){const e=anchors[anchors.length-1][1]+vh*.95;anchors.push([e,e])}
@@ -254,8 +255,9 @@ function drawWipe(j,p){
 }
 function ui(y){
   const vh=innerHeight;
-  const prog=clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9));
-  if(!still)words.forEach((w,i)=>{const on=i<prog*words.length;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
+  /* each word shows once its digits have landed (they arrive in sentence order), then the digits fade out under it */
+  const f=clamp((y-TX[0])/(TX[1]-TX[0]||1)),nW=Math.max(1,words.length-1);
+  if(!still)words.forEach((w,i)=>{const on=feats.length?i<clamp((y-(anchors[1][0]-vh*.5))/(say.offsetHeight-vh*.9))*words.length:f>=.72*i/nW+.24;w.classList.toggle('on',on);wf[i]+=((on?1:0)-wf[i])*.16});
   let solid=0,act=0;
   feats.forEach((f,i)=>{
     const[a,b]=FA[i],txt=f.querySelector('.txt'),img=f.querySelector('.shot img');

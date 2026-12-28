@@ -260,18 +260,10 @@ add('index.html', layout({
   <p class="big">7+ years designing apps, web platforms and in-store tools across fintech, messaging, mobility, health and government.</p>
   <p class="big">Tokenised design systems, built to keep products consistent as they grow.</p>
 </div></section>
-<div id="work" aria-label="Featured work">
-<div class="fover" aria-hidden="true"><div class="stick"><div class="txt"><p class="mono">Featured <span class="cnt">1</span> / ${featured.length}</p><ul class="names">${featured.map((q, j) => `<li${j ? '' : ' class="on"'}>${esc(q.name)}</li>`).join('')}</ul><div class="det"></div></div><div class="shot fstage">${featured.map((p, i) => `<img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt="" style="z-index:${i + 1}">`).join('')}<canvas class="wipe"></canvas><i class="edge"></i></div></div></div>
-${featured.map((p, i) => { let k = 0; const rv = h => `<div class="rv" style="--k:${k++}">${h}</div>`; return `<section class="feat" aria-label="${esc(p.name)}"><div class="stick">
-  <div class="txt">${rv(`<p class="mono">Featured ${i + 1} / ${featured.length}</p>`)}
-    ${rv(`<ul class="names">${featured.map((q, j) => `<li class="${i === j ? 'on' : ''}"${i === j ? '' : ' aria-hidden="true"'}>${esc(q.name)}</li>`).join('')}</ul>`)}
-    <div class="det">${rv(`<p class="d">${esc(p.desc)}</p>`)}
-    <div class="facts">${facts(p).split('</span>').filter(Boolean).map(f => `<span class="rv" style="--k:${k++}">${f}</span></span>`).join('')}</div>
-    ${rv(`<a class="btn" href="${p.url}" data-cmd="/work/${p.slug}">Read case study ${ICON.arrow}</a>`)}</div></div>
-  <a class="shot" href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${img(HOME_IMG[p.key] || p.imgs[0])}" alt=""></a>
-</div></section>` }).join('\n')}
-<p class="allwork"><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></p>
-</div>
+<section class="hworks" id="work" aria-labelledby="hw-h">
+  <div class="wh"><div><p class="mono">Work</p><h2 id="hw-h">Selected projects, strongest first</h2></div><a class="btn ghost" href="${url('work')}" data-cmd="/work">All ${N} projects ${ICON.arrow}</a></div>
+  ${workList()}
+</section>
 ${posts.length ? `<section class="writing" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">Notes on design, systems and shipping</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
   <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}">${p.cover ? `<span class="cv"><img src="${img(p.cover)}" alt="" loading="lazy"></span>` : ''}<time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
