@@ -314,7 +314,7 @@ footer.foot .nsub a{color:var(--fg);text-decoration:underline;text-underline-off
 dialog.note{position:fixed;inset:0;margin:auto;height:max-content;font:16px/1.5 var(--sans);text-transform:none;letter-spacing:normal;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--fg);box-shadow:0 30px 90px rgba(0,0,0,.35)}
 dialog.note::backdrop{background:rgba(5,7,10,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 dialog.note[open]{animation:noteIn .45s var(--ease)}
-@keyframes noteIn{from{opacity:0;transform:translateY(16px) scale(.98)}}
+@keyframes noteIn{from{opacity:0}}
 .nf{display:grid;gap:18px;padding:clamp(20px,4vw,32px)}
 .nh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .nh h2{font:400 clamp(26px,3.6vw,36px)/1.15 var(--serif);margin-top:8px}

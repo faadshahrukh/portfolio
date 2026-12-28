@@ -336,7 +336,10 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(c
 /* ---------- Drop a note: a short enquiry form that hands off to email or WhatsApp ---------- */
 const note=$('#note'),nform=$('#noteForm');
 if(note&&nform){
-  const open=()=>{note.showModal();setTimeout(()=>nform.querySelector('[name=name]').focus(),60)};
+  /* the dialog sits in the browser's top layer, above everything else; the custom cursor moves inside it while it's open so it stays visible */
+  const cur=$('#cur');
+  const open=()=>{note.showModal();if(cur)note.appendChild(cur);setTimeout(()=>nform.querySelector('[name=name]').focus(),60)};
+  note.addEventListener('close',()=>{if(cur)document.body.appendChild(cur)});
   document.addEventListener('click',e=>{if(e.target.closest('[data-note]')){e.preventDefault();open()}});
   note.addEventListener('click',e=>{if(e.target===note||e.target.closest('[data-close]'))note.close()});
   note.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();note.close()}});
