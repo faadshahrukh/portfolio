@@ -18,7 +18,6 @@ import { slugify, today } from '@/lib/frontmatter'
 import { cn } from '@/lib/utils'
 
 /* ---------- Playground ---------- */
-const SIZES: Record<PlayItem['s'], string> = { s: 'Square', w: 'Wide', t: 'Tall', b: 'Big' }
 
 export function PlaygroundEditor() {
   const { content, set } = useStore()
@@ -55,14 +54,7 @@ export function PlaygroundEditor() {
               <TextField label="Where it lives" value={it.src || ''} onChange={v => upd(i, { src: v })} hint="A link (https://…, e.g. CodePen or itch.io embed) or a folder in the site, like lab/play/my-game/ with an index.html inside." />
               <ImageSlot label="Cover image" path={it.poster} folder="img/play" onChange={poster => upd(i, { poster })} />
             </>}
-            <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-              {it.k !== 'play' && <Field label="Tile size">{id => (
-                <Select value={it.s} onValueChange={v => upd(i, { s: v as PlayItem['s'] })}>
-                  <SelectTrigger id={id}><SelectValue /></SelectTrigger>
-                  <SelectContent>{Object.entries(SIZES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
-                </Select>
-              )}</Field>}
-              {it.k === 'play' && <span />}
+            <div className="flex justify-end">
               <div className="flex">
                 <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => set('play', xs => move(xs, i, -1))} aria-label="Move earlier"><ArrowUp /></Button>
                 <Button variant="ghost" size="icon" disabled={i === items.length - 1} onClick={() => set('play', xs => move(xs, i, 1))} aria-label="Move later"><ArrowDown /></Button>

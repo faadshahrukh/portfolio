@@ -380,11 +380,19 @@ const pgal=$('#pgal');
 if(pgal){
   const vidIO=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting&&!still)v.play().catch(()=>{});else v.pause()}),{threshold:.3});
   pgal.querySelectorAll('video').forEach(v=>vidIO.observe(v));
-  const items=[...pgal.querySelectorAll('.tile')];
-  function layoutPlay(){const W=pgal.clientWidth;if(!W)return;const c=W>=1000?4:W>=640?3:W>=420?2:1;pgal.style.setProperty('--cols',c);pgal.style.setProperty('--P',(W/c)+'px');
-    items.forEach(el=>{const s=el.dataset.size,cs=c>=2&&(s==='w'||s==='b')?2:1,rs=c>=2&&(s==='t'||s==='b')?2:1;el.style.gridColumn=`span ${cs}`;el.style.gridRow=`span ${rs}`;
-      if(c===1){pgal.style.gridAutoRows='auto';el.querySelector('.im').style.aspectRatio=s==='w'?'16/10':s==='t'?'4/5':'1/1'}else{pgal.style.gridAutoRows='';el.querySelector('.im').style.aspectRatio=''}})}
-  new ResizeObserver(layoutPlay).observe(pgal);
+  const items=[...pgal.querySelectorAll('.gi')];
+  /* justified rows: every row fills the width, every image keeps its own shape */
+  function layoutPlay(){const W=Math.floor(pgal.getBoundingClientRect().width)-1;if(W<1)return;const gap=parseFloat(getComputedStyle(pgal).columnGap)||22;
+    const vis=items.filter(x=>!x.hidden);
+    if(W<600){vis.forEach(el=>{el.style.width='100%';el.style.flexGrow=''});return}
+    const target=W>=1200?340:W>=900?300:240,rows=[[]];let sum=0;
+    vis.forEach(el=>{rows[rows.length-1].push(el);sum+=+el.dataset.ar;if(sum*target+gap*(rows[rows.length-1].length-1)>=W){rows.push([]);sum=0}});
+    if(!rows[rows.length-1].length)rows.pop();
+    /* a lone, short last image joins the row above instead of hanging on its own */
+    const L=rows[rows.length-1];if(rows.length>1&&L.length===1&&+L[0].dataset.ar*target<W*.6)rows[rows.length-2].push(rows.pop()[0]);
+    rows.forEach((r,i)=>{const S=r.reduce((t,el)=>t+ +el.dataset.ar,0),full=(W-gap*(r.length-1))/S,h=i===rows.length-1&&full>target*1.4?target:full;
+      r.forEach(el=>{el.style.width=Math.floor(+el.dataset.ar*h*100)/100+'px'})})}
+  new ResizeObserver(layoutPlay).observe(pgal);addEventListener('gridchange',layoutPlay);
   items.forEach(el=>{const open=()=>{const vis=items.filter(x=>!x.hidden);openLbx(vis.map(x=>JSON.parse(x.dataset.item)),vis.indexOf(el))};
     el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 }

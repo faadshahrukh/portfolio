@@ -319,6 +319,24 @@ ${p.imgs[0] ? `<div class="sreveal">${fig(p.imgs[0], 0)}</div>` : ''}`;
   add(`work/${p.slug}/index.html`, layout({ page: 'case', path: p.url, title: `${p.name} · Faad Shahrukh`, desc: c.lead || p.desc, og: img(p.imgs[0] || p.thumb?.src), body }));
 });
 
+/* image width/height ratio, read from the file header (JPEG, PNG, GIF, WebP) */
+function imgAR(p) {
+  try {
+    const b = fs.readFileSync(path.join(DIR, String(p || '').replace(/^\//, '')));
+    if (b[0] === 0x89 && b[1] === 0x50) return b.readUInt32BE(16) / b.readUInt32BE(20);
+    if (b[0] === 0x47 && b[1] === 0x49) return b.readUInt16LE(6) / b.readUInt16LE(8);
+    if (b.toString('ascii', 8, 12) === 'WEBP') { const t = b.toString('ascii', 12, 16);
+      if (t === 'VP8 ') return (b.readUInt16LE(26) & 0x3fff) / (b.readUInt16LE(28) & 0x3fff);
+      if (t === 'VP8L') { const n = b.readUInt32LE(21); return ((n & 0x3fff) + 1) / (((n >> 14) & 0x3fff) + 1); }
+      if (t === 'VP8X') return (b.readUIntLE(24, 3) + 1) / (b.readUIntLE(27, 3) + 1); }
+    if (b[0] === 0xff && b[1] === 0xd8) { let i = 2;
+      while (i < b.length) { if (b[i] !== 0xff) { i++; continue; } const m = b[i + 1], L = b.readUInt16BE(i + 2);
+        if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return b.readUInt16BE(i + 7) / b.readUInt16BE(i + 5);
+        i += 2 + L; } }
+  } catch {}
+  return 0;
+}
+
 /* Lab (formerly Playground) */
 const isMotion = it => it.k !== 'img';
 add('playground/index.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Lab · Faad Shahrukh</title><meta name="robots" content="noindex"><link rel="canonical" href="${url('lab')}"><meta http-equiv="refresh" content="0; url=${url('lab')}"><script>location.replace(${JSON.stringify(url('lab'))})</script></head><body><a href="${url('lab')}">The Lab has moved here</a></body></html>`);
@@ -340,13 +358,15 @@ ${plays.length ? `<section class="lsec" aria-labelledby="lp-h"><h2 class="lh" id
   <div class="ltxt"><h3>${esc(it.t)}</h3>${it.d ? `<p>${esc(it.d)}</p>` : ''}</div>
 </article>`).join('\n')}</div></section>` : ''}
 ${media.length ? `<section class="lsec" aria-labelledby="ls-h"><h2 class="lh" id="ls-h"><span class="mono">Look</span> UI studies &amp; motion</h2>
-<div class="pgal bp sreveal" id="pgal">${media.map((it, j) => {
+<div class="lgal" id="pgal">${media.map((it, j) => {
     const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
     const m = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
-    return `<div class="tile" role="button" tabindex="0" data-view="${isMotion(it) ? 'Play' : 'View'}" data-size="${it.s}" data-tags="${labTag(it)}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
-  <span class="lb"><span>${esc(it.t)}</span><span>${isMotion(it) ? 'Motion' : 'Still'} · ${pad2(j + 1)}</span></span>
-  <span class="im">${m}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
-</div>`;
+    const ar = imgAR(it.k === 'img' ? it.src : it.poster) || 1.6;
+    const [proj, what] = String(it.t).includes(' — ') ? it.t.split(' — ') : ['', it.t];
+    return `<figure class="gi sreveal" role="button" tabindex="0" style="--ar:${ar.toFixed(4)}" data-ar="${ar.toFixed(4)}" data-view="${isMotion(it) ? 'Play' : 'View'}" data-tags="${labTag(it)}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
+  <span class="gm">${m}${isMotion(it) ? `<span class="gplay">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
+  <figcaption><span>${proj ? `<b>${esc(proj)}</b>` : ''}${esc(what)}</span><span class="mono">${isMotion(it) ? 'Motion' : 'Still'}</span></figcaption>
+</figure>`;
   }).join('\n')}</div></section>` : ''}
 </div>
 <dialog class="player" id="player" aria-labelledby="pl-t">
