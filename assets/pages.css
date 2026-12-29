@@ -640,3 +640,9 @@
 .tw.ready:not(.open) .tmeta{max-height:0;padding-top:0;padding-bottom:12px;overflow:hidden}
 .tw.ready.open .tmeta{max-height:600px}
 @media (max-width:560px){.tbar .ttl{font-size:0}.tbar .ttl::after{content:"~/work";font-size:11px}}
+/* home: sections rise in one at a time; everything after the featured project waits until it has opened */
+.sreveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.sreveal.in{opacity:1;transform:none}
+.js-gate .afterfeat:not(.go){display:none}
+.still .sreveal,.calm .sreveal{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.sreveal{opacity:1;transform:none}}

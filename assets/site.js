@@ -36,6 +36,9 @@ clock();setInterval(clock,20000);
 /* ---------- reveal ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
 $$('.reveal').forEach(el=>io.observe(el));
+/* home sections fade up one at a time as they enter the screen */
+const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');sio.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -8% 0px'});
+$$('.sreveal').forEach(el=>sio.observe(el));
 
 /* ---------- bar: menu sheet, Ask/terminal input ---------- */
 const bar=$('.bar'),sheet=$('#sheet'),menuBtn=$('#menuBtn'),panel=$('#ask'),askBtn=$('#askBtn'),form=$('#form'),input=$('#q'),inner=$('#inner'),thread=$('#thread'),sugs=$('#sugs'),burger=$('#navBtn');
@@ -164,7 +167,7 @@ const tween=(ms,fn)=>new Promise(res=>{const t0=performance.now();const f=now=>{
 async function go(url,label){
   const to=pathOf(url);if(going)return;
   /* a link to a section of this page (e.g. Work on the home page) just scrolls there */
-  if(to===location.pathname&&url.includes('#')){const t=document.getElementById(url.split('#')[1]);if(t){openSheet(false);toggleChat(false);t.scrollIntoView({behavior:still?'auto':'smooth'});history.replaceState(null,'','#'+t.id);return}}
+  if(to===location.pathname&&url.includes('#')){const t=document.getElementById(url.split('#')[1]);if(t){t.closest('.afterfeat')?.classList.add('go');openSheet(false);toggleChat(false);t.scrollIntoView({behavior:still?'auto':'smooth'});history.replaceState(null,'','#'+t.id);return}}
   if(to===location.pathname&&!url.includes('#')){flash(`$ open ${short(to)}`,'✓ already here');return}
   going=true;openSheet(false);toggleChat(false);prefetch(to);
   const steps=[{c:`open ${label?label.replace(/^\//,''):short(to)}`,o:''},...(SITE.routes[to]||[]).map(([c,o])=>({c,o}))];
@@ -274,17 +277,23 @@ const tw=$('[data-tw]');
 if(tw){const ty=tw.querySelector('.ty'),lns=[...tw.querySelectorAll('.tout .ln')],meta=[...tw.querySelectorAll('.tmeta>*')],vals=[...tw.querySelectorAll('.ttags b')];let runId=0;
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   const typeIn=async(el,t,ms,id)=>{el.textContent='';for(let i=1;i<=t.length;i++){if(id!==runId)return;el.textContent=t.slice(0,i);await wait(ms)}};
-  const finish=()=>{ty.textContent=ty.dataset.t;vals.forEach(v=>v.textContent=v.dataset.t);tw.classList.add('open','done');lns.concat(meta).forEach(e=>e.classList.add('on'))};
+  const after=$('.afterfeat');
+  /* the rest of the home page appears only once the featured project has opened */
+  const release=()=>{if(after&&!after.classList.contains('go')){after.classList.add('go');requestAnimationFrame(()=>after.querySelectorAll('.sreveal').forEach(el=>{sio.unobserve(el);sio.observe(el)}))}};
+  const finish=()=>{release();ty.textContent=ty.dataset.t;vals.forEach(v=>v.textContent=v.dataset.t);tw.classList.add('open','done');lns.concat(meta).forEach(e=>e.classList.add('on'))};
   async function run(){const id=++runId;tw.classList.remove('open','done');lns.concat(meta).forEach(e=>e.classList.remove('on'));vals.forEach(v=>v.textContent='');
-    await wait(350);await typeIn(ty,ty.dataset.t,70,id);if(id!==runId)return;
-    for(const l of lns){await wait(380);if(id!==runId)return;l.classList.add('on')}
-    await wait(300);tw.classList.add('open');await wait(700);
-    for(const m of meta){if(id!==runId)return;m.classList.add('on');await wait(160)}
-    for(const v of vals){if(id!==runId)return;await typeIn(v,v.dataset.t,22,id)}
+    await wait(120);await typeIn(ty,ty.dataset.t,38,id);if(id!==runId)return;
+    for(const l of lns){await wait(190);if(id!==runId)return;l.classList.add('on')}
+    await wait(120);tw.classList.add('open');await wait(420);
+    for(const m of meta){if(id!==runId)return;m.classList.add('on');await wait(80)}
+    release();
+    for(const v of vals){if(id!==runId)return;await typeIn(v,v.dataset.t,10,id)}
     tw.classList.add('done')}
-  if(still||!('IntersectionObserver' in window))finish();
-  else{tw.classList.add('ready');ty.textContent='';
-    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run()}},{threshold:.35});io.observe(tw)}
+  /* arriving from a link to the work list (e.g. 'All work' on a case study): show everything at once */
+  const deep=location.hash&&after&&after.querySelector(location.hash);
+  if(still||deep||!('IntersectionObserver' in window)){finish();if(deep)requestAnimationFrame(()=>deep.scrollIntoView())}
+  else{tw.classList.add('ready');ty.textContent='';if($('.afterfeat'))root.classList.add('js-gate');
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run()}},{threshold:.2});io.observe(tw)}
   tw.querySelector('[data-rerun]').addEventListener('click',()=>{if(still)return;run()})}
 
 /* ---------- lightbox ---------- */
