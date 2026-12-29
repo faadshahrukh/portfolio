@@ -268,7 +268,7 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
   return `<section class="hfeat sreveal" id="featured" aria-labelledby="hf-h">
   <p class="mono">Featured project</p>
   <div class="tw" data-tw>
-    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><button type="button" class="mono rerun" data-rerun>↻ run again</button></div>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl"><span class="u">faad@portfolio: </span>~/work</span><button type="button" class="mono rerun" data-rerun>↻ run again</button></div>
     <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="ty" data-t="open ${esc(f.slug)}">open ${esc(f.slug)}</span><span class="cur"></span></p><p class="ln">→ found work/${esc(f.slug)} · ${esc(f.cat)} · ${esc(f.year || '')}</p><p class="ln">→ unfolding preview…</p></div>
     <a class="tshot" href="${f.url}" data-cmd="/work/${f.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${im}" alt=""></a>
     <div class="tmeta">
@@ -281,7 +281,7 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
 <div class="afterfeat"><section class="hworks sreveal" id="work" aria-labelledby="hw-h">
   <p class="mono">More work · ${rest.length} projects</p><h2 id="hw-h" class="sr">Other projects</h2>
   <div class="tw tw-ls" data-ls>
-    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><span class="mono lsn" aria-live="polite">${rest.length} items</span></div>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl"><span class="u">faad@portfolio: </span>~/work</span><span class="mono lsn" aria-live="polite">${rest.length} items</span></div>
     <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="lsc" data-t="ls --sort strongest">ls --sort strongest</span><span class="cur"></span></p></div>
     <div class="lsbody">${workList(rest, true)}</div>
   </div>
@@ -298,7 +298,7 @@ ${posts.length ? `<section class="writing sreveal" aria-labelledby="wr-h">
 /* Case studies */
 projects.forEach((p, i) => {
   const c = p.caseStudy || {}, next = projects[(i + 1) % N];
-  let n = 0; const sec = (label, body) => `<section class="blk"><p class="mono lab"><b>${pad2(++n)}</b>${label}</p><div class="body">${body}</div></section>`;
+  let n = 0; const sec = (label, body) => `<section class="blk sreveal"><p class="mono lab"><b>${pad2(++n)}</b>${label}</p><div class="body">${body}</div></section>`;
   const items = arr => `<ul class="items">${arr.map((x, j) => `<li><i>${pad2(j + 1)}</i><div><b>${esc(x.t)}</b>${x.d ? `<span>${esc(x.d)}</span>` : ''}</div></li>`).join('')}</ul>`;
   const fig = (src, j) => `<figure class="fig" data-fig="${img(src)}" data-title="${esc(p.name)} · Fig. ${pad2(j + 1)}" data-view="Enlarge" tabindex="0" role="button" aria-label="Enlarge image ${j + 1}"><img src="${img(src)}" alt="${esc(p.name)}, image ${j + 1}" loading="${j ? 'lazy' : 'eager'}"><figcaption><span>Fig. ${pad2(j + 1)}</span><span>${esc(p.name)}</span></figcaption></figure>`;
   const meta = [c.client || /^Client:/.test(p.ctx) ? ['Client', c.client || p.ctx.replace(/^Client:\s*/, '')] : ['Context', p.ctx], ['Year', p.year], ['Platform', c.platform || p.cat], ['Scope', p.scope], c.role ? ['Role', c.role] : null].filter(x => x && x[1] && x[1] !== '—');
@@ -308,7 +308,7 @@ projects.forEach((p, i) => {
 <h1>${esc(p.name)}</h1>
 <p class="lead">${esc(c.lead || p.desc)}</p>
 <div class="meta">${meta.map(([k, v]) => `<div><p class="mono">${k}</p><p>${esc(v)}</p></div>`).join('')}</div>
-${p.imgs[0] ? fig(p.imgs[0], 0) : ''}`;
+${p.imgs[0] ? `<div class="sreveal">${fig(p.imgs[0], 0)}</div>` : ''}`;
   body += sec('Overview', (c.overview || [p.desc]).map(x => `<p>${esc(x)}</p>`).join(''));
   if (c.role) body += sec('My role', `<p>${esc(c.role)}</p>`);
   if (c.challenge) body += sec('The challenge', items(c.challenge));
@@ -336,7 +336,7 @@ add('lab/index.html', layout({
   body: `<div class="page">
 ${head('ls ./lab', 'Lab', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
 <div class="filt" data-filter="#pgal" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
-<div class="pgal bp" id="pgal">${play.map((it, j) => {
+<div class="pgal bp sreveal" id="pgal">${play.map((it, j) => {
     const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
     const media = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
     return `<div class="tile" role="button" tabindex="0" data-view="${isMotion(it) ? 'Play' : 'View'}" data-size="${it.s}" data-tags="${isMotion(it) ? 'motion' : 'still'}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
@@ -355,7 +355,7 @@ add('process/index.html', layout({
   scripts: `<script src="${BASE}assets/howiwork.js?v=${V}" defer></script>\n`,
   body: `<div class="page">
 ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
-<section class="pp" id="how" data-mode="explore" aria-label="How I work, played on an example project">
+<section class="pp sreveal" id="how" data-mode="explore" aria-label="How I work, played on an example project">
   <div class="ctl"><div class="seg" role="group" aria-label="Type of product">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
   <button type="button" class="watch" aria-pressed="false">Watch</button></div>
   <ol class="rail">${cfg.process.map((p, i) => `<li><button type="button"><span>${pad2(i + 1)}</span>${esc(p.t)}</button></li>`).join('')}</ol>
@@ -363,7 +363,7 @@ ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tes
   <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
 </section>
 <h2 class="sub">The six steps</h2>
-<ol class="pipe">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
+<ol class="pipe sreveal">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
 <p class="note">Steps and wording from Faad's resume. Project-by-project process detail lives in each case study.</p>
 </div>`
 }));
@@ -373,7 +373,7 @@ add('blog/index.html', layout({
   page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Faad Shahrukh’s thoughts on design, the products he builds and the small details he can’t stop noticing.',
   body: `<div class="page">
 ${head('ls posts', 'Blog', 'My thoughts on design, the products I build and the small details I can’t stop noticing.')}
-${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>`
+${posts.length ? `<ul class="posts sreveal">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>`
       : `<div class="empty term"><div class="tx"><span class="p">$</span> ls posts\n<span class="dim">0 posts · first one coming soon</span></div></div>`}
 </div>`
 }));
@@ -419,7 +419,7 @@ add('about/index.html', layout({
 
 <section class="asec" id="experience" aria-labelledby="xp-h">
   <div class="aside"><p class="mono">Experience</p><h2 id="xp-h">Where I've worked</h2><p>${roles.length} roles${cur ? `, ${cur} current` : ''}${ong ? `, ${ong} ongoing` : ''}. Open one for the details.</p></div>
-  <ol class="tl">${roles.map((r, i) => { const live = /present/i.test(r.when) && !isFree(r); const going = /present/i.test(r.when) && isFree(r); const contract = /contract/i.test(r.title); return `<li class="reveal${live ? ' cur' : going ? ' ong' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="dot" aria-hidden="true"></span><span class="when mono">${esc(r.when)}</span><span class="who"><b>${esc(r.title.replace(/\s*\(contract\)/i, ''))}</b><span>${esc(r.co)}</span></span><span class="tags">${live ? '<em class="tg on">Current</em>' : ''}${going ? '<em class="tg go">Ongoing</em>' : ''}${contract ? '<em class="tg">Contract</em>' : ''}</span><span class="chev" aria-hidden="true"></span></summary><ul>${(r.points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`; }).join('')}</ol>
+  <ol class="tl">${roles.map((r, i) => { const live = /present/i.test(r.when) && !isFree(r); const going = /present/i.test(r.when) && isFree(r); const contract = /contract/i.test(r.title); return `<li class="reveal${live ? ' xcur' : going ? ' ong' : ''}"><details${i === 0 ? ' open' : ''}><summary><span class="dot" aria-hidden="true"></span><span class="when mono">${esc(r.when)}</span><span class="who"><b>${esc(r.title.replace(/\s*\(contract\)/i, ''))}</b><span>${esc(r.co)}</span></span><span class="tags">${live ? '<em class="tg on">Current</em>' : ''}${going ? '<em class="tg go">Ongoing</em>' : ''}${contract ? '<em class="tg">Contract</em>' : ''}</span><span class="chev" aria-hidden="true"></span></summary><ul>${(r.points || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></li>`; }).join('')}</ol>
 </section>
 
 <section class="asec" id="strengths" aria-labelledby="st-h">
@@ -454,7 +454,7 @@ add('contact/index.html', layout({
   page: 'contact', path: url('contact'), title: 'Contact · Faad Shahrukh', desc: 'Write to Faad Shahrukh about a project, a role or a collaboration.',
   body: `<div class="page">
 ${head('mail faadshahrukh@gmail.com', 'Say hello.', 'Projects, roles or a quick question. This opens an email in your own mail app, so nothing is stored here.')}
-<form class="compose term" id="compose"><div class="tb"><i></i><i></i><i></i><span>new message</span></div><div class="tx">
+<form class="compose term sreveal" id="compose"><div class="tb"><i></i><i></i><i></i><span>new message</span></div><div class="tx">
   <label><span>to:</span><input value="${cfg.email}" readonly aria-label="To"></label>
   <label><span>name:</span><input name="name" autocomplete="name" required aria-label="Your name"></label>
   <label><span>email:</span><input name="email" type="email" autocomplete="email" aria-label="Your email (optional)" placeholder="optional"></label>
@@ -473,8 +473,8 @@ add('resume/index.html', layout({
   body: `<div class="page cv">
 ${head('cat resume.md', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
 <div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${waBtn()}<a class="btn ghost" href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">linkedin.com/in/faadshahrukh ↗</a></div>
-<section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
-<section><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
+<section class="sreveal"><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
+<section class="sreveal"><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
 ${R.strengths ? `<section><h2>Core strengths</h2><ul class="kp">${R.strengths.map(x => `<li><b>${esc(x.k)}</b>: ${esc(x.v)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>Key projects</h2><ul class="kp">${R.projects.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.d)}${x.links ? ' ' + x.links.map(l => `<a href="${esc(l.h)}" target="_blank" rel="noopener">${esc(l.l)} ↗</a>`).join(' · ') : ''}</li>`).join('')}</ul></section>
 <section><h2>Process</h2><p>${cfg.process.map(s => s.t).join(' → ')}. <a href="${url('process')}" data-cmd="/process" style="color:var(--accent-text)">/process →</a></p></section>

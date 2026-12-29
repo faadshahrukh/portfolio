@@ -528,7 +528,7 @@
 .tl summary::-webkit-details-marker{display:none}
 .tl summary:focus-visible{outline:2px solid var(--accent-text);outline-offset:2px;border-radius:16px}
 .tl .dot{width:15px;height:15px;border-radius:99px;border:2px solid var(--line);background:var(--bg);margin-left:0;position:relative;left:0}
-.tl .cur .dot{border-color:var(--accent-text);background:var(--accent-text);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent-text) 20%,transparent)}
+.tl .xcur .dot{border-color:var(--accent-text);background:var(--accent-text);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent-text) 20%,transparent)}
 .tl summary{padding-left:0}
 .tl li{padding-left:0}
 .tl details{margin-left:28px}
@@ -616,7 +616,7 @@
 .tout{padding:18px 22px 4px;font-size:clamp(13px,1.2vw,15px);line-height:1.8;text-transform:none;letter-spacing:0}
 .tout b{color:var(--accent-text);font-weight:700}
 .tout .ln{color:var(--muted)}
-.cur{display:inline-block;width:.6em;height:1.1em;margin-left:2px;vertical-align:-.18em;background:var(--accent-text);animation:caret 1.05s steps(1) infinite}
+.tw .cur{display:inline-block;width:.6em;height:1.1em;margin-left:2px;vertical-align:-.18em;background:var(--accent-text);animation:caret 1.05s steps(1) infinite}
 .tshot{display:block;margin:14px 22px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
 .tshot img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform 1.2s var(--ease)}
 .tshot:hover img{transform:scale(1.02)}
@@ -639,7 +639,7 @@
 .tw.ready .tmeta{transition:max-height 1s var(--ease),padding .6s var(--ease)}
 .tw.ready:not(.open) .tmeta{max-height:0;padding-top:0;padding-bottom:12px;overflow:hidden}
 .tw.ready.open .tmeta{max-height:600px}
-@media (max-width:560px){.tbar .ttl{font-size:0}.tbar .ttl::after{content:"~/work";font-size:11px}}
+@media (max-width:560px){.tbar .ttl{text-align:left}.tbar .ttl .u{display:none}}
 /* home: sections rise in one at a time; everything after the featured project waits until it has opened */
 .sreveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .sreveal.in{opacity:1;transform:none}
@@ -697,3 +697,10 @@
   .wlist a.on{padding-left:0}.wlist a.on .t,.wlist a.on .no{color:inherit}
   .wlist li:first-child{display:none}
 }
+
+/* the few terminal boxes outside the home page (contact form, 404, empty states) share the home windows' chrome */
+.term{border-radius:18px;border-color:var(--line);background:var(--bg);box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
+.term .tb{height:44px;padding:0 16px;gap:7px;background:color-mix(in srgb,var(--fg) 4%,var(--bg));border-bottom:1px solid var(--line)}
+.term .tb i{width:11px;height:11px}
+.term .tb i:nth-child(1){background:#ff5f57}.term .tb i:nth-child(2){background:#febc2e}.term .tb i:nth-child(3){background:#28c840}
+.term .tb span{font:11px var(--mono);color:var(--muted)}
