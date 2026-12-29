@@ -18,6 +18,8 @@ export interface Repo {
   deploy(sha?: string): Promise<DeployState | null>
   /** URL an image path from the repo can be previewed at */
   preview(path: string): string
+  /** the signed-in GitHub token, for services that check it (the notes wall) */
+  token?: string
 }
 
 const dec = new TextDecoder()
@@ -42,6 +44,7 @@ export class GitHubRepo implements Repo {
   kind = 'github' as const
   label: string
   constructor(private a: GitHubAuth) { this.label = `${a.owner}/${a.repo}` }
+  get token() { return this.a.token }
 
   private async api(path: string, init: RequestInit = {}) {
     const r = await fetch(`https://api.github.com/repos/${this.a.owner}/${this.a.repo}${path}`, {

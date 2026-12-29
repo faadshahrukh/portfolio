@@ -411,7 +411,7 @@ if(cf)cf.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(c
   const body=`${msg}\n\n— ${name}${from?' ('+from+')':''}`;flash('$ mail faadshahrukh@gmail.com','✓ opening your email app');
   setTimeout(()=>location.href=`mailto:faadshahrukh@gmail.com?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`,500)});
 
-/* ---------- Drop a note: a short enquiry form that hands off to email or WhatsApp ---------- */
+/* ---------- Drop a mail: a short enquiry form that hands off to email or WhatsApp ---------- */
 const note=$('#note'),nform=$('#noteForm');
 if(note&&nform){
   /* the dialog sits in the browser's top layer, above everything else; the custom cursor moves inside it while it's open so it stays visible */

@@ -1,0 +1,16 @@
+# Notes wall API: a Cloudflare Worker with a D1 database.
+# Deployed by .github/workflows/notes-api.yml (see README "Notes wall").
+name = "portfolio-notes"
+main = "src/index.js"
+compatibility_date = "2025-06-01"
+
+[vars]
+# who may manage notes from the CMS: anyone whose GitHub token can push to this repo
+REPO = "faadshahrukh/portfolio"
+# sites allowed to call the API (comma separated). Add your own domain here when you move.
+ORIGINS = "https://faadshahrukh.github.io,http://localhost:5173,http://localhost:5174,http://localhost:5175"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-notes"
+database_id = "00000000-0000-0000-0000-000000000000"

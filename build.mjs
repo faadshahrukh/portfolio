@@ -67,7 +67,7 @@ const posts = (fs.existsSync(postsDir) ? fs.readdirSync(postsDir) : [])
 /* ---------- shared layout ---------- */
 const PAGES = [
   ['home', 'Home', ''], ['process', 'Process', 'process'], ['lab', 'Lab', 'lab'],
-  ['blog', 'Blog', 'blog'], ['about', 'About', 'about'], ['contact', 'Contact', 'contact'],
+  ['notes', 'Notes', 'notes'], ['blog', 'Blog', 'blog'], ['about', 'About', 'about'], ['contact', 'Contact', 'contact'],
 ];
 const EXTRA = [['resume', 'Resume', 'resume'], ['now', 'Now', 'now']];
 const ICON = {
@@ -155,7 +155,7 @@ ${body}
 </main>
 <footer class="foot">
   <p class="mono">Contact</p>
-  <button type="button" class="mail" data-note aria-haspopup="dialog">drop a note.</button>
+  <button type="button" class="mail" data-note aria-haspopup="dialog">drop a mail.</button>
   <p class="nsub">Or write to <a href="mailto:${cfg.email}">${cfg.email}</a></p>
   <nav aria-label="Elsewhere">
     <a href="${url('resume')}" data-cmd="/resume">Resume</a><a href="${url('now')}" data-cmd="/now">Now</a>
@@ -165,7 +165,7 @@ ${body}
 </footer>
 <dialog class="note" id="note" aria-labelledby="note-h">
   <form method="dialog" class="nf" id="noteForm" novalidate>
-    <div class="nh"><div><p class="mono">Drop a note</p><h2 id="note-h">What can I help with?</h2></div><button type="button" class="nx" data-close aria-label="Close">✕</button></div>
+    <div class="nh"><div><p class="mono">Drop a mail</p><h2 id="note-h">What can I help with?</h2></div><button type="button" class="nx" data-close aria-label="Close">✕</button></div>
     <fieldset class="topics"><legend>It's about</legend>${['A new project', 'Product design', 'Design system', 'Freelance or contract', 'Just saying hi'].map((t, i) => `<label><input type="radio" name="topic" value="${t}"${i ? '' : ' checked'}><span>${t}</span></label>`).join('')}</fieldset>
     <div class="two"><label class="fld"><span>Your name</span><input name="name" autocomplete="name" required placeholder="Jane Doe"></label>
     <label class="fld"><span>Email or WhatsApp</span><input name="reach" autocomplete="email" required placeholder="you@company.com"></label></div>
@@ -376,6 +376,43 @@ ${media.length ? `<section class="lsec" aria-labelledby="ls-h"><h2 class="lh" id
 </div>`
 }));
 
+/* Notes: a public wall of sticky notes (stored by the notes API in notes-api/, address in config.notesApi) */
+const NOTES_API = String(cfg.notesApi || '').replace(/\/+$/, '');
+add('notes/index.html', layout({
+  page: 'notes', path: url('notes'), title: 'Notes · Faad Shahrukh',
+  desc: 'A wall of sticky notes. Write or draw one and stick it anywhere.',
+  head: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&display=swap">\n',
+  scripts: `<script src="${BASE}assets/notes.js?v=${V}" defer></script>\n`,
+  body: `<div class="page notes">
+${head('ls ./notes', 'Notes', 'A wall for anyone who drops by. Write a line or draw something, then stick it wherever you like. You can take your own notes down later.')}
+<div class="ntool sreveal"><button type="button" class="btn" id="nAdd"${NOTES_API ? '' : ' disabled'}><span aria-hidden="true">+</span> Stick a note</button><span class="mono ncount" aria-live="polite"></span><span class="mono nhint">Drag the wall to look around</span></div>
+<div class="wallwrap sreveal" id="wallwrap" data-api="${esc(NOTES_API)}" tabindex="0" aria-label="The notes wall. Scroll or drag to look around.">
+  <div class="wall" id="wall" role="list"></div>
+  <p class="wmsg" id="wmsg">${NOTES_API ? 'Loading the wall…' : 'The wall opens soon.'}</p>
+</div>
+<div class="placebar" id="placebar" hidden role="region" aria-label="Place your note"><span>Drag your note where you want it</span><span class="perr" role="alert"></span><button type="button" class="btn ghost" id="pBack">Back</button><button type="button" class="btn" id="pStick">Stick it</button></div>
+<p class="ntoast" id="ntoast" role="status" aria-live="polite"></p>
+<dialog class="nwrite" id="nwrite" aria-labelledby="nw-h">
+  <form method="dialog" class="nwf" novalidate>
+    <div class="nh"><div><p class="mono">New note</p><h2 id="nw-h">Leave a note</h2></div><button type="button" class="nx" data-close aria-label="Close">✕</button></div>
+    <div class="nmode" role="group" aria-label="Kind of note"><button type="button" data-mode="text" aria-pressed="true">Write</button><button type="button" data-mode="draw" aria-pressed="false">Draw</button></div>
+    <div class="npad c-y" id="npad">
+      <textarea id="nText" maxlength="240" aria-label="Your note" placeholder="Say hi, leave a thought, recommend a book…"></textarea>
+      <canvas id="nCanvas" width="360" height="360" aria-label="Drawing pad. Draw with your mouse, finger or pen." hidden></canvas>
+      <span class="mono nlen" id="nLen">0 / 240</span>
+    </div>
+    <div class="nopts">
+      <div class="sw" role="group" aria-label="Paper colour">${[['y', 'Yellow'], ['b', 'Blue'], ['p', 'Pink'], ['g', 'Green']].map(([k, l], i) => `<button type="button" class="c-${k}" data-paper="${k}" aria-label="${l} paper" aria-pressed="${!i}"></button>`).join('')}</div>
+      <div class="ink" id="nInk" role="group" aria-label="Pen" hidden>${[['k', 'Ink'], ['a', 'Blue'], ['r', 'Red']].map(([k, l], i) => `<button type="button" class="i-${k}" data-ink="${k}" aria-label="${l} pen" aria-pressed="${!i}"></button>`).join('')}<span class="sep"></span>${[[3, 'Fine'], [6, 'Medium'], [11, 'Bold']].map(([w, l], i) => `<button type="button" class="pw" data-w="${w}" aria-label="${l} line" aria-pressed="${i === 1}"><i style="width:${w + 2}px;height:${w + 2}px"></i></button>`).join('')}<span class="sep"></span><button type="button" class="tb" id="nUndo">Undo</button><button type="button" class="tb" id="nClear">Clear</button></div>
+    </div>
+    <label class="fld"><span>Sign it (optional)</span><input id="nName" maxlength="30" autocomplete="nickname" placeholder="Your name or a nickname"></label>
+    <p class="nerr" role="alert" hidden></p>
+    <div class="nfoot"><span class="mono">Only you can take it down, from this browser or network</span><div class="nb"><button type="button" class="btn ghost" data-close>Cancel</button><button type="button" class="btn" id="nNext">Place it ${ICON.arrow}</button></div></div>
+  </form>
+</dialog>
+</div>`
+}));
+
 /* Process (Faad's own steps, from his resume) */
 add('process/index.html', layout({
   page: 'process', path: url('process'), title: 'Process · Faad Shahrukh',
@@ -547,6 +584,7 @@ for (const [rel, html] of pages) { const f = path.join(DIR, rel); fs.mkdirSync(p
 const RS = cfg.resume;
 const routes = {
   [BASE]: [['portfolio --home', `portrait ready · ${featured.length} featured projects`]],
+  [url('notes')]: [['ls notes', 'the wall · write or draw one']],
   [url('lab')]: [['ls lab', `${play.length} items · stills and motion`]],
   [url('process')]: [['cat process.md', `${cfg.process.length} steps`], ['play --website --web-app --mobile-app', 'example projects ready']],
   [url('blog')]: [['ls posts', posts.length ? `${posts.length} post${posts.length > 1 ? 's' : ''}` : '0 posts · first one coming soon']],

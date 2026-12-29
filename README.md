@@ -39,3 +39,23 @@ A content editor built with React, Tailwind and shadcn/ui lives in `cms/` and is
 - **Safety:** nothing goes live until you press Publish; Discard reverts everything unpublished; if a file was changed on GitHub since you opened the CMS, publishing stops instead of overwriting it.
 - **Local editing:** `cd cms && npm install && npm run dev`, then open http://localhost:5175/portfolio/admin/?local to edit your working copy on disk, and run `npm run build` in the repo root to see it.
 - The public site stays dependency-free; React and the rest are only in `cms/`.
+
+## Notes wall (`/notes/`)
+
+Visitors write or draw a sticky note and stick it anywhere on the wall. Notes are stored by a small Cloudflare Worker with a D1 database (`notes-api/`), free tier.
+
+- **Who can delete:** the person who stuck a note, from the same browser (a private token kept in that browser) or the same network (Cloudflare's visitor IP, stored only as a salted hash). Nobody else.
+- **Moderation:** CMS → **Notes wall** lists every note with Remove and "All from sender". It uses your CMS GitHub sign-in: the server accepts any token that can push to this repo.
+- **Guards:** 240 characters, no links, a small word filter, five notes per sender per 10 minutes.
+
+### Turning it on (once)
+
+1. Create a free account at cloudflare.com. Open **Workers & Pages** once so Cloudflare gives you a `workers.dev` subdomain.
+2. Copy your **Account ID** (Workers & Pages overview, right side).
+3. **My Profile → API Tokens → Create Token → "Edit Cloudflare Workers"** template, then **+ Add more**: *Account → D1 → Edit*. Create it and copy the token.
+4. In GitHub: **this repo → Settings → Secrets and variables → Actions → New repository secret**: add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+5. **Actions → Notes API → Run workflow.** It creates the database, deploys the server, writes its address into `_src/config.json` (`notesApi`) and redeploys the site. The wall is live a minute later.
+
+Until then the page shows "The wall opens soon". If you move the site to your own domain, add it to `ORIGINS` in `notes-api/wrangler.toml` (push to redeploy).
+
+Local testing: `cd notes-api && npm install && npm run dev` (port 8787), and set `notesApi` to `http://localhost:8787` while you try it.

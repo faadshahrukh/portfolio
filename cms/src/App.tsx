@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { BookOpen, Briefcase, CheckCircle2, CircleDashed, ExternalLink, FileClock, KeyRound, Loader2, LogOut, Moon, Rocket, Sparkles, Sun, Undo2, User, XCircle } from 'lucide-react'
+import { BookOpen, Briefcase, StickyNote, CheckCircle2, CircleDashed, ExternalLink, FileClock, KeyRound, Loader2, LogOut, Moon, Rocket, Sparkles, Sun, Undo2, User, XCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { Toaster } from '@/components/ui/sonner'
 import { Button } from '@/components/ui/button'
@@ -20,6 +20,7 @@ import { ProjectsEditor } from '@/editors/Projects'
 import { PlaygroundEditor, NowEditor } from '@/editors/Content'
 import { BlogEditor } from '@/editors/Blog'
 import { ProfileEditor } from '@/editors/Profile'
+import { NotesEditor } from '@/editors/Notes'
 import { cn } from '@/lib/utils'
 
 /* where the site lives: the CMS is served from <site>/admin/ */
@@ -164,6 +165,7 @@ function Setup({ users, onDone, onBack }: { users: UsersFile; onDone: (a: GitHub
 const NAV = [
   { id: 'projects', label: 'Projects', icon: Briefcase },
   { id: 'playground', label: 'Lab', icon: Sparkles },
+  { id: 'notes', label: 'Notes wall', icon: StickyNote },
   { id: 'blog', label: 'Blog', icon: BookOpen },
   { id: 'now', label: 'Now', icon: FileClock },
   { id: 'profile', label: 'Profile & resume', icon: User },
@@ -228,6 +230,7 @@ function Shell({ onSignOut, site }: { onSignOut?: () => void; site: string }) {
         <main className="mx-auto max-w-6xl p-4 sm:p-6">
           {view === 'projects' && <ProjectsEditor siteUrl={site} />}
           {view === 'playground' && <PlaygroundEditor />}
+          {view === 'notes' && <NotesEditor />}
           {view === 'blog' && <BlogEditor siteUrl={site} />}
           {view === 'now' && <NowEditor />}
           {view === 'profile' && <ProfileEditor />}
