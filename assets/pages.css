@@ -639,7 +639,7 @@
 .tw.ready .tmeta{transition:max-height 1s var(--ease),padding .6s var(--ease)}
 .tw.ready:not(.open) .tmeta{max-height:0;padding-top:0;padding-bottom:12px;overflow:hidden}
 .tw.ready.open .tmeta{max-height:600px}
-@media (max-width:560px){.tbar .ttl{text-align:left}.tbar .ttl .u{display:none}}
+@media (max-width:560px){.tbar .ttl{font-size:0}.tbar .ttl::after{content:"~/work";font-size:11px}}
 /* home: sections rise in one at a time; everything after the featured project waits until it has opened */
 .sreveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .sreveal.in{opacity:1;transform:none}
@@ -697,38 +697,3 @@
   .wlist a.on{padding-left:0}.wlist a.on .t,.wlist a.on .no{color:inherit}
   .wlist li:first-child{display:none}
 }
-
-/* ---------- one look on every page: the home page's terminal window ---------- */
-.tw .twb{padding:6px 22px 20px}
-.tw .twb>:first-child{margin-top:0}
-.page .tw{margin-top:28px}
-.page .tw+.tw{margin-top:22px}
-/* blog list inside a window */
-.tw-posts .posts{border-top:1px dashed var(--line);margin:4px 0 0}
-.tw-posts .posts a{border-bottom:1px dashed var(--line);padding:20px 0}
-.tw-posts .posts li:last-child a{border-bottom:0}
-.writing .tw-posts{margin-top:0}
-/* lab gallery and process steps */
-.tw-lab .filt.flags{margin:4px 0 16px}
-.tw-lab .pgal{margin-top:0}
-.tw-steps .pipe{margin:0;border-top:1px dashed var(--line)}
-.tw-steps .pipe li{border-bottom:1px dashed var(--line)}
-.tw-steps .pipe li:last-child{border-bottom:0}
-/* documents (resume, now) read inside a window */
-.tw-doc .twb{padding:8px clamp(18px,3vw,40px) 30px}
-.tw-doc section:first-child{margin-top:8px}
-.tw-doc .body{margin-top:8px}
-/* case study hero */
-.tw-case .twb{padding:4px 14px 14px}
-.tw-case .fig{margin:0}
-/* older terminal boxes (contact form, empty states, 404) get the same chrome */
-.term{border-radius:18px;border-color:var(--line);background:var(--bg);box-shadow:0 30px 80px -40px rgba(0,0,0,.35)}
-.term .tb{height:44px;padding:0 16px;gap:7px;background:color-mix(in srgb,var(--fg) 4%,var(--bg));border-bottom:1px solid var(--line)}
-.term .tb i{width:11px;height:11px}
-.term .tb i:nth-child(1){background:#ff5f57}.term .tb i:nth-child(2){background:#febc2e}.term .tb i:nth-child(3){background:#28c840}
-.term .tb span{font:11px var(--mono);color:var(--muted)}
-.compose{max-width:none}
-.compose .tx{padding:14px 22px 22px}
-.nf .term,.empty.term{max-width:760px}
-@media (max-width:560px){.tw .twb{padding:4px 16px 16px}}
-.tw-pp .pp{margin:0;border:0;padding:0;background:none;box-shadow:none}
