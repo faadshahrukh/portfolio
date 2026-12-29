@@ -269,6 +269,24 @@ if(jump){const links=[...jump.querySelectorAll('a')],secs=links.map(a=>document.
   addEventListener('scroll',spy,{passive:true});spy();
   jump.addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const t=document.getElementById(a.hash.slice(1));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:still?'auto':'smooth'});history.replaceState(null,'',a.hash)})}
 
+/* ---------- home: the featured project is opened from a terminal ---------- */
+const tw=$('[data-tw]');
+if(tw){const ty=tw.querySelector('.ty'),lns=[...tw.querySelectorAll('.tout .ln')],meta=[...tw.querySelectorAll('.tmeta>*')],vals=[...tw.querySelectorAll('.ttags b')];let runId=0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const typeIn=async(el,t,ms,id)=>{el.textContent='';for(let i=1;i<=t.length;i++){if(id!==runId)return;el.textContent=t.slice(0,i);await wait(ms)}};
+  const finish=()=>{ty.textContent=ty.dataset.t;vals.forEach(v=>v.textContent=v.dataset.t);tw.classList.add('open','done');lns.concat(meta).forEach(e=>e.classList.add('on'))};
+  async function run(){const id=++runId;tw.classList.remove('open','done');lns.concat(meta).forEach(e=>e.classList.remove('on'));vals.forEach(v=>v.textContent='');
+    await wait(350);await typeIn(ty,ty.dataset.t,70,id);if(id!==runId)return;
+    for(const l of lns){await wait(380);if(id!==runId)return;l.classList.add('on')}
+    await wait(300);tw.classList.add('open');await wait(700);
+    for(const m of meta){if(id!==runId)return;m.classList.add('on');await wait(160)}
+    for(const v of vals){if(id!==runId)return;await typeIn(v,v.dataset.t,22,id)}
+    tw.classList.add('done')}
+  if(still||!('IntersectionObserver' in window))finish();
+  else{tw.classList.add('ready');ty.textContent='';
+    const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run()}},{threshold:.35});io.observe(tw)}
+  tw.querySelector('[data-rerun]').addEventListener('click',()=>{if(still)return;run()})}
+
 /* ---------- lightbox ---------- */
 const box=$('#box');let lbList=[],lbI=0,lbLast=null;
 function lbRender(){const it=lbList[lbI],m=box.querySelector('.st .md');

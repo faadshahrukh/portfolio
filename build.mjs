@@ -231,10 +231,11 @@ const pages = [];
 const add = (rel, html) => pages.push([rel, html]);
 
 /* Work */
-const tags = [['all', 'All', N], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? projects.filter(p => p.tags.includes(f)).length]);
+const tagsOf = list => [['all', 'All', list.length], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? list.filter(p => p.tags.includes(f)).length]);
+const tags = tagsOf(projects);
 /* Work: one row per project; hovering a row shows its image beside the pointer (#peek) */
-const workList = () => `<div class="filt" data-filter="#rows" role="group" aria-label="Filter projects">${tags.map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${N} projects">${N} projects</span></div>
-<ul class="rows" id="rows">${projects.map((p, i) => { const im = img(p.thumb?.src || p.imgs[0]); return `<li data-tags="${p.tags.join(' ')}"><a href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-img="${im}"><img src="${im}" alt="" loading="lazy"><span class="mono no">${pad2(i + 1)}</span><span class="n">${esc(p.name)}</span><span class="mono cat">${esc(p.cat)}</span><span class="mono yr">${esc(p.year || '')}</span></a></li>`; }).join('\n')}</ul>
+const workList = (list = projects) => `<div class="filt" data-filter="#rows" role="group" aria-label="Filter projects">${tagsOf(list).map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${list.length} projects">${list.length} projects</span></div>
+<ul class="rows" id="rows">${list.map((p, i) => { const im = img(p.thumb?.src || p.imgs[0]); return `<li data-tags="${p.tags.join(' ')}"><a href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-img="${im}"><img src="${im}" alt="" loading="lazy"><span class="mono no">${pad2(i + 1)}</span><span class="n">${esc(p.name)}</span><span class="mono cat">${esc(p.cat)}</span><span class="mono yr">${esc(p.year || '')}</span></a></li>`; }).join('\n')}</ul>
 <div id="peek" aria-hidden="true"><img alt=""></div>`;
 
 
@@ -255,10 +256,25 @@ add('index.html', layout({
   <p class="big">7+ years designing apps, web platforms and in-store tools across fintech, messaging, mobility, health and government.</p>
   <p class="big">Tokenised design systems, built to keep products consistent as they grow.</p>
 </div></section>
-<section class="hworks" id="work" aria-labelledby="hw-h">
-  <div class="wh"><div><p class="mono">Work</p><h2 id="hw-h">Selected projects, strongest first</h2></div><span class="mono">${N} projects</span></div>
-  ${workList()}
+${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !== f), im = img(HOME_IMG[f.key] || f.imgs[0]);
+  const meta = [['year', f.year], ['client', (f.ctx || '').replace(/^Client:\s*/, '')], ['scope', f.scope], ['type', f.cat]].filter(x => x[1] && x[1] !== '—');
+  return `<section class="hfeat" id="featured" aria-labelledby="hf-h">
+  <p class="mono">Featured project</p>
+  <div class="tw" data-tw>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><button type="button" class="mono rerun" data-rerun>↻ run again</button></div>
+    <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="ty" data-t="open ${esc(f.slug)}">open ${esc(f.slug)}</span><span class="cur"></span></p><p class="ln">→ found work/${esc(f.slug)} · ${esc(f.cat)} · ${esc(f.year || '')}</p><p class="ln">→ unfolding preview…</p></div>
+    <a class="tshot" href="${f.url}" data-cmd="/work/${f.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${im}" alt=""></a>
+    <div class="tmeta">
+      <div class="tname"><h2 id="hf-h">${esc(f.name)}</h2><p>${esc(f.desc)}</p></div>
+      <ul class="ttags mono">${meta.map(([k, v]) => `<li><span>${k}:</span> <b data-t="${esc(v)}">${esc(v)}</b></li>`).join('')}</ul>
+      <a class="btn" href="${f.url}" data-cmd="/work/${f.slug}">Read case study ${ICON.arrow}</a>
+    </div>
+  </div>
 </section>
+<section class="hworks" id="work" aria-labelledby="hw-h">
+  <div class="wh"><div><p class="mono">More work</p><h2 id="hw-h">Other projects</h2></div></div>
+  ${workList(rest)}
+</section>`; })()}
 ${posts.length ? `<section class="writing" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">My thoughts, written down</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
   <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}">${p.cover ? `<span class="cv"><img src="${img(p.cover)}" alt="" loading="lazy"></span>` : ''}<time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
