@@ -281,7 +281,13 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
 </section>`; })()}
 ${posts.length ? `<section class="writing sreveal" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">My thoughts, written down</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
-  <ul class="wl">${posts.slice(0, 3).map(p => `<li class="reveal"><a href="${p.url}" data-cmd="/blog/${p.slug}">${p.cover ? `<span class="cv"><img src="${img(p.cover)}" alt="" loading="lazy"></span>` : ''}<time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read</time><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}<span class="go">Read ${ICON.arrow}</span></a></li>`).join('')}</ul>
+  ${(() => { const ps = posts.slice(0, 5); return `<div class="wx" data-wx>
+    <a class="wprev" href="${ps[0].url}" data-cmd="/blog/${ps[0].slug}" data-view="Read">
+      <span class="wimg">${ps.map((p, i) => p.cover ? `<img src="${img(p.cover)}" alt="" data-i="${i}"${i ? ' loading="lazy"' : ' class="on"'}>` : `<span class="noimg${i ? '' : ' on'}" data-i="${i}">${esc(p.title.slice(0, 1))}</span>`).join('')}</span>
+      <span class="wcap">${ps.map((p, i) => `<span class="cap${i ? '' : ' on'}" data-i="${i}"><time class="mono" datetime="${esc(p.date)}">${esc(nice(p.date))} · ${p.mins} min read${p.tag ? ' · ' + esc(p.tag) : ''}</time><b>${esc(p.title)}</b>${p.summary ? `<span class="sm">${esc(p.summary)}</span>` : ''}</span>`).join('')}</span>
+    </a>
+    <ol class="wlist">${ps.map((p, i) => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}" data-i="${i}"${i ? '' : ' class="on"'}><span class="mono no">${pad2(i + 1)}</span><span class="t">${esc(p.title)}</span><span class="mono m">${esc(nice(p.date))} · ${p.mins} min</span>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : ''}</a></li>`).join('')}</ol>
+  </div>`; })()}
 </section>` : ''}
 <section class="more one sreveal">
   <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>

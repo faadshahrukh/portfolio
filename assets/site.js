@@ -311,6 +311,14 @@ if(lsw){const cmd=lsw.querySelector('.lsc'),cnt=lsw.querySelector('.lsn'),rows=[
   lsw.querySelector('.filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
     setTimeout(()=>{if(still){cnt.textContent=rows.filter(r=>!r.hidden).length+' items';return}list(f==='all'?'ls --sort strongest':'ls --'+f)},0)})}
 
+/* ---------- home writing: the preview follows the post you point at ---------- */
+const wx=$('[data-wx]');
+if(wx){const pv=wx.querySelector('.wprev'),items=[...wx.querySelectorAll('.wlist a')],parts=[...pv.querySelectorAll('[data-i]')];let cur=0;
+  const pick=i=>{if(i===cur)return;cur=i;parts.forEach(e=>e.classList.toggle('on',+e.dataset.i===i));items.forEach(a=>a.classList.toggle('on',+a.dataset.i===i));
+    const a=items[i];pv.href=a.href;pv.dataset.cmd=a.dataset.cmd};
+  const wide=matchMedia('(hover:hover) and (min-width:861px)');
+  items.forEach(a=>{a.addEventListener('mouseenter',()=>{if(wide.matches)pick(+a.dataset.i)});a.addEventListener('focus',()=>{if(wide.matches)pick(+a.dataset.i)})});}
+
 /* ---------- lightbox ---------- */
 const box=$('#box');let lbList=[],lbI=0,lbLast=null;
 function lbRender(){const it=lbList[lbI],m=box.querySelector('.st .md');
