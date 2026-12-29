@@ -48,7 +48,9 @@ Visitors write or draw a sticky note and stick it anywhere on the wall. Notes ar
 - **Moderation:** CMS → **Notes wall** lists every note with Remove and "All from sender". It uses your CMS GitHub sign-in: the server accepts any token that can push to this repo.
 - **Guards:** 240 characters, no links, a small word filter, five notes per sender per 10 minutes.
 
-### Turning it on (once)
+**Live:** worker `portfolio-notes` at https://portfolio-notes.faad-irinfosys-514.workers.dev with D1 database `portfolio-notes`, set up in the Cloudflare dashboard (Workers & Pages → portfolio-notes). To change the server, edit `notes-api/src/index.js` and paste it into the worker's **Edit code**, or add the two secrets below so the GitHub Action deploys it on every push.
+
+### Turning it on from scratch (or deploying from GitHub)
 
 1. Create a free account at cloudflare.com. Open **Workers & Pages** once so Cloudflare gives you a `workers.dev` subdomain.
 2. Copy your **Account ID** (Workers & Pages overview, right side).
