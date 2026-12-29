@@ -1,5 +1,32 @@
 [
  {
+  "k": "play",
+  "tag": "Game",
+  "t": "Bit Catch",
+  "d": "Catch the 1s, dodge the 0s. It speeds up the longer you last. Mouse, touch or arrow keys.",
+  "src": "lab/play/bit-catch/",
+  "poster": "img/play/bit-catch.jpg",
+  "s": "w"
+ },
+ {
+  "k": "play",
+  "tag": "Experiment",
+  "t": "Type Toss",
+  "d": "Letters with weight. Grab one, throw it, watch the word fall apart. Tap empty space to add more.",
+  "src": "lab/play/type-toss/",
+  "poster": "img/play/type-toss.jpg",
+  "s": "w"
+ },
+ {
+  "k": "play",
+  "tag": "Experiment",
+  "t": "Cursor Garden",
+  "d": "Move to grow vines of binary, tap to plant a bloom. A small toy about drawing with data.",
+  "src": "lab/play/cursor-garden/",
+  "poster": "img/play/cursor-garden.jpg",
+  "s": "w"
+ },
+ {
   "k": "img",
   "src": "img/p/trademind-2.jpg",
   "t": "TradeMind — visual language",

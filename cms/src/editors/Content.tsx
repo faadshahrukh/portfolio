@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { ArrowDown, ArrowUp, ExternalLink, FilePlus2, Film, ImagePlus, Plus, Trash2, Video } from 'lucide-react'
+import { ArrowDown, ArrowUp, ExternalLink, FilePlus2, Film, ImagePlus, Plus, Trash2, Video, Gamepad2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -29,8 +29,9 @@ export function PlaygroundEditor() {
   return (
     <div className="grid gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">{items.length} items. Stills, silent MP4 loops (under 5 MB) and Vimeo videos. Order here is the order on the page.</p>
+        <p className="text-muted-foreground text-sm">{items.length} items. Games and experiments show first as playable cards; stills, silent MP4 loops (under 5 MB) and Vimeo videos follow in the gallery. Order here is the order on the page.</p>
         <div className="flex gap-2">
+          <Button size="sm" variant="outline" onClick={() => set('play', xs => [{ k: 'play', tag: 'Game', t: '', d: '', src: '', poster: '', s: 'w' }, ...xs])}><Gamepad2 />Add game or experiment</Button>
           <Button size="sm" variant="outline" onClick={() => setVimeo(true)}><Film />Add Vimeo</Button>
           <Button size="sm" onClick={() => setPick(true)}><ImagePlus />Add images</Button>
         </div>
@@ -40,16 +41,28 @@ export function PlaygroundEditor() {
           <li key={i} className="bg-card grid gap-3 rounded-xl border p-3">
             <div className="relative">
               <Thumb path={it.k === 'img' ? it.src || '' : it.poster || ''} className="aspect-video w-full" />
-              <Badge variant="secondary" className="absolute top-2 left-2">{it.k === 'img' ? 'Still' : it.k === 'video' ? 'MP4 loop' : 'Vimeo'} · {String(i + 1).padStart(2, '0')}</Badge>
+              <Badge variant="secondary" className="absolute top-2 left-2">{it.k === 'play' ? (it.tag || 'Experiment') : it.k === 'img' ? 'Still' : it.k === 'video' ? 'MP4 loop' : 'Vimeo'} · {String(i + 1).padStart(2, '0')}</Badge>
             </div>
-            <TextField label="Caption" value={it.t} onChange={v => upd(i, { t: v })} placeholder="Project — what it shows" />
+            <TextField label={it.k === 'play' ? 'Title' : 'Caption'} value={it.t} onChange={v => upd(i, { t: v })} placeholder={it.k === 'play' ? 'Bit Catch' : 'Project — what it shows'} />
+            {it.k === 'play' && <>
+              <TextField label="Short description" multiline rows={2} value={it.d || ''} onChange={v => upd(i, { d: v })} placeholder="What it is and how to play, in a sentence or two." />
+              <Field label="Kind">{id => (
+                <Select value={/game/i.test(it.tag || '') ? 'Game' : 'Experiment'} onValueChange={v => upd(i, { tag: v })}>
+                  <SelectTrigger id={id}><SelectValue /></SelectTrigger>
+                  <SelectContent><SelectItem value="Game">Game</SelectItem><SelectItem value="Experiment">Experiment</SelectItem></SelectContent>
+                </Select>
+              )}</Field>
+              <TextField label="Where it lives" value={it.src || ''} onChange={v => upd(i, { src: v })} hint="A link (https://…, e.g. CodePen or itch.io embed) or a folder in the site, like lab/play/my-game/ with an index.html inside." />
+              <ImageSlot label="Cover image" path={it.poster} folder="img/play" onChange={poster => upd(i, { poster })} />
+            </>}
             <div className="grid grid-cols-[1fr_auto] items-end gap-2">
-              <Field label="Tile size">{id => (
+              {it.k !== 'play' && <Field label="Tile size">{id => (
                 <Select value={it.s} onValueChange={v => upd(i, { s: v as PlayItem['s'] })}>
                   <SelectTrigger id={id}><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(SIZES).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}</SelectContent>
                 </Select>
-              )}</Field>
+              )}</Field>}
+              {it.k === 'play' && <span />}
               <div className="flex">
                 <Button variant="ghost" size="icon" disabled={i === 0} onClick={() => set('play', xs => move(xs, i, -1))} aria-label="Move earlier"><ArrowUp /></Button>
                 <Button variant="ghost" size="icon" disabled={i === items.length - 1} onClick={() => set('play', xs => move(xs, i, 1))} aria-label="Move later"><ArrowDown /></Button>

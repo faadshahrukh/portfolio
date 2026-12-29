@@ -19,7 +19,7 @@ npm run build
 ```
 
 - `_src/projects.json`: the 12 projects and their case-study pages
-- `_src/playground.json`: Lab gallery items (the page at /lab/; the file keeps its old name)
+- `_src/playground.json`: Lab items. Games and experiments (`"k": "play"`, with `src` = a link or a folder like `lab/play/my-game/` holding an `index.html`, plus `poster`, `tag` and `d`) show first and open in a full-screen player; stills, MP4 loops and Vimeo videos follow in the gallery. The three starter pieces live in `lab/play/` and share `lab/play/_theme.js` for the site colours. Lab gallery items (the page at /lab/; the file keeps its old name)
 - `_src/config.json`: profile, experience, process, resume, Ask Faad answers
 - `_src/posts/*.md`: blog posts (front matter: `title`, `date`, `summary`; files starting with `_` or marked `draft: true` are skipped)
 - `_src/now.md` (optional): the Now page

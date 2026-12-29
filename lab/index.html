@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Lab · Faad Shahrukh</title>
-<meta name="description" content="UI studies, visual details and micro-interactions by Faad Shahrukh.">
+<meta name="description" content="Small games, experiments and UI studies by Faad Shahrukh. Play them right on the page.">
 <link rel="canonical" href="/lab/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Lab · Faad Shahrukh">
-<meta property="og:description" content="UI studies, visual details and micro-interactions by Faad Shahrukh.">
+<meta property="og:description" content="Small games, experiments and UI studies by Faad Shahrukh. Play them right on the page.">
 <meta property="og:url" content="/lab/">
 <meta property="og:image" content="/img/portrait.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -40,8 +40,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/assets/site.css?v=86e70873">
-<link rel="stylesheet" href="/assets/pages.css?v=86e70873">
+<link rel="stylesheet" href="/assets/site.css?v=746d421b">
+<link rel="stylesheet" href="/assets/pages.css?v=746d421b">
 <link rel="preload" as="image" href="/img/p/trademind-1.jpg?v=84cf5ead"><link rel="preload" as="image" href="/img/p/wearesms-1.jpg?v=c08d69cf"><link rel="preload" as="image" href="/img/dokpro.jpg?v=bb3a30bf">
 
 </head>
@@ -53,9 +53,30 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
   <span class="mono">Dhaka <span data-clock></span></span>
 </header>
 <main id="main">
-<div class="page">
-<div class="ph"><p class="prompt-line"><b>$</b> ls ./lab</p><h1>Lab</h1><p class="lead">UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.</p></div>
-<div class="filt" data-filter="#pgal" role="group" aria-label="Filter the lab"><button type="button" data-f="all" aria-pressed="true">All<sup>8</sup></button><button type="button" data-f="still" aria-pressed="false">Stills<sup>7</sup></button><button type="button" data-f="motion" aria-pressed="false">Motion<sup>1</sup></button><span class="mono cnt" data-all="8 of 8">8 of 8</span></div>
+<div class="page lab">
+<div class="ph"><p class="prompt-line"><b>$</b> ls ./lab</p><h1>Lab</h1><p class="lead">Small games, experiments and UI studies. Things I make to try an idea out. Most of them you can play right here.</p></div>
+<div class="filt" data-filter="#labwrap" role="group" aria-label="Filter the lab"><button type="button" data-f="all" aria-pressed="true">All<sup>11</sup></button><button type="button" data-f="game" aria-pressed="false">Games<sup>1</sup></button><button type="button" data-f="exp" aria-pressed="false">Experiments<sup>2</sup></button><button type="button" data-f="motion" aria-pressed="false">Motion<sup>1</sup></button><button type="button" data-f="still" aria-pressed="false">Stills<sup>7</sup></button><span class="mono cnt" data-all="11 items">11 items</span></div>
+<div id="labwrap">
+<section class="lsec" aria-labelledby="lp-h"><h2 class="lh" id="lp-h"><span class="mono">Play</span> Games &amp; experiments</h2>
+<div class="shelf"><article class="lcard sreveal" data-tags="game">
+  <button type="button" class="lcov" data-play="/lab/play/bit-catch/" data-title="Bit Catch" data-tag="Game" data-view="Play" aria-label="Play Bit Catch">
+    <img src="/img/play/bit-catch.jpg?v=17478930" alt="" loading="lazy"><span class="ltag mono">Game</span><span class="lplay"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Play</span>
+  </button>
+  <div class="ltxt"><h3>Bit Catch</h3><p>Catch the 1s, dodge the 0s. It speeds up the longer you last. Mouse, touch or arrow keys.</p></div>
+</article>
+<article class="lcard sreveal" data-tags="exp">
+  <button type="button" class="lcov" data-play="/lab/play/type-toss/" data-title="Type Toss" data-tag="Experiment" data-view="Play" aria-label="Play Type Toss">
+    <img src="/img/play/type-toss.jpg?v=a38a2f1e" alt="" loading="lazy"><span class="ltag mono">Experiment</span><span class="lplay"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Play</span>
+  </button>
+  <div class="ltxt"><h3>Type Toss</h3><p>Letters with weight. Grab one, throw it, watch the word fall apart. Tap empty space to add more.</p></div>
+</article>
+<article class="lcard sreveal" data-tags="exp">
+  <button type="button" class="lcov" data-play="/lab/play/cursor-garden/" data-title="Cursor Garden" data-tag="Experiment" data-view="Play" aria-label="Play Cursor Garden">
+    <img src="/img/play/cursor-garden.jpg?v=124a96c6" alt="" loading="lazy"><span class="ltag mono">Experiment</span><span class="lplay"><svg width="10" height="10" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16l13-8z" fill="currentColor"/></svg> Play</span>
+  </button>
+  <div class="ltxt"><h3>Cursor Garden</h3><p>Move to grow vines of binary, tap to plant a bloom. A small toy about drawing with data.</p></div>
+</article></div></section>
+<section class="lsec" aria-labelledby="ls-h"><h2 class="lh" id="ls-h"><span class="mono">Look</span> UI studies &amp; motion</h2>
 <div class="pgal bp sreveal" id="pgal"><div class="tile" role="button" tabindex="0" data-view="View" data-size="w" data-tags="still" data-item="{&quot;k&quot;:&quot;img&quot;,&quot;src&quot;:&quot;/img/p/trademind-2.jpg?v=e9d727f3&quot;,&quot;t&quot;:&quot;TradeMind — visual language&quot;}" aria-label="TradeMind — visual language. Open">
   <span class="lb"><span>TradeMind — visual language</span><span>Still · 01</span></span>
   <span class="im"><img src="/img/p/trademind-2.jpg?v=e9d727f3" alt="" loading="lazy"></span>
@@ -87,8 +108,12 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <div class="tile" role="button" tabindex="0" data-view="View" data-size="w" data-tags="still" data-item="{&quot;k&quot;:&quot;img&quot;,&quot;src&quot;:&quot;/img/p/glafit-2.jpg?v=d6d14462&quot;,&quot;t&quot;:&quot;Glafit — sign-in&quot;}" aria-label="Glafit — sign-in. Open">
   <span class="lb"><span>Glafit — sign-in</span><span>Still · 08</span></span>
   <span class="im"><img src="/img/p/glafit-2.jpg?v=d6d14462" alt="" loading="lazy"></span>
-</div></div>
-<!-- Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these. -->
+</div></div></section>
+</div>
+<dialog class="player" id="player" aria-labelledby="pl-t">
+  <div class="pbar"><span class="mono ptag"></span><b id="pl-t"></b><a class="pnew mono" target="_blank" rel="noopener">Open in new tab ↗</a><button type="button" class="px" data-close aria-label="Close">✕</button></div>
+  <iframe title="" allow="fullscreen; gamepad" loading="lazy"></iframe>
+</dialog>
 </div>
 </main>
 <footer class="foot">
@@ -147,7 +172,7 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="/assets/data.js?v=86e70873"></script>
-<script src="/assets/site.js?v=86e70873"></script>
+<script src="/assets/data.js?v=746d421b"></script>
+<script src="/assets/site.js?v=746d421b"></script>
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursor Garden · Lab · Faad Shahrukh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="../_theme.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;cursor:crosshair}
+.hint{position:fixed;left:0;right:0;bottom:16px;text-align:center;font:12px "Geist Mono",monospace;letter-spacing:.04em;pointer-events:none;opacity:.7}
+</style></head>
+<body>
+<canvas id="c" aria-label="Draw a garden of digits with the pointer"></canvas>
+<p class="hint" id="hint">move to grow vines · click or tap to plant a bloom · C clears</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');document.getElementById('hint').style.color=T.muted;
+let W,H,dpr,seeds=[],blooms=[],lx=null,ly=null,last=0;
+const COLS=[T.accent,T.fg,T.muted];
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle=T.bg;x.fillRect(0,0,W,H)}
+addEventListener('resize',size);size();
+function vine(px,py,ang){seeds.push({x:px,y:py,a:ang,life:25+Math.random()*40,col:COLS[Math.random()*2|0]})}
+function bloom(px,py){const n=10+(Math.random()*8|0);for(let i=0;i<n;i++)blooms.push({x:px,y:py,a:i/n*Math.PI*2,d:0,max:30+Math.random()*50,col:Math.random()<.6?T.accent:T.fg})}
+addEventListener('pointermove',e=>{const px=e.clientX,py=e.clientY;if(lx!=null){const d=Math.hypot(px-lx,py-ly);if(d>22&&seeds.length<140){vine(px,py,Math.atan2(py-ly,px-lx)+(Math.random()-.5));lx=px;ly=py}}else{lx=px;ly=py}});
+addEventListener('pointerdown',e=>{bloom(e.clientX,e.clientY);lx=e.clientX;ly=e.clientY});
+addEventListener('keydown',e=>{if(e.key==='c'||e.key==='C'){seeds=[];blooms=[];x.fillStyle=T.bg;x.fillRect(0,0,W,H)}});
+// a first bloom so the canvas isn't empty
+setTimeout(()=>{bloom(W/2,H/2);for(let i=0;i<6;i++)vine(W/2,H/2,i)},200);
+function loop(now){requestAnimationFrame(loop);
+  // slow fade, so the garden lingers and then settles
+  x.globalAlpha=.06;x.fillStyle=T.bg;x.fillRect(0,0,W,H);x.globalAlpha=1;
+  x.textAlign='center';x.textBaseline='middle';x.font='700 12px "Geist Mono",monospace';
+  for(let i=seeds.length-1;i>=0;i--){const s=seeds[i];s.a+=(Math.random()-.5)*.6;s.x+=Math.cos(s.a)*6;s.y+=Math.sin(s.a)*6;s.life--;
+    x.fillStyle=s.col;x.fillText(Math.random()<.5?'0':'1',s.x,s.y);
+    if(Math.random()<.008&&seeds.length<140)vine(s.x,s.y,s.a+(Math.random()<.5?.9:-.9));
+    if(s.life<=0||s.x<-20||s.x>W+20||s.y<-20||s.y>H+20)seeds.splice(i,1)}
+  for(let i=blooms.length-1;i>=0;i--){const b=blooms[i];b.d+=2.2;const px=b.x+Math.cos(b.a)*b.d,py=b.y+Math.sin(b.a)*b.d;
+    x.font=`700 ${10+b.d/6}px "Geist Mono",monospace`;x.fillStyle=b.col;x.fillText(b.d<b.max*.5?'1':'0',px,py);if(b.d>=b.max)blooms.splice(i,1)}
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>

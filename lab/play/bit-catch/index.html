@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bit Catch · Lab · Faad Shahrukh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="../_theme.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Geist Mono",ui-monospace,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;cursor:none}
+.hud{position:fixed;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.04em;pointer-events:none}
+.msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none}
+.msg div{max-width:28em;padding:0 20px}
+.msg h1{font-size:clamp(28px,6vw,46px);margin:0 0 10px;letter-spacing:-.02em}
+.msg p{margin:6px 0;line-height:1.6;font-size:14px}
+.msg b{font-weight:700}
+</style></head>
+<body>
+<canvas id="c" aria-label="Bit Catch game"></canvas>
+<div class="hud" aria-live="polite"><span id="sc">score 0</span><span id="lv">♥♥♥</span><span id="bs">best 0</span></div>
+<div class="msg" id="msg"><div><h1>Bit Catch</h1><p>Catch the <b class="a">1</b>s. Dodge the <b class="z">0</b>s.</p><p>Move with the mouse, your finger or ← →.</p><p style="margin-top:18px"><b>Click, tap or press space to start</b></p></div></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),sc=document.getElementById('sc'),lv=document.getElementById('lv'),bs=document.getElementById('bs'),msg=document.getElementById('msg');
+document.querySelectorAll('.a').forEach(e=>e.style.color=T.accent);document.querySelectorAll('.z').forEach(e=>e.style.color=T.bad);
+document.body.style.color=T.fg;msg.style.color=T.fg;
+let W,H,dpr,px,keys={},bits=[],pops=[],score=0,lives=3,best=store.get('bitcatch',0),state='intro',t0=0,spawnT=0,last=0;
+bs.textContent='best '+best;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);if(px==null)px=W/2}
+addEventListener('resize',size);size();
+const PW=()=>Math.max(90,Math.min(150,W*.18)),PY=()=>H-54;
+function start(){bits=[];pops=[];score=0;lives=3;state='play';t0=performance.now();spawnT=0;msg.style.opacity=0;upd()}
+function upd(){sc.textContent='score '+score;lv.textContent='♥'.repeat(lives)+'♡'.repeat(3-lives);bs.textContent='best '+best}
+function over(){state='over';if(score>best){best=score;store.set('bitcatch',best)}upd();
+  msg.innerHTML=`<div><h1>${score} caught</h1><p>Best so far: <b>${best}</b></p><p style="margin-top:18px"><b>Click, tap or press space to play again</b></p></div>`;msg.style.opacity=1}
+addEventListener('pointermove',e=>{px=e.clientX});
+addEventListener('pointerdown',e=>{px=e.clientX;if(state!=='play')start()});
+addEventListener('keydown',e=>{keys[e.key]=1;if((e.key===' '||e.key==='Enter')&&state!=='play'){e.preventDefault();start()}});
+addEventListener('keyup',e=>{keys[e.key]=0});
+document.addEventListener('visibilitychange',()=>{last=0});
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,last?(now-last)/1000:0);last=now;
+  x.fillStyle=T.bg;x.fillRect(0,0,W,H);
+  // faint grid of digits in the background
+  x.fillStyle=T.line;x.font='12px "Geist Mono",monospace';
+  if(state==='play'){
+    const el=(now-t0)/1000,speed=140+el*7,rate=Math.max(.22,.75-el*.012);
+    if(keys.ArrowLeft)px-=520*dt;if(keys.ArrowRight)px+=520*dt;px=Math.max(PW()/2,Math.min(W-PW()/2,px));
+    spawnT-=dt;if(spawnT<=0){spawnT=rate*(.6+Math.random()*.8);const good=Math.random()<.62;bits.push({x:20+Math.random()*(W-40),y:-20,v:speed*(.8+Math.random()*.5),good,r:(Math.random()-.5)*2})}
+    for(let i=bits.length-1;i>=0;i--){const b=bits[i];b.y+=b.v*dt;b.r*=.99;
+      if(b.y>PY()-14&&b.y<PY()+10&&Math.abs(b.x-px)<PW()/2+6){bits.splice(i,1);
+        if(b.good){score++;pops.push({x:b.x,y:PY()-20,t:0,s:'+1',col:T.accent})}else{lives--;pops.push({x:b.x,y:PY()-20,t:0,s:'×',col:T.bad});if(navigator.vibrate)navigator.vibrate(30)}
+        upd();if(lives<=0)over();continue}
+      if(b.y>H+30)bits.splice(i,1)}
+  }
+  x.textAlign='center';x.textBaseline='middle';
+  for(const b of bits){x.font=`700 ${b.good?30:28}px "Geist Mono",monospace`;x.fillStyle=b.good?T.accent:T.bad;x.fillText(b.good?'1':'0',b.x,b.y)}
+  for(let i=pops.length-1;i>=0;i--){const p=pops[i];p.t+=dt;if(p.t>.7){pops.splice(i,1);continue}x.globalAlpha=1-p.t/.7;x.font='700 16px "Geist Mono",monospace';x.fillStyle=p.col;x.fillText(p.s,p.x,p.y-p.t*40);x.globalAlpha=1}
+  // the catcher: [   ]
+  const w=PW(),y=PY();x.strokeStyle=T.fg;x.lineWidth=3;x.lineCap='round';
+  x.beginPath();x.moveTo(px-w/2+10,y-16);x.lineTo(px-w/2,y-16);x.lineTo(px-w/2,y+8);x.lineTo(px+w/2,y+8);x.lineTo(px+w/2,y-16);x.lineTo(px+w/2-10,y-16);x.stroke();
+  if(state!=='play'){x.globalAlpha=.08;x.font='700 20px "Geist Mono",monospace';x.fillStyle=T.fg;for(let i=0;i<40;i++){const gx=(i*137)%W,gy=((i*89+now*.03)%(H+40))-20;x.fillText(i%3?'0':'1',gx,gy)}x.globalAlpha=1}
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>

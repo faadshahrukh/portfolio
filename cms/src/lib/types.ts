@@ -12,7 +12,7 @@ export type Project = {
   caseStudy: CaseStudy | null
   thumb: { src: string; alt: string; bg: string; fill: boolean }
 }
-export type PlayItem = { k: 'img' | 'video' | 'vimeo'; t: string; s: 's' | 'w' | 't' | 'b'; src?: string; id?: string; hash?: string; poster?: string }
+export type PlayItem = { k: 'img' | 'video' | 'vimeo' | 'play'; t: string; s: 's' | 'w' | 't' | 'b'; src?: string; id?: string; hash?: string; poster?: string; tag?: string; d?: string }
 export type Config = {
   email: string; status: string; whoami: string; profile: string; fallback: Record<string, string>
   process: { t: string; d: string; cmd: string }[]

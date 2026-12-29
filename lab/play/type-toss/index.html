@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Type Toss · Lab · Faad Shahrukh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<script src="../_theme.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;cursor:grab}
+canvas.grab{cursor:grabbing}
+.hint{position:fixed;left:0;right:0;bottom:16px;text-align:center;font:12px "Geist Mono",monospace;letter-spacing:.04em;pointer-events:none;opacity:.7}
+</style></head>
+<body>
+<canvas id="c" aria-label="Letters you can grab and throw"></canvas>
+<p class="hint" id="hint">grab a letter and throw it · tap empty space to add one · R resets</p>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');document.getElementById('hint').style.color=T.muted;
+const WORDS=['DESIGN','SYSTEMS'],CH='ABCDEFGHIJKLMNOPQRSTUVWXYZ01';
+let W,H,dpr,B=[],drag=null,last=0,mx=0,my=0,pmx=0,pmy=0;
+function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0)}
+const R=()=>Math.max(24,Math.min(46,Math.min(W,H)/13));
+function add(ch,px,py,vx=0,vy=0,col){B.push({ch,x:px,y:py,vx,vy,a:(Math.random()-.5)*.4,va:0,r:R(),col:col||T.fg})}
+function reset(){B=[];const r=R();WORDS.forEach((w,j)=>[...w].forEach((ch,i)=>add(ch,W/2+(i-(w.length-1)/2)*r*2.05,H*.25+j*r*2.4,(Math.random()-.5)*30,0,j?T.accent:T.fg)))}
+addEventListener('resize',()=>{size();for(const b of B){b.r=R();b.x=Math.min(b.x,W-b.r);b.y=Math.min(b.y,H-b.r)}});size();reset();
+const hit=(px,py)=>{for(let i=B.length-1;i>=0;i--){const b=B[i];if((px-b.x)**2+(py-b.y)**2<b.r*b.r*1.1)return b}return null};
+c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);mx=pmx=e.clientX;my=pmy=e.clientY;drag=hit(mx,my);
+  if(drag){c.classList.add('grab');B.splice(B.indexOf(drag),1);B.push(drag)}else if(B.length<80)add(CH[Math.random()*CH.length|0],mx,my,0,-80,Math.random()<.3?T.accent:T.fg)});
+c.addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+const up=()=>{if(drag){drag.vx=(mx-pmx)*40;drag.vy=(my-pmy)*40;drag=null;c.classList.remove('grab')}};
+c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{if(e.key==='r'||e.key==='R')reset()});
+function step(dt){
+  const g=still?600:1500;
+  if(drag){drag.vx=(mx-drag.x)/dt*.5;drag.vy=(my-drag.y)/dt*.5;drag.x+= (mx-drag.x)*.5;drag.y+=(my-drag.y)*.5}
+  for(const b of B){if(b!==drag){b.vy+=g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.va*dt;b.va*=.98}
+    if(b.y>H-b.r){b.y=H-b.r;b.vy*=-.45;b.vx*=.92;b.va=b.vx/b.r*.6}
+    if(b.y<b.r){b.y=b.r;b.vy*=-.45}
+    if(b.x<b.r){b.x=b.r;b.vx*=-.6}if(b.x>W-b.r){b.x=W-b.r;b.vx*=-.6}}
+  for(let k=0;k<2;k++)for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],b=B[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,m=a.r+b.r;
+    if(d<m){const nx=dx/d,ny=dy/d,o=(m-d)/2;if(a!==drag){a.x-=nx*o;a.y-=ny*o}if(b!==drag){b.x+=nx*o;b.y+=ny*o}
+      const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const im=-rv*.55;if(a!==drag){a.vx-=im*nx;a.vy-=im*ny}if(b!==drag){b.vx+=im*nx;b.vy+=im*ny}}}}
+}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.033,last?(now-last)/1000:.016);last=now;step(dt);if(drag){pmx+=(mx-pmx)*.35;pmy+=(my-pmy)*.35}
+  x.fillStyle=T.bg;x.fillRect(0,0,W,H);
+  x.strokeStyle=T.line;x.lineWidth=1;x.beginPath();x.moveTo(0,H-.5);x.lineTo(W,H-.5);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';
+  for(const b of B){x.save();x.translate(b.x,b.y);x.rotate(b.a);x.font=`400 ${b.r*1.7}px "Libre Baskerville",Georgia,serif`;x.fillStyle=b.col;x.fillText(b.ch,0,b.r*.08);x.restore()}
+}
+requestAnimationFrame(loop);
+</script>
+</body></html>

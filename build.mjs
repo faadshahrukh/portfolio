@@ -322,21 +322,37 @@ ${p.imgs[0] ? `<div class="sreveal">${fig(p.imgs[0], 0)}</div>` : ''}`;
 /* Lab (formerly Playground) */
 const isMotion = it => it.k !== 'img';
 add('playground/index.html', `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Lab · Faad Shahrukh</title><meta name="robots" content="noindex"><link rel="canonical" href="${url('lab')}"><meta http-equiv="refresh" content="0; url=${url('lab')}"><script>location.replace(${JSON.stringify(url('lab'))})</script></head><body><a href="${url('lab')}">The Lab has moved here</a></body></html>`);
+const plays = play.filter(it => it.k === 'play'), media = play.filter(it => it.k !== 'play');
+const labTag = it => it.k === 'play' ? (/game/i.test(it.tag || '') ? 'game' : 'exp') : isMotion(it) ? 'motion' : 'still';
+const labSrc = s => /^(https?:)?\/\//.test(s) ? s : BASE + String(s).replace(/^\//, '');
 add('lab/index.html', layout({
   page: 'lab', path: url('lab'), title: 'Lab · Faad Shahrukh',
-  desc: 'UI studies, visual details and micro-interactions by Faad Shahrukh.',
-  body: `<div class="page">
-${head('ls ./lab', 'Lab', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
-<div class="filt" data-filter="#pgal" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
-<div class="pgal bp sreveal" id="pgal">${play.map((it, j) => {
+  desc: 'Small games, experiments and UI studies by Faad Shahrukh. Play them right on the page.',
+  body: `<div class="page lab">
+${head('ls ./lab', 'Lab', 'Small games, experiments and UI studies. Things I make to try an idea out. Most of them you can play right here.')}
+<div class="filt" data-filter="#labwrap" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['game', 'Games'], ['exp', 'Experiments'], ['motion', 'Motion'], ['still', 'Stills']].map(([f, l, c]) => [f, l, c ?? play.filter(it => labTag(it) === f).length]).filter(([f, , c]) => f === 'all' || c).map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} items">${play.length} items</span></div>
+<div id="labwrap">
+${plays.length ? `<section class="lsec" aria-labelledby="lp-h"><h2 class="lh" id="lp-h"><span class="mono">Play</span> Games &amp; experiments</h2>
+<div class="shelf">${plays.map(it => `<article class="lcard sreveal" data-tags="${labTag(it)}">
+  <button type="button" class="lcov" data-play="${esc(labSrc(it.src))}" data-title="${esc(it.t)}" data-tag="${esc(it.tag || 'Experiment')}" data-view="Play" aria-label="Play ${esc(it.t)}">
+    <img src="${img(it.poster)}" alt="" loading="lazy"><span class="ltag mono">${esc(it.tag || 'Experiment')}</span><span class="lplay">${ICON.play} Play</span>
+  </button>
+  <div class="ltxt"><h3>${esc(it.t)}</h3>${it.d ? `<p>${esc(it.d)}</p>` : ''}</div>
+</article>`).join('\n')}</div></section>` : ''}
+${media.length ? `<section class="lsec" aria-labelledby="ls-h"><h2 class="lh" id="ls-h"><span class="mono">Look</span> UI studies &amp; motion</h2>
+<div class="pgal bp sreveal" id="pgal">${media.map((it, j) => {
     const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
-    const media = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
-    return `<div class="tile" role="button" tabindex="0" data-view="${isMotion(it) ? 'Play' : 'View'}" data-size="${it.s}" data-tags="${isMotion(it) ? 'motion' : 'still'}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
+    const m = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
+    return `<div class="tile" role="button" tabindex="0" data-view="${isMotion(it) ? 'Play' : 'View'}" data-size="${it.s}" data-tags="${labTag(it)}" data-item="${esc(JSON.stringify(item))}" aria-label="${esc(it.t)}. Open">
   <span class="lb"><span>${esc(it.t)}</span><span>${isMotion(it) ? 'Motion' : 'Still'} · ${pad2(j + 1)}</span></span>
-  <span class="im">${media}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
+  <span class="im">${m}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
 </div>`;
-  }).join('\n')}</div>
-<!-- Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these. -->
+  }).join('\n')}</div></section>` : ''}
+</div>
+<dialog class="player" id="player" aria-labelledby="pl-t">
+  <div class="pbar"><span class="mono ptag"></span><b id="pl-t"></b><a class="pnew mono" target="_blank" rel="noopener">Open in new tab ↗</a><button type="button" class="px" data-close aria-label="Close">✕</button></div>
+  <iframe title="" allow="fullscreen; gamepad" loading="lazy"></iframe>
+</dialog>
 </div>`
 }));
 

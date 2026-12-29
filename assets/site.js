@@ -359,6 +359,22 @@ addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lastPt=[e.c
 addEventListener('scroll',()=>{if(lastPt&&!hoverRaf)hoverRaf=requestAnimationFrame(()=>{hoverRaf=0;hoverAt()})},{passive:true});
 root.addEventListener('mouseleave',()=>{lastPt=null;setHover(null)});
 
+/* ---------- lab: play a game or experiment full-screen, right on the page ---------- */
+const player=$('#player');
+if(player){const fr=player.querySelector('iframe'),cur=$('#cur');let opener=null;
+  const open=b=>{opener=b;const theme=root.dataset.theme==='dark'?'dark':'light',u=b.dataset.play+(b.dataset.play.includes('?')?'&':'?')+'theme='+theme;
+    player.querySelector('#pl-t').textContent=b.dataset.title;player.querySelector('.ptag').textContent=b.dataset.tag;player.querySelector('.pnew').href=u;fr.title=b.dataset.title;fr.src=u;
+    player.showModal();if(cur)player.appendChild(cur);setTimeout(()=>{try{fr.focus()}catch(e){}},200)};
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){e.preventDefault();open(b)}});
+  player.addEventListener('click',e=>{if(e.target===player||e.target.closest('[data-close]'))player.close()});
+  player.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();player.close()}});
+  /* over the game the page's custom cursor can't follow, so it steps aside */
+  fr.addEventListener('mouseenter',()=>{if(cur)cur.style.opacity=0});fr.addEventListener('mouseleave',()=>{if(cur)cur.style.opacity=''});
+  addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.lab==='close'&&player.open)player.close()});
+  player.addEventListener('close',()=>{fr.src='about:blank';if(cur){cur.style.opacity='';document.body.appendChild(cur)}opener?.focus({preventScroll:true})});
+  /* hide a section heading when the filter leaves it empty */
+  addEventListener('gridchange',()=>$$('.lsec').forEach(sec=>{sec.hidden=![...sec.querySelectorAll('[data-tags]')].some(t=>!t.hidden)}))}
+
 /* ---------- lab grid ---------- */
 const pgal=$('#pgal');
 if(pgal){
