@@ -132,9 +132,12 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="${BASE}assets/site.css?v=${V}">
 <link rel="stylesheet" href="${BASE}assets/pages.css?v=${V}">
+${featured.map(p => `<link rel="preload" as="image" href="${img(p.thumb?.src || p.imgs[0])}">`).join('')}
+${page === 'home' ? `<link rel="preload" as="image" href="${img('portrait.jpg')}" fetchpriority="high"><link rel="preload" as="image" href="${img('portrait-mask.png')}">` : ''}
 ${head}</head>
 <body data-page="${page}"${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>

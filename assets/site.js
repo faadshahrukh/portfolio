@@ -282,12 +282,12 @@ if(tw){const ty=tw.querySelector('.ty'),lns=[...tw.querySelectorAll('.tout .ln')
   const release=()=>{if(after&&!after.classList.contains('go')){after.classList.add('go');requestAnimationFrame(()=>after.querySelectorAll('.sreveal').forEach(el=>{sio.unobserve(el);sio.observe(el)}))}};
   const finish=()=>{release();ty.textContent=ty.dataset.t;vals.forEach(v=>v.textContent=v.dataset.t);tw.classList.add('open','done');lns.concat(meta).forEach(e=>e.classList.add('on'))};
   async function run(){const id=++runId;tw.classList.remove('open','done');lns.concat(meta).forEach(e=>e.classList.remove('on'));vals.forEach(v=>v.textContent='');
-    await wait(120);await typeIn(ty,ty.dataset.t,38,id);if(id!==runId)return;
-    for(const l of lns){await wait(190);if(id!==runId)return;l.classList.add('on')}
-    await wait(120);tw.classList.add('open');await wait(420);
-    for(const m of meta){if(id!==runId)return;m.classList.add('on');await wait(80)}
+    await wait(350);await typeIn(ty,ty.dataset.t,70,id);if(id!==runId)return;
+    for(const l of lns){await wait(380);if(id!==runId)return;l.classList.add('on')}
+    await wait(300);tw.classList.add('open');await wait(700);
+    for(const m of meta){if(id!==runId)return;m.classList.add('on');await wait(160)}
     release();
-    for(const v of vals){if(id!==runId)return;await typeIn(v,v.dataset.t,10,id)}
+    for(const v of vals){if(id!==runId)return;await typeIn(v,v.dataset.t,22,id)}
     tw.classList.add('done')}
   /* arriving from a link to the work list (e.g. 'All work' on a case study): show everything at once */
   const deep=location.hash&&after&&after.querySelector(location.hash);
@@ -440,10 +440,10 @@ async function boot(){
   el.addEventListener('click',e=>{if(done||e.target.closest('.skipb'))return;if(ready)start();else fast=true});
   const line=async(html,cmd,ms=34)=>{const d=document.createElement('div');tx.append(d);if(cmd){const s=document.createElement('span');s.className='p';s.textContent='$ ';d.append(s);const c=document.createElement('span');d.append(c);await typeIn(c,cmd,ms)}else d.innerHTML=html;return d};
   const feat=P.filter(p=>p.featured);
-  await pause(500);
-  await line(null,'connect '+location.host+B.replace(/\/$/,''));await pause(500);
-  await line(`<span class="ok">  ✓ connected</span> <span class="dim">· ${P.length} projects · 4 design systems</span>`);await pause(600);
-  await line(null,'ls projects --sort strongest');await pause(350);
+  await pause(200);
+  await line(null,'connect '+location.host+B.replace(/\/$/,''),16);await pause(220);
+  await line(`<span class="ok">  ✓ connected</span> <span class="dim">· ${P.length} projects · 4 design systems</span>`);await pause(260);
+  await line(null,'ls projects --sort strongest',16);await pause(160);
   await line(`<span class="dim">  → ${feat.map(p=>esc(p.name)).join(' · ')} · +${P.length-feat.length} more</span>`);
   const shots=document.createElement('div');shots.className='shots';
   shots.innerHTML=feat.map(p=>`<div class="shot"><pre></pre><img alt="" src="${p.thumb}"></div>`).join('');tx.append(shots);
@@ -455,12 +455,12 @@ async function boot(){
       const d=g.getImageData(0,0,cols,rows).data;let out='';const dark=root.dataset.theme==='dark';
       for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){const q=(y*cols+x)*4;let L=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255;if(!dark)L=1-L;out+=ramp[Math.min(9,Math.floor(L*10))]}out+='\n'}
       s.querySelector('pre').textContent=out}catch(e){}res()};
-    if(im.complete&&im.naturalWidth)draw();else{im.onload=draw;im.onerror=res;setTimeout(res,1200)}})));
-  await pause(1100);
-  [...shots.children].forEach((s,i)=>fast?s.classList.add('sharp'):setTimeout(()=>s.classList.add('sharp'),i*260));
-  await pause(1300);
-  await line(null,'portfolio.build --theme '+(root.dataset.theme)+' --accent #0044FF');await pause(450);
-  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ lab  ✓ blog  ✓ portrait</span>`);await pause(600);
+    if(im.complete&&im.naturalWidth)draw();else{im.onload=draw;im.onerror=res;setTimeout(res,600)}})));
+  await pause(450);
+  [...shots.children].forEach((s,i)=>fast?s.classList.add('sharp'):setTimeout(()=>s.classList.add('sharp'),i*120));
+  await pause(600);
+  await line(null,'portfolio.build --theme '+(root.dataset.theme)+' --accent #0044FF',16);await pause(200);
+  await line(`<span class="ok">  ✓ grid  ✓ case studies  ✓ lab  ✓ blog  ✓ portrait</span>`);await pause(250);
   if(done)return;
   /* wait for the visitor */
   ready=true;skipb.hidden=true;
