@@ -296,6 +296,21 @@ if(tw){const ty=tw.querySelector('.ty'),lns=[...tw.querySelectorAll('.tout .ln')
     const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();run()}},{threshold:.2});io.observe(tw)}
   tw.querySelector('[data-rerun]').addEventListener('click',()=>{if(still)return;run()})}
 
+/* ---------- home: other projects are listed by an 'ls' in a matching terminal ---------- */
+const lsw=$('[data-ls]');
+if(lsw){const cmd=lsw.querySelector('.lsc'),cnt=lsw.querySelector('.lsn'),rows=[...lsw.querySelectorAll('.rows li')];let lid=0;
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  async function list(c){const id=++lid;rows.forEach(r=>r.classList.remove('on'));
+    cmd.textContent='';for(let i=1;i<=c.length;i++){if(id!==lid)return;cmd.textContent=c.slice(0,i);await wait(24)}
+    await wait(120);lsw.classList.add('listed');const vis=rows.filter(r=>!r.hidden);cnt.textContent=vis.length+' items';
+    for(const r of vis){if(id!==lid)return;r.classList.add('on');await wait(55)}}
+  if(still){rows.forEach(r=>r.classList.add('on'))}
+  else{lsw.classList.add('ready');cmd.textContent='';
+    const lio=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){lio.disconnect();list(cmd.dataset.t)}},{threshold:.15});lio.observe(lsw)}
+  /* a flag re-runs the listing with that filter (the generic filter has already hidden the other rows) */
+  lsw.querySelector('.filt').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f;
+    setTimeout(()=>{if(still){cnt.textContent=rows.filter(r=>!r.hidden).length+' items';return}list(f==='all'?'ls --sort strongest':'ls --'+f)},0)})}
+
 /* ---------- lightbox ---------- */
 const box=$('#box');let lbList=[],lbI=0,lbLast=null;
 function lbRender(){const it=lbList[lbI],m=box.querySelector('.st .md');

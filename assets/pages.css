@@ -646,3 +646,24 @@
 .js-gate .afterfeat:not(.go){display:none}
 .still .sreveal,.calm .sreveal{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.sreveal{opacity:1;transform:none}}
+
+/* home: other projects as a listing in a matching terminal */
+.hworks>.mono{margin-bottom:16px}
+.tbar .lsn{font-size:11px;color:var(--muted);padding-right:8px}
+.tw-ls .tout{padding-bottom:0}
+.lsbody{padding:6px 22px 18px}
+.filt.flags{margin:6px 0 10px;gap:6px}
+.filt.flags button{font:12px/1 var(--mono);text-transform:none;letter-spacing:0;min-height:36px;padding:0 12px;border-radius:8px}
+.filt.flags button[aria-pressed=true]{background:color-mix(in srgb,var(--accent-text) 16%,transparent);border-color:color-mix(in srgb,var(--accent-text) 50%,transparent);color:var(--fg)}
+.filt.flags .cnt{display:none}
+.tw-ls .rows{background:none;border-top:1px dashed var(--line)}
+.tw-ls .rows a{border-bottom:1px dashed var(--line);min-height:64px;grid-template-columns:28px 48px minmax(0,1.3fr) minmax(0,1fr) 56px}
+.tw-ls .rows a::before{content:"›";font:700 14px var(--mono);color:var(--accent-text);opacity:0;transform:translateX(-6px);transition:opacity .25s,transform .35s var(--ease)}
+.tw-ls .rows a:hover::before,.tw-ls .rows a:focus-visible::before{opacity:1;transform:none}
+.tw-ls .rows .n{font-size:clamp(19px,2vw,26px)}
+/* rows print in one after another, like command output */
+.tw-ls.ready .rows li{opacity:0;transform:translateY(6px)}
+.tw-ls .rows li.on{opacity:1;transform:none;transition:opacity .35s var(--ease),transform .35s var(--ease)}
+.tw-ls.ready .filt.flags{opacity:0;transition:opacity .4s}
+.tw-ls.ready.listed .filt.flags{opacity:1}
+@media (max-width:640px){.lsbody{padding:4px 16px 14px}.tw-ls .rows a{grid-template-columns:72px minmax(0,1fr)}.tw-ls .rows a::before{display:none}}

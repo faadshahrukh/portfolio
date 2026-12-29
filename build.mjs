@@ -234,7 +234,7 @@ const add = (rel, html) => pages.push([rel, html]);
 const tagsOf = list => [['all', 'All', list.length], ['mobile', 'Mobile apps'], ['product', 'Product & SaaS'], ['brand', 'Brand & web']].map(([f, l, n]) => [f, l, n ?? list.filter(p => p.tags.includes(f)).length]);
 const tags = tagsOf(projects);
 /* Work: one row per project; hovering a row shows its image beside the pointer (#peek) */
-const workList = (list = projects) => `<div class="filt" data-filter="#rows" role="group" aria-label="Filter projects">${tagsOf(list).map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${list.length} projects">${list.length} projects</span></div>
+const workList = (list = projects, flags = false) => `<div class="filt${flags ? ' flags' : ''}" data-filter="#rows" role="group" aria-label="Filter projects">${tagsOf(list).map(([f, l, n], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}"${flags ? ` aria-label="${l}"` : ''}>${flags ? `--${f}` : l}<sup>${n}</sup></button>`).join('')}<span class="mono cnt" data-all="${list.length} projects">${list.length} projects</span></div>
 <ul class="rows" id="rows">${list.map((p, i) => { const im = img(p.thumb?.src || p.imgs[0]); return `<li data-tags="${p.tags.join(' ')}"><a href="${p.url}" data-cmd="/work/${p.slug}" data-view="Open" data-img="${im}"><img src="${im}" alt="" loading="lazy"><span class="mono no">${pad2(i + 1)}</span><span class="n">${esc(p.name)}</span><span class="mono cat">${esc(p.cat)}</span><span class="mono yr">${esc(p.year || '')}</span></a></li>`; }).join('\n')}</ul>
 <div id="peek" aria-hidden="true"><img alt=""></div>`;
 
@@ -272,8 +272,12 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
   </div>
 </section>
 <div class="afterfeat"><section class="hworks sreveal" id="work" aria-labelledby="hw-h">
-  <div class="wh"><div><p class="mono">More work</p><h2 id="hw-h">Other projects</h2></div></div>
-  ${workList(rest)}
+  <p class="mono">More work · ${rest.length} projects</p><h2 id="hw-h" class="sr">Other projects</h2>
+  <div class="tw tw-ls" data-ls>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><span class="mono lsn" aria-live="polite">${rest.length} items</span></div>
+    <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="lsc" data-t="ls --sort strongest">ls --sort strongest</span><span class="cur"></span></p></div>
+    <div class="lsbody">${workList(rest, true)}</div>
+  </div>
 </section>`; })()}
 ${posts.length ? `<section class="writing sreveal" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">My thoughts, written down</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
