@@ -4,8 +4,8 @@ date: 2026-12-28
 tag: Curious Cases · No. 01
 summary: Links could have been any colour. An early browser made them blue in 1993, and nobody is completely sure why.
 cover: img/blog/curious-blue-link.jpg
-coverAlt: The words "click me" in large blue underlined type on a plain grey background
-coverCaption: Blue, underlined, on browser grey. You already know what it does.
+coverAlt: An early 1990s browser window on a grey page, with a blue underlined link, a purple dashed visited link and a pixel hand cursor pointing at the blue one
+coverCaption: Blue and underlined for new links, purple for visited ones, on browser grey. You already know what they do.
 ---
 
 You have never been taught that blue underlined text is a link. You just know. Your parents know. It may be the most widely understood piece of interface design in the world, and it comes from a default setting.
