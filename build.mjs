@@ -145,7 +145,7 @@ ${page === 'home' ? `<link rel="preload" as="image" href="${img('portrait.jpg')}
 ${head}</head>
 <body data-page="${page}"${bodyClass ? ` class="${bodyClass}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
-<div id="boot" role="dialog" aria-modal="true" aria-label="Loading the portfolio"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
+<div id="boot" role="dialog" aria-modal="true" aria-label="Loading the portfolio"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad@portfolio: ~</span></div><div class="tx"></div></div><button type="button" class="skipb">Skip ↵</button></div>
 <header class="top">
   <a class="mono" href="${BASE}" data-cmd="/home">Faad Shahrukh</a>
   <span class="mono">${cfg.status ? `<span class="st"><i></i>${esc(cfg.status)}</span> · ` : ''}Dhaka <span data-clock></span></span>
@@ -206,7 +206,7 @@ ${WA ? `<a class="wafab" href="${WA}" target="_blank" rel="noopener" aria-label=
   </div></div>
 </aside>
 <div id="strip" aria-live="polite"><div class="term"><div class="tx"></div></div></div>
-<div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
+<div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad@portfolio: ~</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
 <script src="${BASE}assets/data.js?v=${V}"></script>
@@ -217,6 +217,8 @@ ${scripts}<script src="${BASE}assets/site.js?v=${V}"></script>
 }
 
 /* ---------- pieces ---------- */
+/* the home page's terminal window, shared by every page so they all look alike */
+const win = ({ ttl, cmd = '', body = '', cls = '', count = '' }) => `<div class="tw sreveal ${cls}"><div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl"><span class="u">faad@portfolio: </span>${esc(ttl)}</span><span class="mono lsn">${esc(count)}</span></div>${cmd ? `<div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span>${esc(cmd)}</span></p></div>` : ''}<div class="twb">${body}</div></div>`;
 const head = (cmd, h1, lead) => `<div class="ph"><p class="prompt-line"><b>$</b> ${esc(cmd)}</p><h1>${h1}</h1>${lead ? `<p class="lead">${lead}</p>` : ''}</div>`;
 const tile = (p, { feat = false } = {}) => {
   const t = p.thumb || {}, crop = p.crop;
@@ -268,7 +270,7 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
   return `<section class="hfeat sreveal" id="featured" aria-labelledby="hf-h">
   <p class="mono">Featured project</p>
   <div class="tw" data-tw>
-    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><button type="button" class="mono rerun" data-rerun>↻ run again</button></div>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl"><span class="u">faad@portfolio: </span>~/work</span><button type="button" class="mono rerun" data-rerun>↻ run again</button></div>
     <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="ty" data-t="open ${esc(f.slug)}">open ${esc(f.slug)}</span><span class="cur"></span></p><p class="ln">→ found work/${esc(f.slug)} · ${esc(f.cat)} · ${esc(f.year || '')}</p><p class="ln">→ unfolding preview…</p></div>
     <a class="tshot" href="${f.url}" data-cmd="/work/${f.slug}" data-view="Open" tabindex="-1" aria-hidden="true"><img src="${im}" alt=""></a>
     <div class="tmeta">
@@ -281,14 +283,14 @@ ${(() => { const f = featured[0] || projects[0], rest = projects.filter(p => p !
 <div class="afterfeat"><section class="hworks sreveal" id="work" aria-labelledby="hw-h">
   <p class="mono">More work · ${rest.length} projects</p><h2 id="hw-h" class="sr">Other projects</h2>
   <div class="tw tw-ls" data-ls>
-    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl">faad@portfolio: ~/work</span><span class="mono lsn" aria-live="polite">${rest.length} items</span></div>
+    <div class="tbar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="mono ttl"><span class="u">faad@portfolio: </span>~/work</span><span class="mono lsn" aria-live="polite">${rest.length} items</span></div>
     <div class="tout mono" aria-hidden="true"><p class="cmd"><b>$</b> <span class="lsc" data-t="ls --sort strongest">ls --sort strongest</span><span class="cur"></span></p></div>
     <div class="lsbody">${workList(rest, true)}</div>
   </div>
 </section>`; })()}
 ${posts.length ? `<section class="writing sreveal" aria-labelledby="wr-h">
   <div class="wh"><div><p class="mono">Writing</p><h2 id="wr-h">My thoughts, written down</h2></div><a class="btn ghost" href="${url('blog')}" data-cmd="/blog">All posts ${ICON.arrow}</a></div>
-  <ul class="posts">${posts.slice(0, 5).map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>
+  ${win({ ttl: '~/blog', cmd: 'ls posts --newest | head -5', count: `${Math.min(5, posts.length)} of ${posts.length}`, cls: 'tw-posts', body: `<ul class="posts">${posts.slice(0, 5).map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>` })}
 </section>` : ''}
 <section class="more one sreveal">
   <a href="${url('process')}" data-cmd="/process" class="reveal"><span class="mono">How I work</span><h3>Explore, research, analyse, ideate, design, test.</h3><p>Watch the six steps play out on a website, a web app or a mobile app.</p><span class="go">/process →</span></a>
@@ -308,7 +310,7 @@ projects.forEach((p, i) => {
 <h1>${esc(p.name)}</h1>
 <p class="lead">${esc(c.lead || p.desc)}</p>
 <div class="meta">${meta.map(([k, v]) => `<div><p class="mono">${k}</p><p>${esc(v)}</p></div>`).join('')}</div>
-${p.imgs[0] ? fig(p.imgs[0], 0) : ''}`;
+${p.imgs[0] ? win({ ttl: `~/work/${p.slug}`, cmd: `open ${p.slug}`, cls: 'tw-case', body: fig(p.imgs[0], 0) }) : ''}`;
   body += sec('Overview', (c.overview || [p.desc]).map(x => `<p>${esc(x)}</p>`).join(''));
   if (c.role) body += sec('My role', `<p>${esc(c.role)}</p>`);
   if (c.challenge) body += sec('The challenge', items(c.challenge));
@@ -334,8 +336,8 @@ add('lab/index.html', layout({
   page: 'lab', path: url('lab'), title: 'Lab · Faad Shahrukh',
   desc: 'UI studies, visual details and micro-interactions by Faad Shahrukh.',
   body: `<div class="page">
-${head('ls ./lab', 'Lab', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
-<div class="filt" data-filter="#pgal" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}">${l}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
+${head('cd ~/lab', 'Lab', 'UI studies, visual details and micro-interactions. A gallery of stills and motion, outside the full case studies.')}
+${win({ ttl: '~/lab', cmd: 'ls --all', count: `${play.length} items`, cls: 'tw-lab', body: `<div class="filt flags" data-filter="#pgal" role="group" aria-label="Filter the lab">${[['all', 'All', play.length], ['still', 'Stills', play.filter(x => !isMotion(x)).length], ['motion', 'Motion', play.filter(isMotion).length]].map(([f, l, c], i) => `<button type="button" data-f="${f}" aria-pressed="${!i}" aria-label="${l}">--${f === 'still' ? 'stills' : f}<sup>${c}</sup></button>`).join('')}<span class="mono cnt" data-all="${play.length} of ${play.length}">${play.length} of ${play.length}</span></div>
 <div class="pgal bp" id="pgal">${play.map((it, j) => {
     const item = it.k === 'img' ? { k: 'img', src: img(it.src), t: it.t } : it.k === 'video' ? { k: 'video', src: img(it.src), t: it.t } : { k: 'vimeo', id: it.id, hash: it.hash, t: it.t };
     const media = it.k === 'video' ? `<video src="${img(it.src)}"${it.poster ? ` poster="${img(it.poster)}"` : ''} muted loop playsinline preload="metadata"></video>` : `<img src="${img(it.k === 'img' ? it.src : it.poster)}" alt="" loading="lazy">`;
@@ -343,7 +345,7 @@ ${head('ls ./lab', 'Lab', 'UI studies, visual details and micro-interactions. A 
   <span class="lb"><span>${esc(it.t)}</span><span>${isMotion(it) ? 'Motion' : 'Still'} · ${pad2(j + 1)}</span></span>
   <span class="im">${media}${isMotion(it) ? `<span class="badge">${ICON.play} ${it.k === 'vimeo' ? 'Play' : 'Loop'}</span>` : ''}</span>
 </div>`;
-  }).join('\n')}</div>
+  }).join('\n')}</div>` })}
 <!-- Placeholder set: stills from client projects plus the TradeMind prototype video. Faad's own experiments and micro-interaction clips replace these. -->
 </div>`
 }));
@@ -354,16 +356,16 @@ add('process/index.html', layout({
   desc: "Faad Shahrukh's design process: explore, research, analyse, ideate, design and test, played on an example website, web app or mobile app.",
   scripts: `<script src="${BASE}assets/howiwork.js?v=${V}" defer></script>\n`,
   body: `<div class="page">
-${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
-<section class="pp" id="how" data-mode="explore" aria-label="How I work, played on an example project">
+${head('cd ~/process', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
+${win({ ttl: '~/process', cmd: 'play process', cls: 'tw-pp', body: `<section class="pp" id="how" data-mode="explore" aria-label="How I work, played on an example project">
   <div class="ctl"><div class="seg" role="group" aria-label="Type of product">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
   <button type="button" class="watch" aria-pressed="false">Watch</button></div>
   <ol class="rail">${cfg.process.map((p, i) => `<li><button type="button"><span>${pad2(i + 1)}</span>${esc(p.t)}</button></li>`).join('')}</ol>
   <div class="pps" aria-live="polite">${cfg.process.map(p => `<div><h3>${esc(p.d)}</h3><code>$ ${esc(p.cmd)}</code></div>`).join('')}</div>
   <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
-</section>
+</section>` })}
 <h2 class="sub">The six steps</h2>
-<ol class="pipe">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
+${win({ ttl: '~/process', cmd: 'cat steps.md', count: `${cfg.process.length} steps`, cls: 'tw-steps', body: `<ol class="pipe">${cfg.process.map((s, i) => `<li><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>` })}
 <p class="note">Steps and wording from Faad's resume. Project-by-project process detail lives in each case study.</p>
 </div>`
 }));
@@ -372,8 +374,8 @@ ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tes
 add('blog/index.html', layout({
   page: 'blog', path: url('blog'), title: 'Blog · Faad Shahrukh', desc: 'Faad Shahrukh’s thoughts on design, the products he builds and the small details he can’t stop noticing.',
   body: `<div class="page">
-${head('ls posts', 'Blog', 'My thoughts on design, the products I build and the small details I can’t stop noticing.')}
-${posts.length ? `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>`
+${head('cd ~/blog', 'Blog', 'My thoughts on design, the products I build and the small details I can’t stop noticing.')}
+${posts.length ? `${win({ ttl: '~/blog', cmd: 'ls posts --newest', count: `${posts.length} posts`, cls: 'tw-posts', body: `<ul class="posts">${posts.map(p => `<li><a href="${p.url}" data-cmd="/blog/${p.slug}"><time datetime="${esc(p.date)}">${esc(nice(p.date))}<br>${p.mins} min read</time><div><h3>${esc(p.title)}</h3>${p.summary ? `<p>${esc(p.summary)}</p>` : ''}</div>${p.cover ? `<img src="${img(p.cover)}" alt="" loading="lazy">` : '<span></span>'}</a></li>`).join('')}</ul>` })}`
       : `<div class="empty term"><div class="tx"><span class="p">$</span> ls posts\n<span class="dim">0 posts · first one coming soon</span></div></div>`}
 </div>`
 }));
@@ -454,7 +456,7 @@ add('contact/index.html', layout({
   page: 'contact', path: url('contact'), title: 'Contact · Faad Shahrukh', desc: 'Write to Faad Shahrukh about a project, a role or a collaboration.',
   body: `<div class="page">
 ${head('mail faadshahrukh@gmail.com', 'Say hello.', 'Projects, roles or a quick question. This opens an email in your own mail app, so nothing is stored here.')}
-<form class="compose term" id="compose"><div class="tb"><i></i><i></i><i></i><span>new message</span></div><div class="tx">
+<form class="compose term" id="compose"><div class="tb"><i></i><i></i><i></i><span>faad@portfolio: ~/mail</span></div><div class="tx">
   <label><span>to:</span><input value="${cfg.email}" readonly aria-label="To"></label>
   <label><span>name:</span><input name="name" autocomplete="name" required aria-label="Your name"></label>
   <label><span>email:</span><input name="email" type="email" autocomplete="email" aria-label="Your email (optional)" placeholder="optional"></label>
@@ -471,16 +473,16 @@ const R = cfg.resume;
 add('resume/index.html', layout({
   page: 'resume', path: url('resume'), title: 'Resume · Faad Shahrukh', desc: 'Resume of Faad Shahrukh, Senior Product Designer.',
   body: `<div class="page cv">
-${head('cat resume.md', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
+${head('whois faad', 'Faad Shahrukh', 'Senior Product Designer · Dhaka, Bangladesh')}
 <div class="direct" style="margin:-20px 0 40px"><a class="btn" href="${RESUME_PDF}" download="Faad_Shahrukh_Resume.pdf">Download PDF ↓</a><a class="btn ghost" href="mailto:${cfg.email}">${cfg.email}</a>${waBtn()}<a class="btn ghost" href="https://www.linkedin.com/in/faadshahrukh/" target="_blank" rel="noopener">linkedin.com/in/faadshahrukh ↗</a></div>
-<section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
+${win({ ttl: '~/resume.md', cmd: 'cat resume.md', cls: 'tw-doc', body: `<section><h2>Summary</h2>${R.tagline ? `<p class="big">${esc(R.tagline)}</p>` : ''}<p>${esc(R.summary)}</p></section>
 <section><h2>Experience</h2>${R.roles.map(r => `<div class="role"><h3>${esc(r.title)} · ${esc(r.co)}</h3><span class="mono">${esc(r.when)}</span><ul>${r.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`).join('')}</section>
 ${R.strengths ? `<section><h2>Core strengths</h2><ul class="kp">${R.strengths.map(x => `<li><b>${esc(x.k)}</b>: ${esc(x.v)}</li>`).join('')}</ul></section>` : ''}
 <section><h2>Key projects</h2><ul class="kp">${R.projects.map(x => `<li><b>${esc(x.name)}</b>: ${esc(x.d)}${x.links ? ' ' + x.links.map(l => `<a href="${esc(l.h)}" target="_blank" rel="noopener">${esc(l.l)} ↗</a>`).join(' · ') : ''}</li>`).join('')}</ul></section>
 <section><h2>Process</h2><p>${cfg.process.map(s => s.t).join(' → ')}. <a href="${url('process')}" data-cmd="/process" style="color:var(--accent-text)">/process →</a></p></section>
 <section><h2>Skills</h2><p><b>Design:</b> ${esc(R.skills.join(', '))}</p><p style="margin-top:8px"><b>Tools:</b> ${esc(R.tools.join(', '))}</p><p style="margin-top:8px"><b>Languages:</b> ${esc(R.languages.join(', '))}</p></section>
 <section><h2>Education</h2>${cfg.education.map(e => `<p>${esc(e.where)}: ${esc(e.what)} (${esc(e.when)})</p>`).join('')}</section>
-<section><h2>Achievements</h2>${R.achievements.map(a => `<p>${esc(a)}</p>`).join('')}</section>
+<section><h2>Achievements</h2>${R.achievements.map(a => `<p>${esc(a)}</p>`).join('')}</section>` })}
 </div>`
 }));
 
@@ -489,8 +491,8 @@ const nowSrc = fs.existsSync(path.join(SRC, 'now.md')) ? frontMatter(read('now.m
 add('now/index.html', layout({
   page: 'now', path: url('now'), title: 'Now · Faad Shahrukh', desc: 'What Faad Shahrukh is working on and learning right now.',
   body: `<div class="page post">
-${head('cat now.md', 'Now', nowSrc?.meta.updated ? `Updated ${esc(nowSrc.meta.updated)} · Dhaka` : 'What I’m working on and learning this month.')}
-${nowSrc && nowSrc.body.trim() ? `<div class="body">${md(nowSrc.body)}</div>` : `<div class="empty term"><div class="tx"><span class="p">$</span> cat now.md\n<span class="dim">not written yet · Faad updates this page by hand each month</span></div></div>`}
+${head('cd ~/now', 'Now', nowSrc?.meta.updated ? `Updated ${esc(nowSrc.meta.updated)} · Dhaka` : 'What I’m working on and learning this month.')}
+${nowSrc && nowSrc.body.trim() ? win({ ttl: '~/now.md', cmd: 'cat now.md', cls: 'tw-doc', body: `<div class="body">${md(nowSrc.body)}</div>` }) : `<div class="empty term"><div class="tx"><span class="p">$</span> cat now.md\n<span class="dim">not written yet · Faad updates this page by hand each month</span></div></div>`}
 </div>`
 }));
 
@@ -499,7 +501,7 @@ add('404.html', layout({
   page: '404', path: BASE + '404.html', title: 'Not found · Faad Shahrukh', desc: 'That page does not exist.',
   body: `<div class="page nf" id="nf">
 <div class="ph"><h1>Not found.</h1></div>
-<div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"><span class="p">$</span> open /<span class="asked"></span>
+<div class="term"><div class="tb"><i></i><i></i><i></i><span>faad@portfolio: ~</span></div><div class="tx"><span class="p">$</span> open /<span class="asked"></span>
 <span class="dim">zsh: command not found: /<span class="asked"></span></span>
 <span class="sug"></span></div></div>
 <div class="direct"><a class="btn" href="${BASE}" data-cmd="/home">Go home</a><a class="btn ghost" href="${url('#work')}" data-cmd="/work">See the work</a></div>
