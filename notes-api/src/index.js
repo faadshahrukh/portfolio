@@ -12,6 +12,9 @@ const INK = ['k', 'a', 'r'];
 const BLOCK = /\b(fuck|shit|cunt|nigg|fag|retard|whore|slut|porn|xxx|casino|viagra|crypto ?pump)\w*/i;
 const LINK = /(https?:\/\/|www\.|\.(com|net|xyz|ru|io|ly)\b)/i;
 let ready = null;
+/* defaults, so the worker also runs when deployed from the Cloudflare dashboard without wrangler.toml */
+const DEF_REPO = 'faadshahrukh/portfolio';
+const DEF_ORIGINS = 'https://faadshahrukh.github.io,http://localhost:5173,http://localhost:5174,http://localhost:5175';
 const adminOk = new Map();
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -48,7 +51,7 @@ async function isAdmin(req, env) {
   if (!t) return false;
   const k = await sha(t), hit = adminOk.get(k);
   if (hit && hit > Date.now()) return true;
-  const r = await fetch(`${env.GITHUB_API || 'https://api.github.com'}/repos/${env.REPO}`, { headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-notes' } });
+  const r = await fetch(`${env.GITHUB_API || 'https://api.github.com'}/repos/${env.REPO || DEF_REPO}`, { headers: { Authorization: `Bearer ${t}`, Accept: 'application/vnd.github+json', 'User-Agent': 'portfolio-notes' } });
   if (!r.ok) return false;
   const j = await r.json();
   if (!j.permissions?.push) return false;
@@ -59,7 +62,7 @@ async function isAdmin(req, env) {
 export default {
   async fetch(req, env) {
     const origin = req.headers.get('Origin') || '';
-    const allowed = (env.ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const allowed = (env.ORIGINS || DEF_ORIGINS).split(',').map(s => s.trim()).filter(Boolean);
     const cors = { 'Access-Control-Allow-Origin': allowed.includes(origin) ? origin : allowed[0] || '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Note-Token', 'Access-Control-Max-Age': '86400', Vary: 'Origin' };
     const json = (d, s = 200) => new Response(JSON.stringify(d), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...cors } });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });

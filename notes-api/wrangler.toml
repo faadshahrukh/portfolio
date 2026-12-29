@@ -13,4 +13,4 @@ ORIGINS = "https://faadshahrukh.github.io,http://localhost:5173,http://localhost
 [[d1_databases]]
 binding = "DB"
 database_name = "portfolio-notes"
-database_id = "00000000-0000-0000-0000-000000000000"
+database_id = "20e26449-dcd6-4365-ae85-86be90778977"
