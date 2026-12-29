@@ -3,6 +3,7 @@
    Usage: node build.mjs [--base=/] [--img=/img/] [--site=https://example.com]
    Reads _src/*, writes real HTML pages next to this file (index.html, work/<slug>/, blog/<slug>/ …),
    plus assets/data.js, sitemap.xml, rss.xml and robots.txt. */
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,7 +17,10 @@ const projects = JSON.parse(read('projects.json'));
 const play = JSON.parse(read('playground.json'));
 const cfg = JSON.parse(read('config.json'));
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const img = p => IMG + String(p).replace(/^img\//, '');
+/* image URLs carry a short hash of the file, so a replaced image (same name) shows straight away instead of an old cached copy */
+const IMGV = new Map();
+const imgv = rel => { if (!IMGV.has(rel)) { let v = ''; try { v = createHash('md5').update(fs.readFileSync(path.join(DIR, 'img', rel))).digest('hex').slice(0, 8); } catch (e) {} IMGV.set(rel, v); } return IMGV.get(rel); };
+const img = p => { const rel = String(p).replace(/^img\//, ''); if (/^(https?:)?\/\//.test(rel)) return rel; const v = imgv(rel.split('?')[0]); return IMG + rel + (v && !rel.includes('?') ? `?v=${v}` : ''); };
 const url = id => !id ? BASE : id.startsWith('#') ? BASE + id : `${BASE}${id}/`;
 const pad2 = n => String(n).padStart(2, '0');
 const N = projects.length;
