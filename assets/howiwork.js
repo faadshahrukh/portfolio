@@ -126,10 +126,10 @@ function mobile(){
     }}};
 }
 
-/* ---------- player ---------- */
-const stg=$('.stg'),eg=$('.eg'),ex=$('.ly.ex'),re=$('.ly.re'),an=$('.ly.an'),dev=$('.ly.dev'),fb=$('.fb');
-const rail=$$('.rail button'),says=$$('.pps>div'),segs=$$('.seg button'),watch=$('.watch');
-let type='website',step=0,ctl=null,playing=false,t0=0,raf=0,timers=[],demo=0,touched=false;
+/* ---------- scroll flow: the step in the middle of the screen drives the pinned stage ---------- */
+const stg=$('.stg'),eg=$('.eg'),sp=$('.sp'),ex=$('.ly.ex'),re=$('.ly.re'),an=$('.ly.an'),dev=$('.ly.dev'),fb=$('.fb');
+const steps=$$('.st'),dots=$$('.dots i'),segs=$$('.seg button');
+let type='website',step=-1,ctl=null,timers=[],demo=0,touched=false;
 const later=(fn,ms)=>{timers.push(setTimeout(fn,still?0:ms))};
 const clearT=()=>{timers.forEach(clearTimeout);timers=[];clearTimeout(demo)};
 
@@ -154,45 +154,34 @@ function runDemo(n){
     p.classList.add('on');p.style.transform=`translate(${r.left-a.left+r.width*.55}px,${r.top-a.top+r.height*.55}px)`;
     demo=setTimeout(()=>{ctl.tap(b);runDemo(n+1)},950)},n?1100:1200);
 }
-function enter(i){
+function enter(i,force){
+  if(i===step&&!force)return;
   clearT();step=i;const mode=MODES[i];root.dataset.mode=mode;
-  rail.forEach((b,j)=>{b.classList.toggle('done',j<i);j===i?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current');b.style.setProperty('--p',j<i?1:0)});
-  says.forEach((d,j)=>{d.classList.toggle('on',j===i);d.inert=j!==i});
+  steps.forEach((s,j)=>{s.classList.toggle('on',j===i);s.classList.toggle('done',j<i)});
+  dots.forEach((d,j)=>d.classList.toggle('on',j<=i));
+  root.style.setProperty('--prog',(i/(MODES.length-1)).toFixed(3));
+  sp.textContent=`${String(i+1).padStart(2,'0')} · ${steps[i].querySelector('h2').textContent}`;
   ex.classList.toggle('on',mode==='explore');re.classList.toggle('on',mode==='research');an.classList.toggle('on',mode==='analysis');
   dev.classList.toggle('on',['wire','design','test'].includes(mode));
   [ex,re,an].forEach(l=>l.inert=!l.classList.contains('on'));
   stopDemo();ctl.reset();const live=mode==='test';dev.inert=!live;ctl.inactive&&ctl.inactive(live);
   if(mode==='explore'){const typed=ex.querySelector('.typed'),txt=TYPES[type].brief;typed.textContent='';ex.querySelectorAll('.chip').forEach(c=>c.classList.remove('in'));
     if(still){typed.textContent=txt;ex.querySelectorAll('.chip').forEach(c=>c.classList.add('in'))}
-    else{let n=0;const tick=()=>{typed.textContent=txt.slice(0,++n);if(n<txt.length)timers.push(setTimeout(tick,22));else ex.querySelectorAll('.chip').forEach((c,j)=>later(()=>c.classList.add('in'),300+j*350))};later(tick,250)}}
-  if(mode==='research'){const ns=re.querySelectorAll('.nt');ns.forEach(n=>n.classList.remove('in'));ns.forEach((n,j)=>later(()=>n.classList.add('in'),200+j*700))}
+    else{let n=0;const tick=()=>{typed.textContent=txt.slice(0,++n);if(n<txt.length)timers.push(setTimeout(tick,18));else ex.querySelectorAll('.chip').forEach((c,j)=>later(()=>c.classList.add('in'),250+j*300))};later(tick,200)}}
+  if(mode==='research'){const ns=re.querySelectorAll('.nt');ns.forEach(n=>n.classList.remove('in'));ns.forEach((n,j)=>later(()=>n.classList.add('in'),150+j*450))}
   if(mode==='analysis'){const T=TYPES[type];an.querySelectorAll('.node').forEach(n=>n.classList.remove('pain'));an.querySelectorAll('.tag').forEach(t=>t.classList.remove('in'));
-    later(()=>{an.querySelector(`.node[data-n="${T.pain}"]`).classList.add('pain');an.querySelector('.tag.bad').classList.add('in')},900);later(()=>an.querySelector('.tag.good').classList.add('in'),2600)}
+    later(()=>{an.querySelector(`.node[data-n="${T.pain}"]`).classList.add('pain');an.querySelector('.tag.bad').classList.add('in')},700);later(()=>an.querySelector('.tag.good').classList.add('in'),1900)}
   if(live){touched=false;runDemo(0)}
-  t0=performance.now();
 }
-/* Watch: plays the steps in order; a step's bar fills while it plays */
-function frame(now){
-  raf=requestAnimationFrame(frame);if(!playing)return;
-  const p=clamp((now-t0)/DUR[step]);rail[step].style.setProperty('--p',p);
-  if(p>=1){if(step<MODES.length-1)enter(step+1);else setPlay(false,true)}
-}
-function setPlay(on,ended){
-  playing=on&&!still;watch.setAttribute('aria-pressed',playing);
-  watch.dataset.ended=ended?1:'';
-  watch.innerHTML=playing?svg('M6 4h4v16H6zM14 4h4v16h-4z'):ended?svg('M12 5a7 7 0 1 1-6.6 4.7M5 4v5h5'):svg('M7 4l13 8-13 8z');
-  watch.setAttribute('aria-label',playing?'Pause':ended?'Play the steps again':'Play the steps');watch.title=watch.getAttribute('aria-label');
-  if(playing){t0=performance.now()-(parseFloat(rail[step].style.getPropertyValue('--p'))||0)*DUR[step]}
-}
-watch.onclick=()=>{if(playing)setPlay(false);else{if(step===MODES.length-1&&rail[step].style.getPropertyValue('--p')>=1||watch.dataset.ended)enter(0);setPlay(true)}};
-rail.forEach((b,i)=>b.onclick=()=>{setPlay(false);enter(i)});
-segs.forEach(b=>b.onclick=()=>{if(b.dataset.type===type)return;type=b.dataset.type;segs.forEach(s=>s.setAttribute('aria-pressed',s===b));render();enter(0);setPlay(true)});
-root.addEventListener('keydown',e=>{if(!e.target.closest('.rail'))return;const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!k)return;e.preventDefault();const n=clamp(step+k,0,5);setPlay(false);enter(n);rail[n].focus()});
-
-render();enter(0);setPlay(false);requestAnimationFrame(frame);
-/* start watching when the player comes into view; pause while it is off screen */
-let auto=true;
-const io=new IntersectionObserver(es=>{for(const e of es){if(e.isIntersecting&&e.intersectionRatio>=.35){if(auto&&!still){auto=false;enter(0);setPlay(true)}}else if(playing&&!e.isIntersecting){setPlay(false)}}},{threshold:[0,.35]});
-io.observe(stg);
-watch.addEventListener('click',()=>{auto=false});rail.forEach(b=>b.addEventListener('click',()=>{auto=false}));
+/* the active step is the last one whose top has passed a reading line:
+   the middle of the screen on wide screens, just below the pinned stage on narrow ones */
+const stick=$('.stick'),narrow=matchMedia('(max-width:959px)');
+const line=()=>narrow.matches?stick.getBoundingClientRect().bottom+70:innerHeight*.5;
+let rq=0;
+function pick(){rq=0;const L=line();let a=0;steps.forEach((s,j)=>{if(s.getBoundingClientRect().top<=L)a=j});enter(a)}
+addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(pick)},{passive:true});addEventListener('resize',()=>{if(!rq)rq=requestAnimationFrame(pick)});
+/* clicking a step scrolls it to the middle */
+steps.forEach(s=>s.addEventListener('click',e=>{if(e.target.closest('a,button'))return;{const y=s.getBoundingClientRect().top+scrollY-(narrow.matches?stick.getBoundingClientRect().height+40:innerHeight*.5-60);scrollTo({top:y,behavior:still?'auto':'smooth'})}}));
+segs.forEach(b=>b.onclick=()=>{if(b.dataset.type===type)return;type=b.dataset.type;segs.forEach(s=>s.setAttribute('aria-pressed',s===b));render();enter(Math.max(step,0),true)});
+render();enter(0,true);pick();
 })();

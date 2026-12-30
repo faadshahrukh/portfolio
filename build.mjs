@@ -420,13 +420,14 @@ add('process/index.html', layout({
   scripts: `<script src="${BASE}assets/howiwork.js?v=${V}" defer></script>\n`,
   body: `<div class="page">
 ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
-<section class="pp sreveal" id="how" data-mode="explore" aria-label="How I work, played on an example project">
-  <div class="ctl"><div class="segw"><span class="mono lbl" id="seg-l">Show it on an example</span><div class="seg" role="group" aria-labelledby="seg-l">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div></div>
-  <button type="button" class="watch" aria-pressed="false" aria-label="Play the steps"></button></div>
-  <ol class="rail">${cfg.process.map((p, i) => `<li><button type="button"><span>${pad2(i + 1)}</span>${esc(p.t)}</button></li>`).join('')}</ol>
-  <div class="pps" aria-live="polite">${cfg.process.map(p => { const out = String(p.out || '').split(',').map(x => x.trim()).filter(Boolean);
-    return `<div><h3>${esc(p.d)}</h3>${out.length || p.time ? `<dl class="pm">${out.length ? `<div><dt>What you get</dt><dd>${out.map(o => `<span>${esc(o)}</span>`).join('')}</dd></div>` : ''}${p.time ? `<div><dt>Typical time</dt><dd><span>${esc(p.time)}</span></dd></div>` : ''}</dl>` : ''}<code>$ ${esc(p.cmd)}</code></div>`; }).join('')}</div>
-  <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
+<section class="pp flow" id="how" data-mode="explore" aria-label="How I work: six steps, shown on an example project as you scroll">
+  <ol class="steps">${cfg.process.map((p, i) => { const out = String(p.out || '').split(',').map(x => x.trim()).filter(Boolean);
+    return `<li class="st${i ? '' : ' on'}" data-i="${i}"><span class="stn mono">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h2>${esc(p.t)}</h2><p>${esc(p.d)}</p>${out.length || p.time ? `<dl class="pm">${out.length ? `<div><dt>What you get</dt><dd>${out.map(o => `<span>${esc(o)}</span>`).join('')}</dd></div>` : ''}${p.time ? `<div><dt>Typical time</dt><dd><span>${esc(p.time)}</span></dd></div>` : ''}</dl>` : ''}<code>$ ${esc(p.cmd)}</code></li>`; }).join('')}</ol>
+  <div class="stick">
+    <div class="ctl"><span class="mono lbl" id="seg-l">Example</span><div class="seg" role="group" aria-labelledby="seg-l">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div></div>
+    <div class="stg"><span class="eg"></span><span class="sp mono" aria-hidden="true"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
+    <div class="dots" aria-hidden="true">${cfg.process.map(() => '<i></i>').join('')}</div>
+  </div>
 </section>
 <section class="pnext sreveal" aria-labelledby="pn-h">
   <div><p class="mono">Starting a project?</p><h2 id="pn-h">Every project starts at step one: your goals, your audience, your market.</h2><p>Tell me about yours, or see how the steps played out on real products.</p></div>

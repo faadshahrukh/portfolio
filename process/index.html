@@ -40,8 +40,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400;700&family=Libre+Baskerville:ital,wght@0,400;1,400&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="/assets/site.css?v=359bf3e0">
-<link rel="stylesheet" href="/assets/pages.css?v=359bf3e0">
+<link rel="stylesheet" href="/assets/site.css?v=31bddde7">
+<link rel="stylesheet" href="/assets/pages.css?v=31bddde7">
 <link rel="preload" as="image" href="/img/p/trademind-1.jpg?v=84cf5ead"><link rel="preload" as="image" href="/img/p/wearesms-1.jpg?v=c08d69cf"><link rel="preload" as="image" href="/img/dokpro.jpg?v=bb3a30bf">
 
 </head>
@@ -55,12 +55,13 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <main id="main">
 <div class="page">
 <div class="ph"><p class="prompt-line"><b>$</b> cat process.md</p><h1>How I work</h1><p class="lead">Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.</p></div>
-<section class="pp sreveal" id="how" data-mode="explore" aria-label="How I work, played on an example project">
-  <div class="ctl"><div class="segw"><span class="mono lbl" id="seg-l">Show it on an example</span><div class="seg" role="group" aria-labelledby="seg-l"><button type="button" data-type="website" aria-pressed="true">Website</button><button type="button" data-type="webapp" aria-pressed="false">Web app</button><button type="button" data-type="mobile" aria-pressed="false">Mobile app</button></div></div>
-  <button type="button" class="watch" aria-pressed="false" aria-label="Play the steps"></button></div>
-  <ol class="rail"><li><button type="button"><span>01</span>Explore</button></li><li><button type="button"><span>02</span>Research</button></li><li><button type="button"><span>03</span>Analysis</button></li><li><button type="button"><span>04</span>Ideate</button></li><li><button type="button"><span>05</span>Design</button></li><li><button type="button"><span>06</span>Test</button></li></ol>
-  <div class="pps" aria-live="polite"><div><h3>Identify project goals, audience needs and the market landscape.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Project goals</span><span>Audience needs</span><span>Market landscape</span></dd></div></dl><code>$ explore --goals --audience --market</code></div><div><h3>Conduct user interviews, surveys and competitor analysis.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Interview findings</span><span>Survey results</span><span>Competitor analysis</span></dd></div></dl><code>$ research --interviews --surveys --competitors</code></div><div><h3>Identify design challenges and improvement opportunities.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Design challenges</span><span>Improvement opportunities</span></dd></div></dl><code>$ analyse --challenges --opportunities</code></div><div><h3>Brainstorm potential solutions and design features.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Solution ideas</span><span>Design features</span></dd></div></dl><code>$ ideate --solutions --features</code></div><div><h3>Develop wireframes and prototypes.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Wireframes</span><span>Prototypes</span></dd></div></dl><code>$ design --wireframes --prototypes</code></div><div><h3>Test for usability, collect feedback and iterate for an optimised user experience.</h3><dl class="pm"><div><dt>What you get</dt><dd><span>Usability feedback</span><span>Iterations</span></dd></div></dl><code>$ test --feedback &amp;&amp; iterate</code></div></div>
-  <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
+<section class="pp flow" id="how" data-mode="explore" aria-label="How I work: six steps, shown on an example project as you scroll">
+  <ol class="steps"><li class="st on" data-i="0"><span class="stn mono">01 / 06</span><h2>Explore</h2><p>Identify project goals, audience needs and the market landscape.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Project goals</span><span>Audience needs</span><span>Market landscape</span></dd></div></dl><code>$ explore --goals --audience --market</code></li><li class="st" data-i="1"><span class="stn mono">02 / 06</span><h2>Research</h2><p>Conduct user interviews, surveys and competitor analysis.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Interview findings</span><span>Survey results</span><span>Competitor analysis</span></dd></div></dl><code>$ research --interviews --surveys --competitors</code></li><li class="st" data-i="2"><span class="stn mono">03 / 06</span><h2>Analysis</h2><p>Identify design challenges and improvement opportunities.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Design challenges</span><span>Improvement opportunities</span></dd></div></dl><code>$ analyse --challenges --opportunities</code></li><li class="st" data-i="3"><span class="stn mono">04 / 06</span><h2>Ideate</h2><p>Brainstorm potential solutions and design features.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Solution ideas</span><span>Design features</span></dd></div></dl><code>$ ideate --solutions --features</code></li><li class="st" data-i="4"><span class="stn mono">05 / 06</span><h2>Design</h2><p>Develop wireframes and prototypes.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Wireframes</span><span>Prototypes</span></dd></div></dl><code>$ design --wireframes --prototypes</code></li><li class="st" data-i="5"><span class="stn mono">06 / 06</span><h2>Test</h2><p>Test for usability, collect feedback and iterate for an optimised user experience.</p><dl class="pm"><div><dt>What you get</dt><dd><span>Usability feedback</span><span>Iterations</span></dd></div></dl><code>$ test --feedback &amp;&amp; iterate</code></li></ol>
+  <div class="stick">
+    <div class="ctl"><span class="mono lbl" id="seg-l">Example</span><div class="seg" role="group" aria-labelledby="seg-l"><button type="button" data-type="website" aria-pressed="true">Website</button><button type="button" data-type="webapp" aria-pressed="false">Web app</button><button type="button" data-type="mobile" aria-pressed="false">Mobile app</button></div></div>
+    <div class="stg"><span class="eg"></span><span class="sp mono" aria-hidden="true"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
+    <div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
 </section>
 <section class="pnext sreveal" aria-labelledby="pn-h">
   <div><p class="mono">Starting a project?</p><h2 id="pn-h">Every project starts at step one: your goals, your audience, your market.</h2><p>Tell me about yours, or see how the steps played out on real products.</p></div>
@@ -124,8 +125,8 @@ for(const ev of ['pagereveal','pageswap'])addEventListener(ev,e=>{const v=e.view
 <div id="nav" aria-hidden="true"><div class="term"><div class="tb"><i></i><i></i><i></i><span>faad — zsh</span></div><div class="tx"></div></div></div>
 <div id="box" role="dialog" aria-modal="true" aria-label="Media viewer"><div class="bt"><span class="mono n0"></span><button type="button" class="x">Close ✕</button></div><div class="st"><div class="md"></div><button type="button" class="nv p" aria-label="Previous">←</button><button type="button" class="nv n" aria-label="Next">→</button></div><div class="cp"><span class="cap"></span><span class="lk"></span></div></div>
 <div id="cur" aria-hidden="true"><i></i></div>
-<script src="/assets/data.js?v=359bf3e0"></script>
-<script src="/assets/howiwork.js?v=359bf3e0" defer></script>
-<script src="/assets/site.js?v=359bf3e0"></script>
+<script src="/assets/data.js?v=31bddde7"></script>
+<script src="/assets/howiwork.js?v=31bddde7" defer></script>
+<script src="/assets/site.js?v=31bddde7"></script>
 </body>
 </html>
