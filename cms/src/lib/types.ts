@@ -15,7 +15,7 @@ export type Project = {
 export type PlayItem = { k: 'img' | 'video' | 'vimeo' | 'play'; t: string; s: 's' | 'w' | 't' | 'b'; src?: string; id?: string; hash?: string; poster?: string; tag?: string; d?: string }
 export type Config = {
   email: string; status: string; whoami: string; profile: string; fallback: Record<string, string>
-  process: { t: string; d: string; cmd: string }[]
+  process: { t: string; d: string; cmd: string; out?: string; time?: string }[]
   experience: { when: string; co: string; title: string; tag?: string }[]
   stats: { n: string; l: string }[]
   skills: string[]; tools: string[]

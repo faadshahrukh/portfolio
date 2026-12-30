@@ -421,15 +421,17 @@ add('process/index.html', layout({
   body: `<div class="page">
 ${head('cat process.md', 'How I work', 'Six steps, from first questions to a tested, shipped interface. The same loop runs on every project, sized to the problem.')}
 <section class="pp sreveal" id="how" data-mode="explore" aria-label="How I work, played on an example project">
-  <div class="ctl"><div class="seg" role="group" aria-label="Type of product">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div>
-  <button type="button" class="watch" aria-pressed="false">Watch</button></div>
+  <div class="ctl"><div class="segw"><span class="mono lbl" id="seg-l">Show it on an example</span><div class="seg" role="group" aria-labelledby="seg-l">${[['website', 'Website'], ['webapp', 'Web app'], ['mobile', 'Mobile app']].map(([k, l], i) => `<button type="button" data-type="${k}" aria-pressed="${!i}">${l}</button>`).join('')}</div></div>
+  <button type="button" class="watch" aria-pressed="false" aria-label="Play the steps"></button></div>
   <ol class="rail">${cfg.process.map((p, i) => `<li><button type="button"><span>${pad2(i + 1)}</span>${esc(p.t)}</button></li>`).join('')}</ol>
-  <div class="pps" aria-live="polite">${cfg.process.map(p => `<div><h3>${esc(p.d)}</h3><code>$ ${esc(p.cmd)}</code></div>`).join('')}</div>
+  <div class="pps" aria-live="polite">${cfg.process.map(p => { const out = String(p.out || '').split(',').map(x => x.trim()).filter(Boolean);
+    return `<div><h3>${esc(p.d)}</h3>${out.length || p.time ? `<dl class="pm">${out.length ? `<div><dt>What you get</dt><dd>${out.map(o => `<span>${esc(o)}</span>`).join('')}</dd></div>` : ''}${p.time ? `<div><dt>Typical time</dt><dd><span>${esc(p.time)}</span></dd></div>` : ''}</dl>` : ''}<code>$ ${esc(p.cmd)}</code></div>`; }).join('')}</div>
   <div class="stg"><span class="eg"></span><div class="ly ex"></div><div class="ly re"></div><div class="ly an"></div><div class="ly dev"></div><div class="fb" aria-live="polite"></div></div>
 </section>
-<h2 class="sub">The six steps</h2>
-<ol class="pipe sreveal">${cfg.process.map((s, i) => `<li class="reveal"><span class="n">${pad2(i + 1)} / ${pad2(cfg.process.length)}</span><h3>${esc(s.t)}</h3><p>${esc(s.d)}<br><code>$ ${esc(s.cmd)}</code></p></li>`).join('')}</ol>
-<p class="note">Steps and wording from Faad's resume. Project-by-project process detail lives in each case study.</p>
+<section class="pnext sreveal" aria-labelledby="pn-h">
+  <div><p class="mono">Starting a project?</p><h2 id="pn-h">Every project starts at step one: your goals, your audience, your market.</h2><p>Tell me about yours, or see how the steps played out on real products.</p></div>
+  <div class="pnb"><button type="button" class="btn" data-note aria-haspopup="dialog">Drop a mail ${ICON.arrow}</button><a class="btn ghost" href="${url('#work')}" data-cmd="/work">See case studies</a></div>
+</section>
 </div>`
 }));
 

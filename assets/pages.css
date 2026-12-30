@@ -202,7 +202,7 @@
    Faad's six steps, played on an example website, web app or mobile app. Example content is labelled. */
 .pp{--p-scr:#fff;--p-blk:#f6f6f3;--p-card:#fff;--p-dial:#e4e4df;--p-shadow:rgba(20,30,45,.16);margin:8px 0 64px}
 :root[data-theme=dark] .pp{--p-scr:#0b0f15;--p-blk:#121821;--p-card:#10141b;--p-dial:#1f2835;--p-shadow:rgba(0,0,0,.6)}
-.pp .ctl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.pp .ctl{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
 .pp .seg{display:flex;padding:4px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--panel)}
 .pp .seg button{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:none;color:var(--muted);font:500 14px var(--sans);cursor:pointer}
 .pp .seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
@@ -857,3 +857,27 @@ dialog.nwrite[open]{animation:noteIn .45s var(--ease)}
 .notes .ntool{padding:0 4px}
 .notes .wallwrap{--wg:clamp(12px,2vw,32px);width:calc(100vw - 2 * var(--wg));margin-left:calc(50% - 50vw + var(--wg));height:clamp(520px,calc(100vh - 150px),1000px)}
 @media (max-width:600px){.notes .wallwrap{--wg:10px;height:calc(100svh - 170px)}}
+
+/* process page v2: labelled example switch, icon play button, deliverables, next step */
+.pp .segw{display:grid;gap:8px;min-width:0}
+.pp .segw .lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pp .seg{min-width:0}
+.pp .watch{flex:none;width:48px;height:48px;min-height:0;padding:0;justify-content:center;border-radius:50%}
+.pp .watch svg{width:16px;height:16px}
+.pp .watch[data-ended="1"] svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pp .pm{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:14px}
+.pp .pm>div{display:grid;gap:6px}
+.pp .pm dt{font:10px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pp .pm dd{display:flex;flex-wrap:wrap;gap:6px}
+.pp .pm dd span{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13.5px;color:var(--fg)}
+.pp .pps code{margin-top:12px}
+.pp .stg{height:clamp(380px,calc(100svh - 420px),540px)}
+.pnext{display:flex;align-items:flex-end;justify-content:space-between;gap:28px 40px;flex-wrap:wrap;margin-top:clamp(48px,7vw,88px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--line)}
+.pnext>div:first-child{max-width:36em}
+.pnext .mono{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-text)}
+.pnext h2{margin:10px 0 10px;font:400 clamp(26px,3.2vw,40px)/1.2 var(--serif);text-wrap:balance}
+.pnext p:not(.mono){font-size:17px;color:var(--muted)}
+.pnb{display:flex;gap:10px;flex-wrap:wrap}
+@media (max-width:600px){.pp .seg button{padding:0 12px;font-size:13.5px}.pp .watch{width:44px;height:44px}.pp .stg{height:clamp(420px,62svh,520px)}}
+.pp .seg button{white-space:nowrap}
+@media (max-width:600px){.pp .segw{flex:1}.pp .seg button{flex:1;padding:0 8px}}

@@ -68,7 +68,7 @@ export function ProfileEditor() {
 
       <TabsContent value="process" className="grid gap-5">
         <Section title="Design process" description="The six steps on the Process page, its player and the home page card. Keep it to Faad’s real steps.">
-          <ObjList label="Steps" items={c.process} onChange={v => up({ process: v })} cols={[{ key: 't', label: 'Step', placeholder: 'Explore' }, { key: 'cmd', label: 'Terminal command', placeholder: 'explore --goals' }, { key: 'd', label: 'What happens', multiline: true }]} blank={{ t: '', d: '', cmd: '' }} addLabel="Add step" />
+          <ObjList label="Steps" items={c.process} onChange={v => up({ process: v })} cols={[{ key: 't', label: 'Step', placeholder: 'Explore' }, { key: 'cmd', label: 'Terminal command', placeholder: 'explore --goals' }, { key: 'd', label: 'What happens', multiline: true }, { key: 'out', label: 'What you get (comma separated)', placeholder: 'Wireframes, Prototypes' }, { key: 'time', label: 'Typical time (optional)', placeholder: '1–2 weeks' }]} blank={{ t: '', d: '', cmd: '', out: '', time: '' }} addLabel="Add step" />
         </Section>
       </TabsContent>
 

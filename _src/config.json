@@ -13,32 +13,44 @@
   {
    "t": "Explore",
    "d": "Identify project goals, audience needs and the market landscape.",
-   "cmd": "explore --goals --audience --market"
+   "cmd": "explore --goals --audience --market",
+   "out": "Project goals, Audience needs, Market landscape",
+   "time": ""
   },
   {
    "t": "Research",
    "d": "Conduct user interviews, surveys and competitor analysis.",
-   "cmd": "research --interviews --surveys --competitors"
+   "cmd": "research --interviews --surveys --competitors",
+   "out": "Interview findings, Survey results, Competitor analysis",
+   "time": ""
   },
   {
    "t": "Analysis",
    "d": "Identify design challenges and improvement opportunities.",
-   "cmd": "analyse --challenges --opportunities"
+   "cmd": "analyse --challenges --opportunities",
+   "out": "Design challenges, Improvement opportunities",
+   "time": ""
   },
   {
    "t": "Ideate",
    "d": "Brainstorm potential solutions and design features.",
-   "cmd": "ideate --solutions --features"
+   "cmd": "ideate --solutions --features",
+   "out": "Solution ideas, Design features",
+   "time": ""
   },
   {
    "t": "Design",
-   "d": "Develop wireframes and prototypes, and test them for usability.",
-   "cmd": "design --wireframes --prototypes"
+   "d": "Develop wireframes and prototypes.",
+   "cmd": "design --wireframes --prototypes",
+   "out": "Wireframes, Prototypes",
+   "time": ""
   },
   {
    "t": "Test",
-   "d": "Collect feedback and iterate for an optimised user experience.",
-   "cmd": "test --feedback && iterate"
+   "d": "Test for usability, collect feedback and iterate for an optimised user experience.",
+   "cmd": "test --feedback && iterate",
+   "out": "Usability feedback, Iterations",
+   "time": ""
   }
  ],
  "experience": [

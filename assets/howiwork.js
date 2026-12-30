@@ -34,7 +34,7 @@ const TYPES={
   flow:['Home','Services','Pricing','Contact'],pain:1,
   bad:'Services read like jargon, so people leave before Contact.',
   good:'Plain-language services, clear packages and one call to action.',
-  fb:'“I knew what to pick and booked a call in under a minute.”',
+  fb:'Find the right package and book a call.',
   build:website
  },
  webapp:{
@@ -45,7 +45,7 @@ const TYPES={
   flow:['Log in','Dashboard','Menus','Request','Approve'],pain:2,
   bad:'Requests are buried three menus deep.',
   good:'One approvals queue on the dashboard, one click per request.',
-  fb:'“Cleared my whole queue before the stand-up.”',
+  fb:'Clear the approvals queue from the dashboard.',
   build:webapp
  },
  mobile:{
@@ -56,7 +56,7 @@ const TYPES={
   flow:['Open laptop','Log in','Find request','Approve'],pain:0,
   bad:'Nothing works away from a desk.',
   good:'Three tabs on the phone: approvals, home and attendance.',
-  fb:'“Approved two requests and checked in from the site.”',
+  fb:'Approve a request and check in from the site.',
   build:mobile
  }
 };
@@ -142,7 +142,7 @@ function render(){
   an.innerHTML=`<div class="flow"><div class="nodes">${T.flow.map((n,i)=>`${i?'<span class="arr" aria-hidden="true">→</span>':''}<span class="node" data-n="${i}">${esc(n)}</span>`).join('')}</div>
 <p class="tag bad"><b>Problem</b>${esc(T.bad)}</p><p class="tag good"><b>Opportunity</b>${esc(T.good)}</p></div>`;
   const D=T.build();dev.innerHTML=D.html;ctl=D.init(dev);
-  fb.innerHTML=`<b>Test session · example</b>${esc(T.fb)}`;
+  fb.innerHTML=`<b>Usability test · example task</b>${esc(T.fb)}`;
   dev.onclick=e=>{const b=e.target.closest('button,[data-card]');if(!b||root.dataset.mode!=='test')return;touched=true;stopDemo();ctl.tap(b)};
 }
 function stopDemo(){clearTimeout(demo);dev.querySelector('.pointer')?.classList.remove('on')}
@@ -179,10 +179,12 @@ function frame(now){
 }
 function setPlay(on,ended){
   playing=on&&!still;watch.setAttribute('aria-pressed',playing);
-  watch.innerHTML=playing?`${svg('M6 4h4v16H6zM14 4h4v16h-4z')}Pause`:`${svg('M7 4l13 8-13 8z')}${ended?'Watch again':'Watch'}`;
+  watch.dataset.ended=ended?1:'';
+  watch.innerHTML=playing?svg('M6 4h4v16H6zM14 4h4v16h-4z'):ended?svg('M12 5a7 7 0 1 1-6.6 4.7M5 4v5h5'):svg('M7 4l13 8-13 8z');
+  watch.setAttribute('aria-label',playing?'Pause':ended?'Play the steps again':'Play the steps');watch.title=watch.getAttribute('aria-label');
   if(playing){t0=performance.now()-(parseFloat(rail[step].style.getPropertyValue('--p'))||0)*DUR[step]}
 }
-watch.onclick=()=>{if(playing)setPlay(false);else{if(step===MODES.length-1&&rail[step].style.getPropertyValue('--p')>=1||watch.textContent.includes('again'))enter(0);setPlay(true)}};
+watch.onclick=()=>{if(playing)setPlay(false);else{if(step===MODES.length-1&&rail[step].style.getPropertyValue('--p')>=1||watch.dataset.ended)enter(0);setPlay(true)}};
 rail.forEach((b,i)=>b.onclick=()=>{setPlay(false);enter(i)});
 segs.forEach(b=>b.onclick=()=>{if(b.dataset.type===type)return;type=b.dataset.type;segs.forEach(s=>s.setAttribute('aria-pressed',s===b));render();enter(0);setPlay(true)});
 root.addEventListener('keydown',e=>{if(!e.target.closest('.rail'))return;const k=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!k)return;e.preventDefault();const n=clamp(step+k,0,5);setPlay(false);enter(n);rail[n].focus()});
