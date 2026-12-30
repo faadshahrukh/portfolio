@@ -853,3 +853,7 @@ dialog.nwrite[open]{animation:noteIn .45s var(--ease)}
 .ink .sep{width:1px;height:22px;background:var(--line);margin:0 2px}
 .nwf .nerr[hidden]{display:none}
 @media (max-width:600px){.nhint{display:none}.wallwrap{height:68vh;border-radius:18px}.placebar{bottom:92px;border-radius:20px;padding:12px}.placebar>span:first-child{width:100%;text-align:center}}
+/* the wall breaks out of the text column: full screen width with a small margin, and taller */
+.notes .ntool{padding:0 4px}
+.notes .wallwrap{--wg:clamp(12px,2vw,32px);width:calc(100vw - 2 * var(--wg));margin-left:calc(50% - 50vw + var(--wg));height:clamp(520px,calc(100vh - 150px),1000px)}
+@media (max-width:600px){.notes .wallwrap{--wg:10px;height:calc(100svh - 170px)}}

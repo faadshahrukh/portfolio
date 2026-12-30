@@ -10,6 +10,11 @@
   const saveTok = () => { try { localStorage.setItem('notes.tok', JSON.stringify(tokens)) } catch { /* private mode: this tab only */ } };
   const ago = t => { const m = Math.round((Date.now() - t) / 60e3); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + ' h ago'; const d = Math.round(h / 24); return d < 30 ? d + ' d ago' : new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); };
   let notes = [];
+  /* full-width wall with equal margins: size it from the page's visible width (which excludes the scrollbar) */
+  const fit = () => { const b = document.body.getBoundingClientRect(), p = wrap.parentElement, pr = p.getBoundingClientRect(), pl = parseFloat(getComputedStyle(p).paddingLeft) || 0;
+    const g = innerWidth <= 600 ? 10 : Math.min(32, Math.max(12, innerWidth * .02));
+    [wrap, document.querySelector('.ntool')].forEach(el => { if (!el) return; el.style.width = (b.width - 2 * g) + 'px'; el.style.marginLeft = (b.left + g - pr.left - pl) + 'px' }); };
+  fit(); addEventListener('resize', fit);
 
   /* ---------- drawing: strokes are {c,w,d} with d = "M x y L x y …" on a 360 grid ---------- */
   const svgFor = ink => `<svg viewBox="0 0 360 360" aria-hidden="true">${ink.map(s => `<path d="${s.d.replace(/[^\dML ]/g, '')}" stroke="${INK[s.c] || INK.k}" stroke-width="${+s.w || 6}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</svg>`;
